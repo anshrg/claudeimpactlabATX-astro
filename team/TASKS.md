@@ -10,7 +10,7 @@ Format: `- [status] ID | owner | title | note`. Statuses: `open`, `claimed`, `bl
 - [open] T02 | - | Assign letters A-D to people in the team/TEAM.md owners table | whole team
 - [open] T03 | - | Write app/contract.py (record shapes, signatures, load/save) + fixtures/ samples | A, before parallel work
 - [open] T04 | - | Break the minimum demo into tasks on this board, with briefs below | A
-- [open] T05 | - | Smoke-test shared/llm.py with the team's credentials (python shared/llm.py ping) | anyone
+- [done] T05 | anshrg | Smoke-test shared/llm.py with the team's credentials (python shared/llm.py ping) | ping OK on Opus 5.5 with anshrg's credentials
 - [open] T06 | - | Start team/DEMO.md: blurb, 2-minute script, judge Q&A | D, by 6:15
 - [open] T07 | - | Judging-card audit at 6:45: JUDGING.md + track traps vs what runs; add round-2 tasks | C or A
 - [open] T08 | - | 7:30 fresh-clone smoke test of the demo path, then rehearse twice with a timer | A + D
