@@ -91,6 +91,16 @@ def _log(entry):
 
 
 _client = None
+_name = None
+
+
+def _who():
+    global _name
+    if _name is None:
+        import subprocess
+        git_name = subprocess.run(["git", "config", "user.name"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        _name = os.environ.get("TEAM_MEMBER") or git_name.split(" ")[0] or os.environ.get("USER", "?")
+    return _name
 
 
 def _get_client():
@@ -142,7 +152,7 @@ def ask(prompt, system=None, *, model=None, max_tokens=16000, effort=None, tag="
     u = response.usage
     usage = dict(
         ts=time.strftime("%Y-%m-%dT%H:%M:%S"),
-        who=os.environ.get("TEAM_MEMBER") or os.environ.get("USER", "?"),
+        who=_who(),
         tag=tag,
         model=response.model,
         input_tokens=u.input_tokens,
@@ -218,6 +228,7 @@ def report():
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "report"
     if cmd == "ping":
+        os.environ["QWELL_LLM_CACHE"] = "off"  # a ping must prove the credentials, never hit the cache
         text, usage = ask("Reply with the single word: ready", tag="ping", max_tokens=1000, return_usage=True)
         print(text, usage)
     elif cmd == "report":
