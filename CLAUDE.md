@@ -2,6 +2,17 @@
 
 Context for Claude Code. It loads automatically when a team opens this repo in Claude Code.
 
+## Our team (read first)
+
+Four teammates each run their own Claude Code session against this repo, all committing to `main`.
+The team's track, ownership map, contracts and working protocol are below (imported from
+`team/TEAM.md`). Before starting any piece of work, claim it with `python team/tasks.py claim T##`;
+if it's already claimed, pick something else. Stay inside the directory your person owns. Record
+choices others depend on in `team/DECISIONS.md`. Call Claude from code only through `shared/llm.py`.
+If the track in TEAM.md is still TBD, ask the user which track before planning.
+
+@team/TEAM.md
+
 ## What this repo is
 
 The starter pack for the QWELL × Claude Code Impact Lab in Austin on Monday, December 14, 2026, 5 to 9 pm. Submissions are due at 8:00 pm and demos start at 8:20. QWELL Community Foundation is an Austin LGBTQIA+ nonprofit, and GREATER (greaterapp.org) is its anonymous community app. Each team builds one working prototype in one evening for one of four tracks: Modern Organization Operations, Revenue and Community Manager Agents, Impact Dashboards, and Privacy-First by Design. Everything in `data/` is synthetic.

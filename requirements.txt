@@ -1,0 +1,2 @@
+# Shared dependencies. Add a line only with team agreement (see team/TEAM.md).
+anthropic>=2

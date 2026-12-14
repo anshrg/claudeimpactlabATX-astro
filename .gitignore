@@ -7,3 +7,8 @@ node_modules/
 venv/
 .DS_Store
 Thumbs.db
+
+# team infrastructure
+.claude/settings.local.json
+runs/
+PAUSED

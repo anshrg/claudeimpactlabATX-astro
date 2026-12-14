@@ -1,0 +1,12 @@
+# Decisions
+
+Append-only. One line per decision that someone else's work depends on, newest at the bottom.
+Format: `- D## [time] (who) decision — why`. To reverse one, add a new line that says so.
+
+- D01 [17:30] (setup) Everyone commits to `main`; no feature branches or PRs — 2-hour build, ownership by directory avoids conflicts.
+- D02 [17:30] (setup) Coordination lives in `team/` (TEAM.md, TASKS.md, DECISIONS.md); task claims go through `team/tasks.py`.
+- D03 [17:30] (setup) All Claude calls go through `shared/llm.py`; model set by `QWELL_MODEL`; `PAUSED` file stops every call.
+- D04 [17:30] (setup) Usage logs (`runs/`) stay local and untracked; each person reports totals with `python shared/llm.py report`.
+- D05 [17:40] (setup) Contract is code (`app/contract.py` + `fixtures/`), not prose; no central registry file every workstream edits (lesson from the Tavily build's app.py conflicts).
+- D06 [17:40] (setup) Commit before pull; no `--autostash`. Commit messages start with the task id (`T07: ...`).
+- D07 [17:40] (setup) Claude responses cache to `cache/llm/`; demo runs with `QWELL_LLM_CACHE=fallback`.
