@@ -1,9 +1,20 @@
 #!/usr/bin/env python3
 """SessionStart: sync with the team and show the board. Stdout is added to Claude's context."""
+import os
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+
+# Activate the repo's .venv for every Bash command Claude runs this session, whether or not the
+# terminal that launched `claude` had it active. Claude Code sources CLAUDE_ENV_FILE before each command.
+venv = ROOT / ".venv"
+env_file = os.environ.get("CLAUDE_ENV_FILE")
+if env_file and (venv / "bin" / "python").exists():
+    with open(env_file, "a") as f:
+        f.write(f'export VIRTUAL_ENV="{venv}"\nexport PATH="{venv}/bin:$PATH"\n')
+venv_note = ("Python: using the repo's .venv for all commands." if (venv / "bin" / "python").exists() else
+             "Python: no .venv yet. Ask your human to run the setup in team/TEAM.md (Joining).")
 
 
 def git(*args, timeout=15):
@@ -24,6 +35,7 @@ sync = "Pulled latest main." if code == 0 else (
 
 print("## Team sync (from .claude/hooks/session_start.py)")
 print(sync)
+print(venv_note)
 _, branch = git("status", "-sb")
 print("git:", branch.splitlines()[0] if branch else "?")
 

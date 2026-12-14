@@ -120,8 +120,10 @@ python tools/check_data.py            # exit 0 = data intact
 claude                                # launch from the activated venv; approve the project's hooks
 ```
 Plain `pip install` fails on Homebrew Python ("externally-managed-environment"), and macOS's own
-`/usr/bin/python3` is 3.9, too old for `anthropic`; hence the venv. In every new terminal:
-`cd` into the repo and `source .venv/bin/activate` **before** running `claude`, so Claude's
-commands use the venv's Python.
+`/usr/bin/python3` is 3.9, too old for `anthropic`; hence the venv. **Claude sessions activate it
+automatically** (the SessionStart hook puts `.venv/bin` on PATH for every command Claude runs).
+For your own terminals, either `source .venv/bin/activate`, or set up direnv once and the committed
+`.envrc` activates it whenever you `cd` into the repo:
+`brew install direnv && echo 'eval "$(direnv hook zsh)"' >> ~/.zshrc && exec zsh`, then `direnv allow` in the repo.
 If Claude Code warns that its own login is expiring, run `/login` in Claude Code first; otherwise it
 can switch to the `ant` sign-in and bill the conversation to the event's Console organization.
