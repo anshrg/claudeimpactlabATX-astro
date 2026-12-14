@@ -113,11 +113,15 @@ for the demo path so the demo laptop can fall back if the network dies.
 
 ```bash
 git clone https://github.com/anshrg/claudeimpactlabATX-astro && cd claudeimpactlabATX-astro
-python3 -m pip install -r requirements.txt
+uv venv --python 3.13 .venv && source .venv/bin/activate && uv pip install -r requirements.txt
 ant auth login                        # or: export ANTHROPIC_API_KEY=...  (never commit it)
 git config user.name "<first name>"   # your name on the task board
-python3 tools/check_data.py           # exit 0 = data intact
-claude                                # approve the project's hooks when asked
+python tools/check_data.py            # exit 0 = data intact
+claude                                # launch from the activated venv; approve the project's hooks
 ```
+Plain `pip install` fails on Homebrew Python ("externally-managed-environment"), and macOS's own
+`/usr/bin/python3` is 3.9, too old for `anthropic`; hence the venv. In every new terminal:
+`cd` into the repo and `source .venv/bin/activate` **before** running `claude`, so Claude's
+commands use the venv's Python.
 If Claude Code warns that its own login is expiring, run `/login` in Claude Code first; otherwise it
 can switch to the `ant` sign-in and bill the conversation to the event's Console organization.
