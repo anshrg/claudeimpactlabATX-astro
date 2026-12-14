@@ -8,7 +8,15 @@ Feasibility and handoff · Responsible use of AI. Max 25. "Could someone from QW
 
 > TBD: what we built, who at QWELL uses it, what changes for them. 3-4 sentences.
 
-## 2-minute script  (demo starts from a clean state: restart the mock server / `POST /clock/reset`)
+## Submission logistics
+
+- Google Form (link and QR on screen at the event): team name, track, repo link, deployed link **or** 2-minute recording.
+- Recording host: TBD (an unlisted YouTube or Loom link, or a Google Drive file shared "anyone with the link").
+  Check that the link opens in a logged-out browser window before submitting.
+- Round one is a 30 to 45 second look at the recording, so **the first 30 seconds carry the score**:
+  who the user is, what was painful, and our tool doing it live on the pack's data.
+
+## 2-minute recording script  (record from a clean state: restart the mock server / `POST /clock/reset`)
 
 The QWELL team asks every team to show these four things; the script should hit each one:
 1. A routine case that runs without the Executive Director approving every step.
@@ -18,21 +26,26 @@ The QWELL team asks every team to show these four things; the script should hit 
 
 | Time | What we say | What we click / run |
 |---|---|---|
-| 0:00 | Problem, in the user's words (quote the brief) | |
+| 0:00 | Hook: the user, the pain (quote the brief), and the result on screen at once | |
 | 0:15 | Routine case | |
 | 0:45 | Planted case: duplicate / changed preference / exception | |
 | 1:15 | The Executive Director's update | |
 | 1:40 | Guardrails + cost: who decides what, cost per run, how to pause | |
 | 1:55 | Close: what QWELL can use Monday | |
 
-## Before going on stage
+## 4-minute live version (only if we make the top 3, 8:20)
+
+Same beats as the recording, plus one live replay of a planted case and one judge question we
+prepared below. One person talks, one drives.
+
+## Before recording / going on stage
 
 - [ ] `git pull` on the demo laptop; fresh `python mock-api/server.py`; app opened before we start.
 - [ ] `export QWELL_LLM_CACHE=fallback` so live calls run but a network failure falls back to cache.
 - [ ] Terminal font / browser zoom large enough to read; other tabs and notifications closed.
 - [ ] No API keys visible anywhere (terminal history, env dumps, screen share).
 - [ ] Rehearsed twice with a timer. One person talks, one drives.
-- [ ] Screen recording saved (optional for submission, but a good fallback).
+- [ ] 2-minute recording uploaded; link opens logged-out; pasted into the form and SUBMISSION.md.
 
 ## Likely judge questions  (fill in our answers)
 

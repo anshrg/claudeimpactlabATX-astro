@@ -96,18 +96,28 @@ directory (the entry point discovers `app/views/*.py`, checks discover `app/chec
 live, use the cache only if the call fails: **use this for the demo**), `off`. Commit `cache/llm/`
 for the demo path so the demo laptop can fall back if the network dies.
 
-## Timeline (Mon Dec 14)
+## Timeline (Mon Dec 14; build runs 6:05 to 8:00)
+
+**How judging works (organizer page):** at 8:00 judges spend **30 to 45 seconds** on each team's
+deployed link or **2-minute screen recording** and pick the top 3. Only those 3 demo live (8:20,
+~4 min each). So the recording *is* round one: its first 30 seconds must show the user, the
+problem and the thing working on the pack's data. Submit via the Google Form shown on screen:
+team name, track, public repo link, and the deployed link or recording link.
 
 | By | Checkpoint |
 |---|---|
-| 5:50 | Track picked, "The plan" filled in, owners set, `app/contract.py` + `fixtures/` committed, tasks added |
-| 6:15 | `team/DEMO.md` started (D): blurb, 2-minute script, judge Q&A |
-| 6:45 | **Judging-card audit** (C or A): walk JUDGING.md + the track's traps against what runs; add round-2 tasks |
+| 6:05 | Track picked, "The plan" filled in, owners set, `app/contract.py` + `fixtures/` committed, tasks added |
+| 6:30 | `team/DEMO.md` started (D): blurb, recording script, judge Q&A; recording host decided |
+| 6:50 | **Judging-card audit** (C or A): walk JUDGING.md + the track's traps against what runs; add round-2 tasks |
 | 7:00 | **Minimum demo works end to end on `main`** |
-| 7:30 | Feature freeze. Fresh clone + clean-start smoke test of the demo path (`git pull`, restart mock server) |
-| 7:40 | Rehearse twice with a timer: one person talks, one drives. Record the screen once |
-| 7:50 | `SUBMISSION.md` complete, MIT `LICENSE` present |
-| 8:00 | Submit the repo link; `git tag judged && git push --tags` |
+| 7:25 | Feature freeze. Fresh clone + clean-start smoke test of the demo path |
+| 7:35 | **Record the 2-minute video** (A drives, D narrates); upload; check the link opens logged-out |
+| 7:50 | `SUBMISSION.md` complete, MIT `LICENSE` present; `git tag judged && git push --tags`; submit the form |
+| 8:00 | Submissions close. Rehearse the 4-minute live version in case we're top 3 |
+
+Clayton (QWELL's Executive Director) joins remotely via a calendar link shared during the event,
+and Brad Hayden from QWELL is in the room. A 5-minute question to either about the user's real
+Monday is the cheapest way to raise the double-weighted day-one impact score.
 
 ## Joining (each teammate, once)
 
