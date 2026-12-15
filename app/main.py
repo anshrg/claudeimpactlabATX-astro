@@ -24,12 +24,19 @@ os.environ.setdefault("QWELL_MODEL", "claude-haiku-5-5")
 PORT = 8800
 CSS = """
 :root{--ink:#24212B;--muted:#24212Bb8;--pink:#E44B7E;--surface:#F5F1EC;--line:#E6E0D9;
- --lav:#D1C4EB;--rose:#E7C2D8;--blush:#FABFC5;--peach:#FFD6B6;--butter:#FFEFC2}
+ --lav:#D1C4EB;--rose:#E7C2D8;--blush:#FABFC5;--peach:#FFD6B6;--butter:#FFEFC2;
+ --card:#fff;--bg:#F5F1EC;--head:#fffffff0;--on-ink:#fff;--crisis-bg:#FFF5F8;--crisis-ink:#9C1046;
+ --grad:linear-gradient(180deg,#FAC1AC33 0,#FFDC9433 220px,#FAC1AC22 480px,#D5AFE21f 900px,#F5F1EC 1300px);color-scheme:light}
+[data-theme=dark]{--ink:#EEEAF3;--muted:#EEEAF3a8;--surface:#2A2631;--line:#3B3644;
+ --lav:#4E4370;--rose:#5E3F52;--blush:#6E3440;--peach:#6B4A33;--butter:#5E5230;
+ --card:#211E28;--bg:#16141B;--head:#1B1921f0;--on-ink:#16141B;--crisis-bg:#341A25;--crisis-ink:#FF8FB3;
+ --grad:linear-gradient(180deg,#E44B7E14 0,#16141B 640px);color-scheme:dark}
+[data-theme=dark] header .logo{filter:drop-shadow(0 0 1px #ffffffaa)}
 *{box-sizing:border-box}
 body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:500;color:var(--ink);
  margin:0;font-size:16px;line-height:1.5;
- background:linear-gradient(180deg,#FAC1AC33 0,#FFDC9433 220px,#FAC1AC22 480px,#D5AFE21f 900px,#F5F1EC 1300px) #F5F1EC}
-header{position:sticky;top:0;z-index:10;background:#fffffff0;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+ background:var(--grad) var(--bg)}
+header{position:sticky;top:0;z-index:10;background:var(--head);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
  padding:10px 28px;display:flex;gap:6px;align-items:center}
 header .logo{height:32px;display:block}
 header a.home{display:flex;align-items:center;gap:10px;padding:0;margin-right:18px;opacity:1;background:none}
@@ -37,19 +44,21 @@ header .brand{font-weight:800;font-size:20px;letter-spacing:.06em;line-height:1}
 header b{font-weight:800;letter-spacing:.5px;margin-right:14px}
 header a{color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;padding:7px 14px;border-radius:999px;opacity:.75}
 header a:hover{opacity:1;background:var(--surface)}
-header a.on{opacity:1;background:var(--ink);color:#fff}
-header .paused{margin-left:auto;background:#C8302A;color:#fff;font-weight:800;border-radius:999px;padding:6px 14px;font-size:14px}
+header a.on{opacity:1;background:var(--ink);color:var(--on-ink)}
+header .theme{margin-left:auto;font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:var(--surface);
+ border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+header .paused{margin-left:8px;background:#C8302A;color:#fff;font-weight:800;border-radius:999px;padding:6px 14px;font-size:14px}
 main{max-width:1180px;margin:28px auto 40px;padding:0 28px}
 h1,h2,h3,h4{font-weight:800;letter-spacing:-.01em;margin:0 0 8px}
 h1{font-size:32px;line-height:40px} h2{font-size:24px;line-height:32px} h3{font-size:18px;line-height:26px}
 a{color:var(--pink)}
-.card{background:#fff;border-radius:16px;padding:18px 22px;margin:14px 0;border:1px solid var(--line);
+.card{background:var(--card);border-radius:16px;padding:18px 22px;margin:14px 0;border:1px solid var(--line);
  box-shadow:0 1px 2px #24212B0a,0 6px 20px #24212B08}
 .btn{background:var(--pink);color:#fff;border:0;border-radius:999px;padding:9px 18px;font:inherit;font-weight:800;
  font-size:15px;cursor:pointer;transition:transform .08s,box-shadow .15s;box-shadow:0 2px 8px #E44B7E40}
 .btn:hover{transform:translateY(-1px);box-shadow:0 4px 14px #E44B7E55}
-.btn.ghost{background:var(--ink);box-shadow:none}
-.btn.quiet{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.ghost{background:var(--ink);color:var(--on-ink);box-shadow:none}
+.btn.quiet{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
 .btn.big{font-size:19px;padding:14px 28px}
 .btn[disabled]{opacity:.35;cursor:default;transform:none}
 .tag{display:inline-block;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;background:var(--line);
@@ -60,13 +69,13 @@ a{color:var(--pink)}
 .muted{color:var(--muted)}
 table{border-collapse:collapse;width:100%} td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-textarea,input,select{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--surface)}
+textarea,input,select{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--surface);color:var(--ink)}
 .fiction{font-size:12px;opacity:.7}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid2>.card{margin:0}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.grid4>.card{margin:0}
 @media (max-width:900px){.grid2,.grid4{grid-template-columns:1fr}}
 .kicker{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--pink)}
-.hero{background:#fff;border-radius:24px;padding:28px 32px;border:1px solid var(--line);
+.hero{background:var(--card);border-radius:24px;padding:28px 32px;border:1px solid var(--line);
  box-shadow:0 10px 30px #24212B0d;margin:14px 0}
 footer.page{margin-top:28px;padding-top:14px;border-top:1px solid var(--line)}
 .busy{opacity:.6;pointer-events:none}
@@ -93,6 +102,15 @@ def _paused():
         return False
 
 
+# Dark theme (T43): read the saved choice, or the system setting, before the first paint.
+THEME_JS = """<script>
+(function(){var t=null;try{t=localStorage.getItem('qwell-theme')}catch(e){}
+ if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+ document.documentElement.dataset.theme=t;})();
+function qwellTheme(){var t=document.documentElement.dataset.theme==='dark'?'light':'dark';
+ document.documentElement.dataset.theme=t;try{localStorage.setItem('qwell-theme',t)}catch(e){}}
+</script>"""
+
 JS = """<script>
 document.addEventListener('submit',function(e){var f=e.target,b=f.querySelector('button');
  if(!b)return;var t=f.getAttribute('data-busy');document.querySelectorAll('button').forEach(function(x){x.disabled=true});
@@ -109,9 +127,9 @@ def shell(active, body):
             "<title>QWELL volunteer desk</title>"
             "<link rel=preconnect href=https://fonts.googleapis.com>"
             "<link href='https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap' rel=stylesheet>"
-            f"<style>{CSS}</style>"
+            f"<style>{CSS}</style>{THEME_JS}"
             f'<header><a class=home href="/home"><img class=logo src="/static/qwell-logo.png" alt=""><span class=brand>QWELL<small>volunteer desk</small></span></a>'
-            f"{nav}{paused}</header><main>{body}"
+            f"{nav}<button class=theme type=button onclick='qwellTheme()' title='Light or dark'>◐ Theme</button>{paused}</header><main>{body}"
             f'<footer class=page><p class="fiction">All people and numbers are fictional (QWELL Impact Lab pack). '
             f"Nothing is sent: messages go to the mock outbox after a person approves them.</p></footer></main>{JS}")
 

@@ -23,8 +23,8 @@ KIND_TAG = {"crisis": "warn", "scam": "warn", "language": "ok", "accessibility":
 _LAST = {"msg": ""}
 
 CSS = """<style>
-.crisis{border:2px solid #C2185B;background:#FFF5F8}
-.crisis h2{margin:0 0 6px;color:#9C1046}
+.crisis{border:2px solid #C2185B;background:var(--crisis-bg)}
+.crisis h2{margin:0 0 6px;color:var(--crisis-ink)}
 .crisis ul{margin:8px 0 4px 18px;padding:0}.crisis li{margin:2px 0}
 .ho{width:100%;border-collapse:collapse}.ho td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
 .ho .q{font-style:italic;color:var(--muted)}

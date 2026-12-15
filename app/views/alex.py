@@ -314,9 +314,9 @@ CSS = """<style>
 .stepper li:before{content:"";position:absolute;top:17px;left:36px;right:4px;height:3px;background:var(--line);border-radius:3px}
 .stepper li.done:before{background:var(--pink)} .stepper li:last-child:before{display:none}
 .stepper .dot{position:relative;z-index:1;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;
- justify-content:center;font-weight:800;background:#fff;border:2px solid var(--line);color:var(--muted);font-size:15px}
+ justify-content:center;font-weight:800;background:var(--card);border:2px solid var(--line);color:var(--muted);font-size:15px}
 .stepper li.done .dot{background:var(--pink);border-color:var(--pink);color:#fff}
-.stepper li.cur .dot{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 0 0 5px #E44B7E33}
+.stepper li.cur .dot{background:var(--ink);border-color:var(--ink);color:var(--on-ink);box-shadow:0 0 0 5px #E44B7E33}
 .stepper .lbl{font-weight:800;font-size:15px;margin-top:8px;text-transform:capitalize}
 .stepper .dt{font-size:12px;font-weight:700;color:var(--pink);letter-spacing:.03em}
 .stepper .cap{font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:2px;padding-right:8px}
@@ -340,7 +340,7 @@ CSS = """<style>
 .mem .k{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .mem .v{font-size:20px;font-weight:800}.mem .hist{font-size:14px;color:var(--muted)}
 .chg{font-size:17px;font-weight:700}.chg s{opacity:.5;font-weight:600}.chg .arrow{color:var(--pink)}
-.draft{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:#fff}
+.draft{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--card)}
 .draft.st-suppressed{background:#FABFC522;border-color:var(--blush)}
 .draft.st-approved,.draft.st-sent{background:#D1C4EB2a;border-color:var(--lav)}
 .draft.st-merged,.draft.st-rejected{opacity:.5;padding:6px 12px}

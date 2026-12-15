@@ -167,7 +167,7 @@ def render(query):
 
     if ready:
         rows = "".join(
-            f"""<div style="border-top:1px solid #E6E0D9;padding:6px 0">
+            f"""<div style="border-top:1px solid var(--line);padding:6px 0">
 <label><input type=checkbox form=bulk name="pick_{_e(d.draft_id)}" value=1 checked>
 <b>{_e(d.draft_id)}</b> <span class=tag>{_e(d.purpose)}</span> {_e(d.to)} · {_e(d.subject)}</label>
 <details><summary class=quote>{_e(d.why)}</summary>{_editor(d, drafts, query)}</details></div>"""

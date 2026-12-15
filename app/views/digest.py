@@ -63,7 +63,7 @@ def render(query):
     for i, n in enumerate(d.needs_you, 1):
         urgent = '<span class="tag warn">URGENT</span> ' if n.get("urgent") else ""
         role = f'<span class="tag {KIND_TAG.get(n["kind"], "")}">{E(ROLE_NAMES.get(n["owner_role"], n["owner_role"]))}</span>'
-        style = ' style="background:#FABFC5;border-radius:8px;padding:6px"' if n.get("urgent") else ""
+        style = ' style="background:var(--blush);border-radius:8px;padding:6px"' if n.get("urgent") else ""
         needs.append(f"<li{style}>{urgent}{role} {E(n['summary'])}</li>")
 
     by_role = {}
