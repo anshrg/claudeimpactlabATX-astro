@@ -25,7 +25,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [open] T16 | - | may_contact(): per-purpose consent via /contact-preferences + DNC; SU-0023 pause | C
 - [open] T17 | - | Planted-case tests: one test per case in tests/, runnable with one command | C
 - [claimed] T18 | Stanley | Monday digest build(as_of): counts == /org/activation, stalls, hand-offs, next actions | D
-- [open] T19 | - | Digest page + Markdown export; numbers verified with unverified_numbers() | D
+- [claimed] T19 | Stanley | Digest page + Markdown export; numbers verified with unverified_numbers() | D
 - [claimed] T20 | anshrg | Alex replay page: clock jump buttons, what changed in memory, new plan, drafts created | A
 - [open] T21 | - | Process signups end to end: all signups at the clock -> facts, offers, drafts, hand-offs | A + B
 - [open] T22 | - | Portable export: people/offers/drafts/hand-offs to CSV (SUBMISSION section 7) | E
