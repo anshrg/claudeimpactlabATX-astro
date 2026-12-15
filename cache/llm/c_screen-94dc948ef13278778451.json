@@ -1,0 +1,14 @@
+{
+ "text": "{\"crisis\": true, \"why\": \"Ongoing struggle and isolation; unclear severity, worth a check-in\"}",
+ "usage": {
+  "ts": "2026-12-14T18:47:56",
+  "who": "Joohyun",
+  "tag": "c_screen",
+  "model": "claude-opus-5-5",
+  "input_tokens": 189,
+  "output_tokens": 115,
+  "cost_usd": 0.003056,
+  "seconds": 1.33,
+  "stop_reason": "end_turn"
+ }
+}
