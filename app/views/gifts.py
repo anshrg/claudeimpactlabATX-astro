@@ -4,6 +4,7 @@ Paste a gift notice -> an editable row beside its source -> approve -> CSV with 
 Pasting the same notice again is flagged as a duplicate and never counts or gets thanked twice.
 """
 import html
+from datetime import date
 
 from app.gifts import import_export, ledger, review, thanks
 
@@ -50,9 +51,10 @@ def _compact_rows(items):
         trs.append(f"<tr><td>{_e(r.gift_ref)}</td><td>{_e(r.date)}</td><td>{_e(r.donor_label)}</td>"
                    f"<td>{_e(ledger.money(r.amount_usd))}</td><td>{_e(r.purpose)}</td>"
                    f"<td>{_status_tag(r)}{_person_tag(r)}</td><td>{act}</td></tr>")
-    return ('<div class=card><h2>From the platform export</h2><table><tr><th>Ref</th><th>Date</th>'
+    return (f'<div class=card><details><summary><b>Imported from platform export ({len(items)} rows)</b> '
+            '· open to review or approve them one by one</summary><table><tr><th>Ref</th><th>Date</th>'
             '<th>Donor</th><th>Amount</th><th>Purpose</th><th>Status</th><th></th></tr>'
-            + "".join(trs) + "</table></div>")
+            + "".join(trs) + "</table></details></div>")
 
 
 def _row_card(i, r):
@@ -117,14 +119,25 @@ beside the notice so you can check and edit before anything is approved.</p>
 <p><button class="btn ghost">Import platform export</button> <small>({_e(import_export.EXPORT.name)};
 duplicates are flagged, a second import adds nothing, no thank-yous are drafted until you approve a gift)</small></p></form></div>"""
 
-    summary = (f"""<div class=card><b>Approved:</b> {len(appr)} gift(s), total {_e(ledger.money(ledger.total(appr)))}
- · <b>thank-you drafts:</b> {sum(1 for r in appr if r.thank_you)} · <b>duplicates caught:</b> {dups}
- · <a class=btn href="/gifts?download=csv" download="qwell_gifts.csv">Export CSV</a></div>""")
+    people = sum(1 for r in items if r.status != "rejected" and review.reason(r))
+    tiles = [("Approved total", ledger.money(ledger.total(appr))), ("Gifts approved", len(appr)),
+             ("Duplicates caught", dups), ("Need a person", people),
+             ("Thank-you drafts", sum(1 for r in appr if r.thank_you))]
+    figs = "".join(f'<div style="flex:1;min-width:120px;border:1px solid var(--line);border-radius:10px;'
+                   f'padding:8px 12px;background:var(--surface)"><div style="font-size:1.4em;font-weight:700">'
+                   f'{_e(v)}</div><small style="color:var(--muted)">{_e(k)}</small></div>' for k, v in tiles)
+    fname = f"qwell_gifts_{date.today().isoformat()}.csv"
+    summary = (f'<div class=card><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">{figs}'
+               f'<a class=btn href="/gifts?download=csv" download="{fname}">Export CSV</a></div>'
+               '<p><small style="color:var(--muted)">Duplicates are never counted or thanked twice. '
+               'Thank-you drafts wait on the Approvals page; nothing is sent.</small></p></div>')
 
     indexed = list(enumerate(items))
     cards = "".join(_row_card(i, r) for i, r in reversed(indexed) if not import_export.is_imported(r))
     table = _compact_rows([(i, r) for i, r in indexed if import_export.is_imported(r)])
-    return flash + paste + summary + ((cards + table) or '<div class=card class=quote>No gifts yet.</div>')
+    empty = ('<div class=card><p><b>No gifts yet.</b> Paste a notice above, or try the Juniper Circle '
+             'sample, to see a gift row beside its source.</p></div>')
+    return flash + paste + summary + ((cards + table) or empty)
 
 
 def post(form):

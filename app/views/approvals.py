@@ -80,11 +80,11 @@ def _translation(d):
         return ""
     name = queue.language_name(lang)
     if not m.get("translated"):
-        return (f"<p class='tag warn'>Goes out in {_e(name)}, but there's no translation yet: "
-                f"{_e(m.get('note'))}. Approve will hold it rather than send English.</p>")
+        return (f"<p><span class='tag warn'>Goes out in {_e(name)}, but there's no translation yet: "
+                f"{_e(m.get('note'))}. Approve will hold it rather than send English.</span></p>")
     subj = f"<p><b>{_e(m.get('subject'))}</b></p>" if d.channel != "sms" and m.get("subject") else ""
-    return (f"<div style='border-left:3px solid #E6E0D9;padding-left:10px'>"
-            f"<p><b>Goes out in {_e(name)}</b> <span class=fiction>translated from the English above; "
+    return (f"<div style='border-left:3px solid var(--line);padding-left:10px'>"
+            f"<p><span class=tag>Goes out in {_e(name)}</span> <span class=fiction>translated from the English above; "
             f"this exact text is what Approve records. Edit the English and save to re-translate.</span></p>"
             f"{subj}<p class=quote style='white-space:pre-wrap'>{_e(m.get('body'))}</p></div>")
 
@@ -149,6 +149,35 @@ def _match(d, query):
     return not q or q in " ".join((d.draft_id, d.person_ref, d.to, d.subject, d.why, d.related_id)).lower()
 
 
+def _is_offer(d):
+    return "offer " in (d.why or "").lower() or (d.subject or "").lower().startswith("a first task")
+
+
+def _is_followup(d):
+    text = f"{d.why} {d.subject}".lower()
+    return not _is_offer(d) and any(w in text for w in ("check-in", "check in", "follow-up", "follow up"))
+
+
+def _offer_first(d, waiting):
+    """T55: a check-in shouldn't go before the offer it checks in on. "" = no hold."""
+    if not _is_followup(d):
+        return ""
+    for o in waiting:
+        if o.draft_id == d.draft_id or o.person_ref != d.person_ref or not _is_offer(o):
+            continue
+        if (d.related_id and o.related_id == d.related_id) or (o.created_at or "") <= (d.created_at or ""):
+            return f"Approve the offer first: {o.subject}"
+    return ""
+
+
+def _sent_badge(d):
+    if d.status == "approved" and d.outbox_id:
+        return "<span class='tag ok'>Recorded, not sent</span>"
+    if d.status == "suppressed":
+        return f"<span class='tag warn'>Suppressed: {_e(d.note or 'no permission for this purpose')}</span>"
+    return f"<span class='tag {_TAG.get(d.status, '')}'>{_e(d.status)}</span>"
+
+
 def render(query):
     try:
         drafts = queue._all()
@@ -167,17 +196,18 @@ def render(query):
                       key=lambda d: d.draft_id, reverse=True)
         counts = " · ".join(f"{n} {s}" for s, n in Counter(d.status for d in done).most_common())
         rows = "".join(
-            f"<tr><td>{_e(d.draft_id)}</td><td><span class='tag {_TAG.get(d.status, '')}'>{_e(d.status)}</span></td>"
+            f"<tr><td>{_e(d.draft_id)}</td><td>{_sent_badge(d)}</td>"
             f"<td>{_e(d.to)}</td><td>{_e(d.purpose)}</td><td>{_e(d.subject)}</td>"
             f"<td>{_e(d.outbox_id)}</td><td>{_e(d.note)}</td></tr>" for d in done[:DECIDED_LIMIT])
         more = f"<p class=fiction>Showing {DECIDED_LIMIT} of {len(done)}; search to narrow.</p>" \
             if len(done) > DECIDED_LIMIT else ""
         return out + (f"<div class=card><h3>Decided</h3><p>{_e(counts)}</p><table><tr><th>Draft</th><th>Status</th>"
                       f"<th>To</th><th>Purpose</th><th>Subject</th><th>Outbox</th><th>Note</th></tr>{rows}</table>"
-                      f"{more}</div>" if done else "<div class=card><p>Nothing decided yet.</p></div>")
+                      f"{more}</div>" if done else "<div class=card><p>Nothing decided yet. Approved drafts show here as "
+                      "<span class='tag ok'>Recorded, not sent</span>, with anything suppressed and why.</p></div>")
 
     shown = sorted((d for d in waiting if _match(d, query)), key=lambda d: d.created_at)
-    attention = [(d, queue.needs_attention(d, drafts)) for d in shown]
+    attention = [(d, queue.needs_attention(d, drafts) or _offer_first(d, waiting)) for d in shown]
     needs = [(d, r) for d, r in attention if r]
     ready = [d for d, r in attention if not r]
 
@@ -200,5 +230,9 @@ def render(query):
 {rows}</div>"""
 
     if not shown:
-        out += "<div class=card><p>Nothing waiting" + (" for this filter." if query.get("purpose") or query.get("q") else ".") + "</p></div>"
+        if query.get("purpose") or query.get("q"):
+            out += "<div class=card><p>Nothing waiting for this filter.</p></div>"
+        else:
+            out += ("<div class=card><p><b>Nothing waiting for approval.</b> New drafts appear here after you "
+                    "process signups or approve a gift. Nothing leaves QWELL without a person's Approve.</p></div>")
     return out

@@ -1,5 +1,6 @@
 """Export page (T22, owner: E): download QWELL's records as CSV to load into any other tool."""
 import html
+from datetime import date
 
 from app.outbox import export
 
@@ -18,11 +19,20 @@ def render(query):
     kind = query.get("download")
     if kind in export.KINDS:
         return ("text/csv; charset=utf-8", export.csv_text(kind).encode())
+    stamp = date.today().isoformat()
+    try:
+        empty = all(len(export.csv_text(k).strip().splitlines()) <= 1 for k in export.KINDS if k != "gifts")
+    except Exception:
+        empty = False
+    note = ("<p><b>Nothing to export yet.</b> Records appear here after you process signups or approve a gift; "
+            "the files below download with just their header row until then.</p>" if empty else "")
     items = "".join(
-        f"<tr><td><a class=btn href='/export?download={k}' download='qwell_{k}.csv'>{k}.csv</a></td>"
+        f"<tr><td><a class=btn href='/export?download={k}' download='qwell_{k}_{stamp}.csv'>{k}.csv</a></td>"
         f"<td>{html.escape(_ABOUT[k])}</td></tr>" for k in export.KINDS)
     return (f"<div class=card><h2>Take your records with you</h2>"
             "<p>Plain CSV with a header row, so it opens in a spreadsheet and imports into Mailchimp, "
             "Attio or another CRM. Nothing here depends on a paid service. "
             "From a terminal: <code>python -m app.outbox.export</code> writes all five to "
-            f"<code>state/exports/</code>.</p><table>{items}</table></div>")
+            f"<code>state/exports/</code>.</p>{note}<p><span class='tag ok'>Recorded, not sent</span> "
+            "Drafts in drafts.csv were recorded in the mock outbox only; nothing was delivered. "
+            f"Suppressed rows keep their reason.</p><table>{items}</table></div>")
