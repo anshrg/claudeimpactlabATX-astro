@@ -160,7 +160,16 @@ def add(row: GiftRow) -> GiftRow:
         row.thank_you = ""
     items.append(row)
     contract.save("gifts", items)
+    if row.status not in ("duplicate", "rejected"):
+        from app.gifts import review  # T38: large or unusual gifts go to a person
+        review.flag(row)
     return row
+
+
+def email_for(row: GiftRow) -> str:
+    """A donor address found in the row's source (platform export line or pasted notice), else ""."""
+    m = re.search(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", row.source_text or "")
+    return m.group(0) if m else ""
 
 
 def update(idx: int, **changes) -> GiftRow:

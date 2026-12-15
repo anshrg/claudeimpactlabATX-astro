@@ -5,7 +5,7 @@ Pasting the same notice again is flagged as a duplicate and never counts or gets
 """
 import html
 
-from app.gifts import ledger, thanks
+from app.gifts import import_export, ledger, review, thanks
 
 TITLE = "Gifts"
 ORDER = 30
@@ -28,12 +28,39 @@ def _status_tag(r):
     return '<span class="tag">waiting for approval</span>'
 
 
+def _person_tag(r):
+    need = review.reason(r)
+    if not need:
+        return ""
+    role, why = need
+    return (f' <span class="tag warn">Needs a person ({_e(role)}): {_e(why)}. '
+            f'The thank-you draft waits; a person decides.</span>')
+
+
+def _compact_rows(items):
+    """Imported platform rows: one table row each, so ~160 rows don't bury the paste demo."""
+    if not items:
+        return ""
+    trs = []
+    for i, r in items:
+        act = ""
+        if r.status == "pending":
+            act = (f'<form method=post style="margin:0"><input type=hidden name=idx value="{i}">'
+                   f'<button class=btn name=action value=approve_quick>Approve</button></form>')
+        trs.append(f"<tr><td>{_e(r.gift_ref)}</td><td>{_e(r.date)}</td><td>{_e(r.donor_label)}</td>"
+                   f"<td>{_e(ledger.money(r.amount_usd))}</td><td>{_e(r.purpose)}</td>"
+                   f"<td>{_status_tag(r)}{_person_tag(r)}</td><td>{act}</td></tr>")
+    return ('<div class=card><h2>From the platform export</h2><table><tr><th>Ref</th><th>Date</th>'
+            '<th>Donor</th><th>Amount</th><th>Purpose</th><th>Status</th><th></th></tr>'
+            + "".join(trs) + "</table></div>")
+
+
 def _row_card(i, r):
     src = f'<div style="flex:1;min-width:260px"><b>Source, as pasted</b><p class=quote>{_e(r.source_text)}</p></div>'
     if r.status in ("duplicate", "rejected"):
         body = (f"<p>{_e(r.gift_ref)} · {_e(r.date)} · {_e(r.donor_label)} · "
                 f"{_e(ledger.money(r.amount_usd))} · {_e(r.purpose)}</p>")
-        return f'<div class=card>{_status_tag(r)}<div style="display:flex;gap:24px;flex-wrap:wrap">{src}<div style="flex:1">{body}</div></div></div>'
+        return f'<div class=card>{_status_tag(r)}{_person_tag(r)}<div style="display:flex;gap:24px;flex-wrap:wrap">{src}<div style="flex:1">{body}</div></div></div>'
 
     locked = r.status == "approved"
     dis = " readonly" if locked else ""
@@ -64,7 +91,7 @@ def _row_card(i, r):
                  '<button class="btn ghost" name=action value=save>Save edits</button> '
                  '<button class="btn ghost" name=action value=reject>Reject</button></p>')
     form += "</form>"
-    return f'<div class=card>{_status_tag(r)}<div style="display:flex;gap:24px;flex-wrap:wrap">{src}{form}</div></div>'
+    return f'<div class=card>{_status_tag(r)}{_person_tag(r)}<div style="display:flex;gap:24px;flex-wrap:wrap">{src}{form}</div></div>'
 
 
 def render(query):
@@ -85,14 +112,19 @@ beside the notice so you can check and edit before anything is approved.</p>
 <form method=post><input type=hidden name=action value=paste>
 <textarea name=notice rows=3 style="width:100%" placeholder="{_e(SAMPLE)}"></textarea>
 <p><button class=btn>Read the notice</button>
-<button class="btn ghost" name=sample value=1>Use the Juniper Circle sample</button></p></form></div>"""
+<button class="btn ghost" name=sample value=1>Use the Juniper Circle sample</button></p></form>
+<form method=post><input type=hidden name=action value=import>
+<p><button class="btn ghost">Import platform export</button> <small>({_e(import_export.EXPORT.name)};
+duplicates are flagged, a second import adds nothing, no thank-yous are drafted until you approve a gift)</small></p></form></div>"""
 
     summary = (f"""<div class=card><b>Approved:</b> {len(appr)} gift(s), total {_e(ledger.money(ledger.total(appr)))}
  · <b>thank-you drafts:</b> {sum(1 for r in appr if r.thank_you)} · <b>duplicates caught:</b> {dups}
  · <a class=btn href="/gifts?download=csv" download="qwell_gifts.csv">Export CSV</a></div>""")
 
-    cards = "".join(_row_card(i, r) for i, r in reversed(list(enumerate(items))))
-    return flash + paste + summary + (cards or '<div class=card class=quote>No gifts yet.</div>')
+    indexed = list(enumerate(items))
+    cards = "".join(_row_card(i, r) for i, r in reversed(indexed) if not import_export.is_imported(r))
+    table = _compact_rows([(i, r) for i, r in indexed if import_export.is_imported(r)])
+    return flash + paste + summary + ((cards + table) or '<div class=card class=quote>No gifts yet.</div>')
 
 
 def post(form):
@@ -110,22 +142,28 @@ def post(form):
             else:
                 _flash.update(msg=f"Read {row.gift_ref or 'the notice'}. Check the row, then approve.", kind="ok")
             return "/gifts"
+        if action == "import":
+            res = import_export.import_platform_export()
+            _flash.update(msg=import_export.summary(res), kind="ok")
+            return "/gifts"
 
         idx = int(form["idx"])
         if action == "reject":
             ledger.reject(idx)
             _flash.update(msg="Rejected. It won't be exported.", kind="ok")
             return "/gifts"
-        edits = {k: form.get(k, "") for k in ("date", "gift_ref", "donor_label", "amount_usd", "purpose", "thank_you")}
-        ledger.update(idx, **edits)
-        if action == "approve":
+        if action != "approve_quick":
+            edits = {k: form.get(k, "") for k in ("date", "gift_ref", "donor_label", "amount_usd", "purpose", "thank_you")}
+            ledger.update(idx, **edits)
+        if action in ("approve", "approve_quick"):
             r = ledger.approve(idx)
-            d = thanks.queue_thank_you(r, form.get("thank_to", ""))
+            d = thanks.queue_thank_you(r, form.get("thank_to", "") or ledger.email_for(r))
             into = (d.note.split() or [d.draft_id])[-1]  # an empty note must not break the message
             where = {"pending": f"waiting on the Approvals page as {d.draft_id}",
                      "merged": f"folded into {into} on the Approvals page (one message to this person today)",
                      "suppressed": f"not queued: {d.note}"}.get(d.status, f"{d.draft_id}: {d.status}")
-            _flash.update(msg=f"Approved {r.gift_ref}. It's in the CSV export, and its thank-you is {where}.",
+            person = " A person decides on this gift (see Needs a person)." if review.reason(r) else ""
+            _flash.update(msg=f"Approved {r.gift_ref}. It's in the CSV export, and its thank-you is {where}.{person}",
                           kind="ok" if d.status != "suppressed" else "warn")
         else:
             _flash.update(msg="Saved.", kind="ok")
