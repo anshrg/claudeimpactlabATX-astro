@@ -1,0 +1,14 @@
+{
+ "text": "As of December 13, 14 people are active and 65 have not started. Last week brought 5 new signups, 6 first replies, 7 signed agreements and 2 first tasks offered, but 0 tasks completed and 0 contributions. Nothing is urgent, but the ops lead owns a 2-person duplicate and several stalled groups, the largest 16 people, and the CTO owns 1 stalled person.",
+ "usage": {
+  "ts": "2026-12-14T18:28:24",
+  "who": "Stanley",
+  "tag": "digest_summary",
+  "model": "claude-opus-5-5",
+  "input_tokens": 757,
+  "output_tokens": 852,
+  "cost_usd": 0.020068,
+  "seconds": 7.83,
+  "stop_reason": "end_turn"
+ }
+}

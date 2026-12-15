@@ -1,0 +1,14 @@
+{
+ "text": "As of December 13, 2026, 14 people are active and 65 have never activated, with 2 more inactive, 1 paused, and 2 withdrawn. Last week brought 5 new website signups, 6 first replies to signups, 7 signed volunteer agreements, and 2 first tasks offered, but 0 first tasks were completed, and the data did not include a number for people who contributed. The one urgent item is a crisis involving 1 person that needs the CEO this week, while the non-urgent items are a business follow-up for 1 person with the CRO, a stall for\n\n[cut off at max_tokens]",
+ "usage": {
+  "ts": "2026-12-14T18:20:19",
+  "who": "Stanley",
+  "tag": "digest_summary",
+  "model": "claude-opus-5-5",
+  "input_tokens": 880,
+  "output_tokens": 600,
+  "cost_usd": 0.01552,
+  "seconds": 6.89,
+  "stop_reason": "max_tokens"
+ }
+}

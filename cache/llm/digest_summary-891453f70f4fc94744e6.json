@@ -1,0 +1,14 @@
+{
+ "text": "Right now 14 people are active and 65 have never activated. Last week brought 5 new signups, 6 first replies, 7 signed agreements and 2 first tasks offered, but 0 tasks completed. This week, 1 urgent crisis needs the CEO first, then a business case for the CRO, a stall for the CTO, and language, duplicate and stalled-volunteer follow-ups for the ops lead.",
+ "usage": {
+  "ts": "2026-12-14T18:20:37",
+  "who": "Stanley",
+  "tag": "digest_summary",
+  "model": "claude-opus-5-5",
+  "input_tokens": 893,
+  "output_tokens": 908,
+  "cost_usd": 0.021732,
+  "seconds": 7.79,
+  "stop_reason": "end_turn"
+ }
+}
