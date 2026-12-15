@@ -30,6 +30,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [claimed] T21 | anshrg | Process signups end to end: all signups at the clock -> facts, offers, drafts, hand-offs | A + B
 - [claimed] T22 | Colby | Portable export: people/offers/drafts/hand-offs to CSV (SUBMISSION section 7) | E
 - [open] T23 | - | B: app/core/extract.facts_from_message, memory.remember/person, match.offer_for are imported by app/views/_a_pipeline.py | for B: Alex page + T21 call these by contract names and fall back to stand-ins; keep signatures exactly as app/contract.py. offer_for may get opportunities with already-done opp_ids filtered out. Note: no open task <=15 min exists until ~Nov 25 (OPP research FAQ, 15 min).
+- [open] T24 | - | Alex page: call app/core/plan.py for replan + follow-ups at the agreed date | for A: in alex._replan use plan.replan(p, new_facts, done_opps, current) -> {offer, changed, before, after, cause, retire}; in jump() on task_done call plan.follow_up_message(p, o, True, clock), and plan.follow_ups_due(clock) -> follow_up_message(p, o, False, clock); feed results to make_draft(p, m['purpose'], m['subject'], m['body'], m['why'], m['related_id']). B keeps T14 open until this shows on the page.
 
 ## Briefs
 
