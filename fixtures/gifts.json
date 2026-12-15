@@ -1,0 +1,24 @@
+[
+ {
+  "gift_ref": "DEMO-017",
+  "date": "2026-12-10",
+  "donor_label": "Juniper Circle",
+  "amount_usd": 250.0,
+  "purpose": "volunteer training",
+  "source_text": "Dec 10, 2026. Juniper Circle gave $250 for volunteer training. Gift reference DEMO-017.",
+  "status": "approved",
+  "duplicate_of": "",
+  "thank_you": "Thank you, Juniper Circle! Your $250 goes to volunteer training..."
+ },
+ {
+  "gift_ref": "DEMO-017",
+  "date": "2026-12-10",
+  "donor_label": "Juniper Circle",
+  "amount_usd": 250.0,
+  "purpose": "volunteer training",
+  "source_text": "Dec 10, 2026. Juniper Circle gave $250 for volunteer training. Gift reference DEMO-017.",
+  "status": "duplicate",
+  "duplicate_of": "DEMO-017",
+  "thank_you": ""
+ }
+]

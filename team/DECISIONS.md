@@ -10,3 +10,4 @@ Format: `- D## [time] (who) decision — why`. To reverse one, add a new line th
 - D05 [17:40] (setup) Contract is code (`app/contract.py` + `fixtures/`), not prose; no central registry file every workstream edits (lesson from the Tavily build's app.py conflicts).
 - D06 [17:40] (setup) Commit before pull; no `--autostash`. Commit messages start with the task id (`T07: ...`).
 - D07 [17:40] (setup) Claude responses cache to `cache/llm/`; demo runs with `QWELL_LLM_CACHE=fallback`.
+- D08 [18:15] (anshrg) Tentative Track 1. Five owners A-E; stdlib web app on :8800 with pages auto-discovered from app/views/; runtime state in state/ (gitignored), examples in fixtures/.

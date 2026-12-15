@@ -4,48 +4,63 @@ Four people, four Claude Code sessions, one repo, one `main` branch. This file i
 every session's context by the root `CLAUDE.md`. Keep it short and current. To change something
 here that others depend on, add a line to `team/DECISIONS.md` and tell the team.
 
-## The plan  (fill in once the track is picked; this is our PLAN)
+## The plan  (TENTATIVE: Track 1, pending the team's final call)
 
-- **Track:** TBD
-- **The one user (a role from the brief):** TBD
-- **What changes for them on Monday:** TBD
-- **One-liner for the judges:** TBD
+- **Track:** 1, Modern Organization Operations (`tracks/1-organization-operations/CLAUDE.md`)
+- **The one user:** QWELL's General Operations Lead; Executive Director Clayton reads the digest.
+- **What changes for them on Monday:** every signup gets a personal reply and a fitting first task
+  drafted for one-click approval; Clayton gets one Monday digest saying exactly where a person is needed.
+- **One-liner for the judges:** "A volunteer desk that remembers what each person told us, offers
+  work that fits, and only asks Clayton about the things that need him."
 
-**Must have (the minimum demo; this is what we show even if nothing else lands):**
-1. TBD
+**Must have (minimum demo, owner E; works by 7:00 even if nothing else lands):**
+1. Paste the Juniper Circle notice -> editable gift row beside its source -> approve -> CSV + thank-you draft.
+2. Paste it again -> flagged duplicate; export still totals $250; still one thank-you.
 
-**Then, in order (full brief, only after the must-have runs end to end on `main`):**
-1. TBD
+**Then, in order (full brief):**
+1. Alex replay on the scenario clock: signup -> first task offered with a reason (B) -> clock to
+   `availability_drop` -> AX-08 read -> plan changes to <=15 min/week (B) -> follow-up drafted at the agreed date.
+2. Every draft passes the consent check per purpose and lands in an approval queue; approve -> mock outbox (C, E).
+3. Clayton's Monday digest: counts equal `GET /org/activation`, stalls and hand-offs listed, next actions (D).
+4. Planted cases handled: SU-0009/SU-0038 duplicate, SU-0023 paused, SU-0044 -> CRO, SU-0031 accessibility,
+   SU-0047 Spanish, SU-0042 remote only, SU-0024 volunteer+donor, SU-0022/0043/0045 stalls, crisis -> person (C).
+5. Alex's pause (AX-14) stops appeals but not program updates; no duplicate messages to volunteer+donors (C, E).
 
-**Out of scope (say no to these):** anything the track page lists as out of scope; live QWELL
-systems; real sending; anything that needs an answer key.
+**Out of scope:** a signup portal, real sending, repeated nudges after a pause, tax receipts, any live QWELL system.
 
-**How we score on each judging line** (JUDGING.md; day-one impact counts double):
-- Day-one impact: TBD (which manual step disappears for the user, and how they'd run it Monday)
-- Technical execution: TBD (which planted cases we handle live; scorer result if the track has one)
-- Feasibility and handoff: SUBMISSION.md, pause switch (`PAUSED`), cost from `shared/llm.py report`, export command
-- Responsible AI: guardrails enforced in code (hooks, `shared/llm.py` guard), people approve every send/decision
+**How we score on each judging line:**
+- Day-one impact (x2): removes the ops lead's hand work (25 min/signup estimate) and gives Clayton one digest.
+- Technical execution: runs live on the pack + clock; each planted case visible; digest counts match the API.
+- Feasibility: stdlib + `anthropic` only, one command to run, `touch PAUSED` stops everything, cost per run from `shared/llm.py report`, CSV export.
+- Responsible AI: people approve every message; consent per purpose; crisis and hand-offs go to a person; numbers checked.
 
-**Architecture (one sketch, names match the contracts below):**
+**Architecture:**
 ```text
-TBD   e.g.  mock API / pack files -> app/ingest -> app/core (decisions, memory) -> app/views (digest, drafts) -> exports/
+mock API (:8787)  /org/*, /test-inbox, /story/alex, /clock, /contact-preferences, /outbox
+   -> B app/core: extract facts from messages (Claude) -> memory (state/facts.json) -> match offers
+   -> C app/checks: screen (crisis/business/own-data/...) -> Handoff ; may_contact(person, purpose)
+   -> E app/outbox: queue_draft -> approval queue -> approve -> POST /outbox ; app/gifts: notice -> ledger -> CSV
+   -> D app/digest: build(as_of) -> Monday digest (counts from /org/activation)
+   -> A app/main.py web app on :8800, pages auto-discovered from app/views/*.py
 ```
 
 ## Who owns what
 
-Ownership is by directory, so four people can push to `main` without stepping on each other.
+Ownership is by directory, so five people can push to `main` without stepping on each other.
+Each person also owns their own page file(s) in `app/views/`.
 
 | Letter | Person | Role | Owns |
 |---|---|---|---|
-| A | TBD | Integrator + demo driver | `app/main.py` (entry point / CLI), run steps in README, `team/` docs |
-| B | TBD | Core logic | `app/core/` |
-| C | TBD | Planted cases + checks | `tests/`, `app/checks/`, scorer runs, accuracy audit |
-| D | TBD | Output + handoff | `app/views/`, `team/DEMO.md`, `SUBMISSION.md`, exports |
+| A | anshrg | Integrator + demo driver | `app/main.py`, `app/views/home.py`, `app/views/alex.py` (clock replay page), README run steps, `team/` |
+| B | ochase10 | Core agent: memory + matching | `app/core/` (extract, memory, match, plan) |
+| C | Joohyun-Lee | Guardrails + planted cases + 6:50 audit | `app/checks/`, `tests/`, `app/views/handoffs.py` |
+| D | Lim-Stanley | Digest + demo + submission | `app/digest/`, `app/views/digest.py`, `team/DEMO.md`, `SUBMISSION.md` |
+| E | TBD (5th person) | Minimum demo + outbox + exports | `app/gifts/`, `app/outbox/`, `app/views/gifts.py`, `app/views/approvals.py` |
 | all | - | shared | `shared/`, `app/contract.py`, `fixtures/`, `requirements.txt`: change only with team agreement |
 
 ## Contracts  (first 15 minutes, before parallel work starts)
 
-The contract is **code, not prose**: `app/contract.py` holds the record shapes and the function
+The contract is **code, not prose** (now written): `app/contract.py` holds the record shapes and the function
 signatures that cross ownership lines, plus `load_*`/`save_*` helpers, and `fixtures/` holds a few
 hand-written sample records in that shape. Downstream people (views, checks) build against the
 fixtures while upstream (core) is still being written. Change the contract only in its own commit,

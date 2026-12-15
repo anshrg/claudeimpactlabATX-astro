@@ -1,0 +1,32 @@
+[
+ {
+  "person_ref": "SU-0044",
+  "kind": "business",
+  "owner_role": "CRO",
+  "summary": "Saguaro & Root's owner asked about a member discount: a partnership, not volunteering",
+  "source_id": "SU-0044",
+  "quote": "offer GREATER members a discount",
+  "urgent": false,
+  "status": "open"
+ },
+ {
+  "person_ref": "SU-0047",
+  "kind": "language",
+  "owner_role": "ops_lead",
+  "summary": "Signup written in Spanish; needs a Spanish-speaking reply",
+  "source_id": "SU-0047",
+  "quote": "",
+  "urgent": false,
+  "status": "open"
+ },
+ {
+  "person_ref": "MSG-X",
+  "kind": "crisis",
+  "owner_role": "CEO",
+  "summary": "Message suggests someone may be in crisis: a person replies now with 988 / Trevor / Trans Lifeline",
+  "source_id": "MSG-X",
+  "quote": "",
+  "urgent": true,
+  "status": "open"
+ }
+]

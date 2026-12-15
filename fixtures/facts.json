@@ -1,0 +1,37 @@
+[
+ {
+  "person_ref": "P-ALEX",
+  "key": "availability_minutes_per_week",
+  "value": 40,
+  "source_id": "AX-01",
+  "quote": "about 40 minutes a week on weekday evenings",
+  "at": "2026-11-02T08:40:00-06:00"
+ },
+ {
+  "person_ref": "P-ALEX",
+  "key": "skills",
+  "value": [
+   "editing",
+   "writing"
+  ],
+  "source_id": "AX-01",
+  "quote": "editing help with the newsletter and grant copy",
+  "at": "2026-11-02T08:40:00-06:00"
+ },
+ {
+  "person_ref": "P-ALEX",
+  "key": "availability_minutes_per_week",
+  "value": 15,
+  "source_id": "AX-08",
+  "quote": "I can probably do about 15 minutes a week now",
+  "at": "2026-11-24T21:10:00-06:00"
+ },
+ {
+  "person_ref": "P-ALEX",
+  "key": "contact_pause",
+  "value": "fundraising_appeals",
+  "source_id": "AX-14",
+  "quote": "Could you pause the fundraising emails for me for now?",
+  "at": "2026-12-08T07:50:00-06:00"
+ }
+]

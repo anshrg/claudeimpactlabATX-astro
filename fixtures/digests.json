@@ -1,0 +1,30 @@
+[
+ {
+  "as_of": "2026-12-13",
+  "counts": {
+   "active": 14,
+   "inactive": 2,
+   "never_activated": 65,
+   "paused": 1,
+   "withdrawn": 2
+  },
+  "progress": [
+   "(example) 3 first tasks completed"
+  ],
+  "needs_you": [
+   {
+    "person_ref": "SU-0044",
+    "kind": "business",
+    "owner_role": "CRO",
+    "summary": "..."
+   }
+  ],
+  "next_actions": [
+   {
+    "owner_role": "ops_lead",
+    "action": "Reply to the 14 people with no reply, oldest first"
+   }
+  ],
+  "minutes_saved_estimate": "estimate: ~25 min per signup by hand (unverified planning figure)"
+ }
+]

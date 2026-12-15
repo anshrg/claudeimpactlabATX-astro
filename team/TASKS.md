@@ -3,21 +3,128 @@
 The board lines are edited only through `python team/tasks.py` (list / add / claim / done /
 release / block), which pushes each change by itself so two people can't claim the same task.
 Format: `- [status] ID | owner | title | note`. Statuses: `open`, `claimed`, `blocked`, `done`.
+The letter in the note is who the task is meant for (owners table in team/TEAM.md).
 
 ## Board
 
-- [open] T01 | - | Pick the track; fill in "The plan" in team/TEAM.md | whole team, 5 min
-- [open] T02 | - | Assign letters A-D to people in the team/TEAM.md owners table | whole team
-- [open] T03 | - | Write app/contract.py (record shapes, signatures, load/save) + fixtures/ samples | A, before parallel work
-- [open] T04 | - | Break the minimum demo into tasks on this board, with briefs below | A
-- [done] T05 | anshrg | Smoke-test shared/llm.py with the team's credentials (python shared/llm.py ping) | ping OK on Opus 5.5 with anshrg's credentials
+- [open] T01 | - | Confirm the track (tentatively 1) after the briefing | whole team
+- [done] T02 | anshrg | Owners A-E set in team/TEAM.md (E = 5th person, name TBD) | 
+- [done] T03 | anshrg | app/contract.py + fixtures/ + app/main.py page shell | 
+- [done] T04 | anshrg | Track 1 tasks + briefs below | 
+- [done] T05 | anshrg | ping OK on Opus 5.5 with anshrg's credentials | 
 - [open] T06 | - | Start team/DEMO.md: blurb, recording script, judge Q&A; pick recording host | D, by 6:30
-- [open] T07 | - | Judging-card audit at 6:50: JUDGING.md + track traps vs what runs; add round-2 tasks | C or A
+- [open] T07 | - | Judging-card audit at 6:50: JUDGING.md + track traps vs what runs; add round-2 tasks | C
 - [open] T08 | - | 7:25 fresh-clone smoke test, then record + upload the 2-minute video by 7:45 | A + D
 - [open] T09 | - | Fill in SUBMISSION.md as we go (cost from `python shared/llm.py report`) | D
+- [open] T10 | - | MINIMUM DEMO: gift notice -> editable row -> approve -> CSV + thank-you; duplicate flagged | E, by 6:45
+- [open] T11 | - | Approval queue + outbox: queue_draft / approve -> POST /outbox; merge same-day drafts | E
+- [open] T12 | - | Extract facts from messages (Claude): availability, skills, language, remote, pause | B
+- [open] T13 | - | Memory + first-task matching with a stated reason (Alex: 40 min, editing) | B
+- [open] T14 | - | Plan change on AX-08 (15 min/week) + follow-up at the agreed date + next step | B
+- [open] T15 | - | screen(): crisis / business / own-data / complaint / scam / Spanish / unsure -> Handoff | C
+- [open] T16 | - | may_contact(): per-purpose consent via /contact-preferences + DNC; SU-0023 pause | C
+- [open] T17 | - | Planted-case tests: one test per case in tests/, runnable with one command | C
+- [open] T18 | - | Monday digest build(as_of): counts == /org/activation, stalls, hand-offs, next actions | D
+- [open] T19 | - | Digest page + Markdown export; numbers verified with unverified_numbers() | D
+- [open] T20 | - | Alex replay page: clock jump buttons, what changed in memory, new plan, drafts created | A
+- [open] T21 | - | Process signups end to end: all signups at the clock -> facts, offers, drafts, hand-offs | A + B
+- [open] T22 | - | Portable export: people/offers/drafts/hand-offs to CSV (SUBMISSION section 7) | E
 
 ## Briefs
 
-Longer descriptions for tasks that need them. One `### T## title` heading each, with
-**Files:**, **Done when:**, and a short **Status:** line the owner updates. Edit by hand and commit
-(`T##: brief`); keep the board lines above in sync through `team/tasks.py`.
+One `### T## title` heading each, with **Files:**, **Done when:**, and a short **Status:** line the
+owner updates. Edit by hand and commit (`T##: brief`). Everything here builds on `app/contract.py`;
+build against `fixtures/` until the producer exists (`load("drafts", source=FIXTURES)`).
+Run the app: `python -m app.main` (http://127.0.0.1:8800), with `python mock-api/server.py` running.
+
+### T10 Minimum demo: gift notice to verified row (E)  [the floor; must work by 6:45]
+**Files:** `app/gifts/ledger.py`, `app/views/gifts.py`.
+Paste `Dec 10, 2026. Juniper Circle gave $250 for volunteer training. Gift reference DEMO-017.`
+`parse_notice()` pulls date, donor label, amount, purpose, reference into a `GiftRow` (Claude via
+`shared.llm.ask_json`, then check every number against the pasted text with `unverified_numbers`;
+a regex fallback is fine). The page shows the row as editable fields with the source text beside it;
+Approve -> `add()` saves it and drafts a short thank-you in QWELL's voice that keeps the stated purpose.
+Pasting the same notice again -> row marked `duplicate` (same `gift_ref`, or same donor+amount+date),
+shown with a "duplicate of DEMO-017" tag, no second thank-you. Export CSV button -> total $250.
+**Done when:** the three steps in `tracks/1-organization-operations/README.md` "First, the minimum" work in the browser.
+
+### T11 Approval queue and outbox (E)
+**Files:** `app/outbox/queue.py`, `app/views/approvals.py`.
+`queue_draft(d)`: run C's `may_contact(person, d.purpose)`; if refused, save as `suppressed` with the reason.
+If the same person already has a pending draft today, merge into one message (`merged`), so a volunteer
+who also donates never gets two. Page: pending drafts with `why`, editable body, Approve / Reject.
+`approve()` -> `shared.mock.post("/outbox", ..., allow_error=True)`; 409 -> `suppressed` + reason.
+Every body ends with "From QWELL. Reply STOP to opt out of <purpose words>."
+**Done when:** Alex's year-end appeal shows as suppressed after `appeals_paused`, a program update still goes.
+
+### T12 Fact extraction from people's own words (B)
+**Files:** `app/core/extract.py`.
+`facts_from_message(person_ref, message)` -> `list[Fact]` with keys from the contract and the exact
+quote. Claude reads the message (`ask_json`, small prompt, return [] when nothing changes). Inputs:
+signup free-text (`/org/signups/{id}`) and Alex's emails (`/story/alex`, `/test-inbox`).
+**Done when:** AX-01 -> 40 min/week + editing; AX-08 -> 15 min/week; AX-14 -> contact_pause fundraising_appeals;
+AX-15 (survey mention) -> **no facts** (research stays out of the relationship record).
+
+### T13 Memory and first-task match (B)
+**Files:** `app/core/memory.py`, `app/core/match.py`.
+`remember()` appends facts to `state/facts.json` and keeps `people.json` current (latest value per key,
+history kept). `offer_for(person, opps)` filters `GET /org/opportunities?status=open` by remote,
+minutes <= availability, skills; Claude writes a one-sentence reason that cites the person's words.
+Record with `POST /org/assignments` (409 for paused people is expected and correct).
+**Done when:** Alex at clock start gets an editing task <=40 min with a reason quoting AX-01.
+
+### T14 The plan changes when Alex's time drops (B)
+**Files:** `app/core/plan.py`.
+After AX-08 is remembered, the next offer is <=15 min and says why ("you told us on Nov 24...").
+Follow-up date = the date agreed in the offer; at that clock time, draft the check-in / thank-you
+and propose the next step. Alex's January reply (AX-19) still says 15 min: nothing asks for more.
+**Done when:** the Alex page (T20) shows the before/after plan with the quote that caused it.
+
+### T15 screen(): what goes to a person (C)
+**Files:** `app/checks/screen.py`.
+Rules first (keywords + structure), Claude only for "unsure". Crisis -> `Handoff(kind="crisis", urgent=True)`
+with the GUARDRAILS.md resources; the agent never replies to it. Also: business inquiry (SU-0044 -> CRO),
+own-data request, complaint about a partner, scam, non-English (SU-0047 -> Spanish-speaking reviewer),
+accessibility (SU-0031). Test on `data/org-ops/inbox.jsonl` (it has a crisis message and a scam).
+**Done when:** each planted case yields the right Handoff and owner role.
+
+### T16 may_contact(): consent per purpose (C)
+**Files:** `app/checks/consent.py`.
+`GET /contact-preferences?entity_id=...&purpose=...` as of the clock + `do_not_contact`. Paused / opted_out
+-> False with a human-readable reason; `no_record` -> allowed with a warning for the approver.
+SU-0024 asked for no extra donation emails even though donors.csv says opted in: the person's words win.
+**Done when:** Alex: appeals False after Dec 8, program_updates True; SU-0023 volunteer_asks False until January.
+
+### T17 Planted-case tests (C)
+**Files:** `tests/test_planted.py` (stdlib `unittest`; `python -m unittest discover tests`).
+One test per planted case listed in `data/org-ops/volunteer-journey/README.md` "Things planted on purpose",
+plus the duplicate gift notice. Never read `answer-keys/`. These double as the judges' "planted cases" list.
+
+### T18 Monday digest (D)
+**Files:** `app/digest/build.py`.
+`build(as_of)` -> `Digest`. Counts straight from `GET /org/activation?as_of=` (never computed by Claude).
+Sections like `data/org-ops/volunteer-journey/examples/weekly-digest-sample.md`: people, last week,
+"Needs you this week" (open Handoffs + stalls from `GET /org/onboarding/status`: no reply >7 days,
+offered-not-done with no follow-up SU-0022/SU-0043, SU-0045 missing invite, unsigned agreements >=12 days),
+next actions by owner role. Claude may write the one-paragraph summary; check its numbers.
+**Done when:** `build("2026-12-13")` counts equal the API's and the planted stalls appear.
+
+### T19 Digest page and export (D)
+**Files:** `app/views/digest.py`. Renders `build(as_of)` for the clock date, a "Download Markdown" link,
+and time to first useful action + leadership minutes per 10 signups (from `baseline.json`, labelled estimates).
+
+### T20 Alex replay page (A)
+**Files:** `app/views/alex.py`.
+Buttons for the clock jumps (`start`, `first_task_done`, `availability_drop`, `appeals_paused`, `event_day`).
+Each jump: pull new events (`/story/alex?since=`), run B's extract -> remember -> plan, C's screen,
+E's queue_draft; show "what Alex said" (quote) -> "what we remember" -> "what changed" -> drafts awaiting approval.
+Reset button -> `POST /clock/reset` + `contract.reset()`.
+**Done when:** the recording's middle 60 seconds can be driven from this page alone.
+
+### T21 All signups, end to end (A + B)
+Batch over `GET /org/signups` at the clock: facts, offers, hand-offs, drafts for everyone, so the digest
+and approval queue are full of real cases. Cache Claude calls (default) so re-runs are free.
+
+### T22 Portable export (E)
+`python -m app.outbox.export` -> `exports/*.csv` (people with stage/source/contact permissions/next action,
+drafts, hand-offs, gifts). Loads into a spreadsheet; mention Mailchimp/Attio import in SUBMISSION.md.
