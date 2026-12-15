@@ -64,7 +64,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [open] T55 | - | Approvals: check-in can be approved before the offer it refers to | for E: at appeals_paused the merged check-in mentions 'Read the research FAQ page' while the offer DR-0003 is still pending/unsent. Order the Approvals list by created_at, and mark a check-in 'needs you' if its related offer isn't sent yet.
 - [open] T56 | - | DEMO.md: drop T36/T39 workarounds (Export page fixed in 42d767c; --reset clears Alex log) | for D: smoke test T44 confirms both fixed; also Process all signups takes ~66 s live: run it before recording
 - [claimed] T57 | Stanley | Narration script for the 2-minute recording (D reads, A clicks) | for D: read-aloud script in team/DEMO.md, timed to 2:00, one line per beat with A's click cue, first 30 seconds = user, problem, the desk working; matched to the app as it is at 19:05 (Hand-offs page, pause chip, Haiku). Done when: D can read it start to finish in under 2:00 while A clicks.
-- [open] T58 | - | Deploy the desk to a public URL (Render, Docker: mock API + app in one container) | for A: Dockerfile, render.yaml, deploy/start.sh, team/DEPLOY.md; app/main.py reads QWELL_HOST/QWELL_PORT (defaults unchanged). Done when: the link opens in a private window and the demo path works
+- [claimed] T58 | anshrg | Deploy the desk to a public URL (Render, Docker: mock API + app in one container) | for A: Dockerfile, render.yaml, deploy/start.sh, team/DEPLOY.md; app/main.py reads QWELL_HOST/QWELL_PORT (defaults unchanged). Done when: the link opens in a private window and the demo path works
 
 ## Briefs
 
