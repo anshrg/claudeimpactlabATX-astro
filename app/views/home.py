@@ -157,8 +157,6 @@ drafted for one-click approval. Executive Director Clayton Gibson reads one shor
 without a person's click.</p>
 <a class="btn tourbtn" href=/alex>▶ Start the 60-second tour</a>
 <span class=muted style='margin-left:14px;font-weight:700'>6 stops · follow the dark bar at the top · each page says what to click</span></div>
-<div class=card><div class=kicker>Rubric checklist</div><h2 style='margin:4px 0 10px'>Everything the judges look for, and where to see it</h2>
-{_checklist()}</div>
 <div class=card id=signups><div class=proc><div><div class=kicker>Tour stop 2 · every signup, same steps</div>
 <h2 style='margin:4px 0 6px'>Process all signups</h2>
 <p class=muted style='margin:0'>Reads every signup visible at the scenario clock
@@ -169,6 +167,8 @@ Nothing is sent.</p>
 <input type=hidden name=action value=signups><button class="btn big">Process all signups</button></form>{last}</div>
 <div><div class=stats>{stats}</div>
 <p style='margin-top:12px'><a href=/approvals><b>Next: open the approval queue →</b></a></p></div></div></div>
+<details class=card><summary style='cursor:pointer;font-weight:800;font-size:17px'>Scoring checklist (optional): every rubric line and where to see it</summary>
+<div style='margin-top:10px'>{_checklist()}</div></details>
 <div class=card id=feasibility><div class=kicker>Feasibility and handoff</div><h2 style='margin:4px 0 8px'>Can another volunteer run it, and what does it cost?</h2>
 <ul class=feas>
 <li><b>Run:</b> <code>python mock-api/server.py</code> then <code>python -m app.main --reset</code> → http://127.0.0.1:8800.

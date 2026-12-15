@@ -227,8 +227,8 @@ def do_now(active):
                 "Read the summary line: drafts made, duplicates merged, hand-offs to a person.")
     if active == "alex":
         if not alex_done:
-            return ("Stop 1 of 6", "Play the whole story", "Click <b>▶ Play the whole story</b>.",
-                    "Then read the pink box: Alex's own words, and how the plan changed.")
+            return ("Stop 1 of 6", "Next:", "Click the pink <b>Next →</b> button, five times in all.",
+                    "After each click, read the pink box: what Alex said, and what changed because of it.")
         return ("Stop 1 of 6", NEXT, "Read the pink box, then click <b>Next stop: Every signup →</b> (top right).",
                 "<b>40 → 15 min/week</b> because Alex said so · the year-end appeal is <b>blocked</b> · nothing is sent without Approve.")
     if active == "approvals":

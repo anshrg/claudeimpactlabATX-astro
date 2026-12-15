@@ -482,15 +482,13 @@ def render(query):
             f"<h1 style='margin:2px 0 14px'>What Alex told us, and what changed because of it</h1>"
             f"<ol class=stepper>{steps}</ol>"
             f"<div class=ctl>{nbtn}"
-            + (_btn("play", "▶ Play the whole story", "btn big ghost", busy="Playing Alex's six weeks…") if nxt else "")
             + f"{_btn('reset', 'Reset', 'btn quiet', busy='Resetting…')}"
             f"<span class=clock>Scenario clock: <b>{E(_date(now))}</b> {E(now[11:16])}</span></div>{flash}</div>")
     parts = ("<footer class=parts>Pipeline: " + " ".join(
         f"<span class='tag {'ok' if ok else ''}'>{who} {E(n)} {'live' if ok else 'stand-in'}</span>"
         for who, n, ok in pipe.parts()) + "</footer>")
     if not log["jumps"]:
-        return (head + "<div class=card style='text-align:center;padding:36px'><h2>Press “▶ Play the whole story” "
-                "(or “Next: Signup” for one step at a time).</h2><p class=muted>Each step moves the scenario clock, reads Alex's new emails, "
+        return (head + "<div class=card style='text-align:center;padding:36px'><h2>Press “Next: Signup →” to start. One step at a time, five steps.</h2><p class=muted>Each step moves the scenario clock, reads Alex's new emails, "
                 "updates what we remember, re-plans, and drafts messages that wait for a person to approve.</p></div>"
                 + parts)
 

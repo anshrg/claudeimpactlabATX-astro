@@ -11,7 +11,7 @@
 > python mock-api/server.py &           # mock GREATER API on :8787 (restart = clean clock + outbox)
 > python -m app.main --reset            # the desk on http://127.0.0.1:8800 (start at Home)
 > ```
-> - **Judges' path:** Home → *Start the tour* → Alex's story (*Play the whole story*) → Approvals → Digest → Gifts.
+> - **Judges' path:** Home → *Start the tour* → Alex's story (*Next →*, five steps) → Every signup (*Process all signups*) → Approvals → Digest → Gifts.
 > - **Pause everything:** `touch PAUSED` (no Claude calls, no drafts, no jumps); `rm PAUSED` to resume.
 > - **Cost:** `python shared/llm.py report` (model: Haiku 5.5 by default, `QWELL_MODEL` to change).
 > - **Offline demo:** `export QWELL_LLM_CACHE=fallback` replays cached Claude answers if the network drops.
