@@ -1,7 +1,13 @@
 """Pick one first task that fits a person (T13, owner B).
 
     offer_for(person, opportunities) -> Offer | None   pure: never posts, safe to call repeatedly
+    options_for(person, opportunities) -> list[dict]   [Option A "start now", Option B "uses your skills"]
+    ask_line(offer) -> str                             closing line: "Reply 1 or 2 ..." or "Reply yes ..."
     record(offer, person) -> (ok, reason)              POST /org/assignments (nothing is sent)
+
+How we match (team decision, ochase10): effort before skill. Option A is the smallest-effort task
+the person can do now; Option B is the best use of their skills, offered only when it's different.
+Open-door tasks go to anyone; skilled tasks only to people who mentioned the skill.
 
 Set QWELL_MATCH_LLM=0 to skip Claude and use the template reason (faster for big batches).
 """
@@ -18,6 +24,15 @@ from shared import mock
 
 AVAIL, SKILLS = "availability_minutes_per_week", "skills"
 NO_SKILL = {"none needed", "none", ""}
+
+# The team's call on what needs skill. A task is open-door when all its skills are here,
+# unless it's listed in SKILLED_TASKS; OPEN_DOOR_TASKS opens a task whatever its skill column says.
+OPEN_DOOR_SKILLS = {"none needed", "greeting people", "event setup", "data entry", "spreadsheets"}
+OPEN_DOOR_TASKS = {"OPP-103", "OPP-306",            # check a few listings against a checklist
+                   "OPP-201", "OPP-203", "OPP-504"}  # read a page and flag anything unclear
+SKILLED_TASKS = {"OPP-108",                          # grant text: careful proofreading
+                 "OPP-501", "OPP-502"}               # health and housing info people rely on
+RUSHED_DAYS = 2  # a task due within this many days isn't a calm first task
 
 SYSTEM = ("You write for QWELL, an Austin LGBTQIA+ nonprofit. Voice: warm, plain, direct, talking to one "
           "person as \"you\". Write ONE sentence (under 45 words) saying why this volunteer task fits them. "
@@ -84,9 +99,20 @@ def is_paused(p: Person, today: dt.date) -> bool:
 
 # ------------------------------------------------------------------ choose
 
-def _candidates(p: Person, opps, today):
-    """Open tasks that fit, best first: most skill overlap, then minutes closest to their availability
-    (shortest if unknown), then soonest due. Without skills, tasks needing none come first."""
+def open_door(o) -> bool:
+    if o["opp_id"] in SKILLED_TASKS:
+        return False
+    if o["opp_id"] in OPEN_DOOR_TASKS:
+        return True
+    return _skills(o.get("skills")) <= OPEN_DOOR_SKILLS
+
+
+def _remote(o):
+    return o.get("remote_ok") in (True, "True", "true", 1)
+
+
+def _eligible(p: Person, opps, today):
+    """(opportunity, skill overlap) for every open task this person may take right now."""
     mins = p.current(AVAIL)
     mins = int(mins) if mins not in (None, "") else None
     must_remote = _truthy(p.current("remote_only")) or _truthy(p.current("accessibility"))
@@ -98,20 +124,33 @@ def _candidates(p: Person, opps, today):
         due = _date(o.get("due") or "")
         if due and due < today:
             continue
-        need = int(o.get("minutes_needed") or 0)
-        if mins is not None and need > mins:
+        if mins is not None and int(o.get("minutes_needed") or 0) > mins:
             continue
-        remote = o.get("remote_ok") in (True, "True", "true", 1)
-        if must_remote and not remote:
+        if must_remote and not _remote(o):
             continue
-        theirs = _skills(o.get("skills")) - NO_SKILL
-        hit = _overlap(mine, theirs)
-        if mine and theirs and not hit:
-            continue  # don't ask for a skill they didn't mention
-        fit = abs(mins - need) if mins is not None else need
-        general = 0 if mine or not theirs else 1  # no skills on record: tasks that need none come first
-        out.append(((-hit, general, fit, due or dt.date.max, not remote, o["opp_id"]), o))
-    return [o for _, o in sorted(out, key=lambda x: x[0])]
+        hit = _overlap(mine, _skills(o.get("skills")) - NO_SKILL)
+        if not open_door(o) and not hit:
+            continue  # skilled work only for people who told us they have the skill
+        out.append((o, hit))
+    return out
+
+
+def _start_now_key(o, hit, today):
+    """Option A: least effort, doable now (from home, any time), not rushed; skill only breaks ties."""
+    due = _date(o.get("due") or "") or dt.date.max
+    rushed = (due - today).days < RUSHED_DAYS
+    return (not _remote(o), int(o.get("minutes_needed") or 0), rushed, due, -hit, o["opp_id"])
+
+
+def _skill_key(o, hit, today):
+    """Option B: most skill overlap, then least effort, then soonest due."""
+    due = _date(o.get("due") or "") or dt.date.max
+    return (-hit, open_door(o), int(o.get("minutes_needed") or 0), due, o["opp_id"])
+
+
+def _candidates(p: Person, opps, today):
+    """Eligible tasks, Option A ranking first (kept for callers that want a ranked list)."""
+    return [o for o, h in sorted(_eligible(p, opps, today), key=lambda x: _start_now_key(*x, today))]
 
 
 # ------------------------------------------------------------------ reason
@@ -154,20 +193,52 @@ def _reason(p, o, said, skill):
 
 # ------------------------------------------------------------------ public
 
-def offer_for(person: Person, opportunities: list[dict]) -> Offer | None:
-    """The best open task for `person` as of the mock clock, with a reason in their own words."""
+def options_for(person: Person, opportunities: list[dict]) -> list[dict]:
+    """Up to two choices: A = start now (least effort), B = uses your skills (only if different)."""
     today = _clock_date()
     if is_paused(person, today):
+        return []
+    elig = _eligible(person, opportunities or [], today)
+    if not elig:
+        return []
+    a, a_hit = min(elig, key=lambda x: _start_now_key(*x, today))
+    opts = [{"kind": "start_now", "opp": a, "hit": a_hit}]
+    skilled = [(o, h) for o, h in elig if h and o["opp_id"] != a["opp_id"]]
+    if skilled:
+        b, b_hit = min(skilled, key=lambda x: _skill_key(*x, today))
+        if b_hit > a_hit or not open_door(b):
+            opts.append({"kind": "uses_skills", "opp": b, "hit": b_hit})
+    return opts
+
+
+def _option_b_line(o, skill_fact):
+    where = "from home" if _remote(o) else (o.get("schedule") or "in person")
+    task = f"{o['title'][0].lower()}{o['title'][1:]}, about {o['minutes_needed']} minutes, {where}"
+    if skill_fact:
+        return f'Or, if you\'d rather wait for something that uses what you told us ("{skill_fact["quote"]}"): {task}.'
+    return f"Or, if you'd rather do something closer to your skills: {task}."
+
+
+def offer_for(person: Person, opportunities: list[dict]) -> Offer | None:
+    """Option A as the offer; when there's a real skill match too, the reason lists both as 1) and 2)."""
+    opts = options_for(person, opportunities)
+    if not opts:
         return None
-    fits = _candidates(person, opportunities or [], today)
-    if not fits:
-        return None
-    o = fits[0]
+    today = _clock_date()
+    o = opts[0]["opp"]
     said, skill = _latest(person, AVAIL), _latest(person, SKILLS)
+    reason = _reason(person, o, said, skill)
+    if len(opts) > 1:
+        reason = f"1) {reason} 2) {_option_b_line(opts[1]['opp'], skill)}"
     due = _date(o.get("due") or "") or dt.date.max
     follow = min(due, today + dt.timedelta(days=7))
-    return Offer(person.person_ref, o["opp_id"], o["title"], int(o["minutes_needed"]),
-                 _reason(person, o, said, skill), follow.isoformat())
+    return Offer(person.person_ref, o["opp_id"], o["title"], int(o["minutes_needed"]), reason, follow.isoformat())
+
+
+def ask_line(offer: Offer) -> str:
+    if offer and " 2) " in (offer.reason or ""):
+        return "Reply 1 or 2 and we'll send that one over."
+    return "Would you like it? Reply yes and we'll send it over."
 
 
 def assignment_ref(person: Person) -> str:
