@@ -1,5 +1,23 @@
 # QWELL × Claude Code Impact Lab, Austin
 
+> ## Our build: the QWELL volunteer desk (Track 1)
+> A volunteer desk that remembers what each person told us, offers work that fits, and only asks
+> Clayton about the things that need him. Standard library + `anthropic` only; all data synthetic;
+> nothing is ever sent (approved messages go to the mock outbox).
+>
+> ```bash
+> python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+> export ANTHROPIC_API_KEY=...          # or: ant auth login   (never commit it)
+> python mock-api/server.py &           # mock GREATER API on :8787 (restart = clean clock + outbox)
+> python -m app.main --reset            # the desk on http://127.0.0.1:8800 (start at Home)
+> ```
+> - **Judges' path:** Home → *Start the tour* → Alex's story (*Play the whole story*) → Approvals → Digest → Gifts.
+> - **Pause everything:** `touch PAUSED` (no Claude calls, no drafts, no jumps); `rm PAUSED` to resume.
+> - **Cost:** `python shared/llm.py report` (model: Haiku 5.5 by default, `QWELL_MODEL` to change).
+> - **Offline demo:** `export QWELL_LLM_CACHE=fallback` replays cached Claude answers if the network drops.
+> - **Batch from the terminal:** `python -m app.views._a_pipeline signups`; tests: `python -m unittest discover tests`.
+> - **Export:** Export page, or `python -m app.outbox.export` (CSV for a spreadsheet / Mailchimp / Attio).
+
 **Monday, December 14, 2026 · 5 to 9 pm · Station Austin · with QWELL Community Foundation**
 
 One evening, four real problems from QWELL, an Austin nonprofit building tools for the LGBTQIA+ community. Its first app is **GREATER** ([greaterapp.org](https://greaterapp.org)), for finding and vouching for places where people are welcome. Small teams build a working prototype with Claude, and everything built tonight is open source and donated to QWELL. To be judged, a project must be released under the MIT License: copy this repo's [`LICENSE`](LICENSE) into your repo's root.

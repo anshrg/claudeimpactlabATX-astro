@@ -107,7 +107,7 @@ def _get_client():
     global _client
     if _client is None:
         import anthropic  # imported lazily so the rest of the repo runs without it
-        _client = anthropic.Anthropic()  # `ant auth login` or ANTHROPIC_API_KEY
+        _client = anthropic.Anthropic(timeout=20.0, max_retries=1)  # fail fast so cache fallback saves the demo (T52)
     return _client
 
 
