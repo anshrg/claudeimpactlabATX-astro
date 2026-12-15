@@ -33,6 +33,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [done] T24 | anshrg | Alex page: call app/core/plan.py for replan + follow-ups at the agreed date | alex._replan -> plan.replan; follow_up_message on task_done + follow_ups_due at clock; drafts via queue_draft
 - [done] T25 | Stanley | Fill SUBMISSION.md section 7 (portable export) | SUBMISSION.md section 7 filled in (CSV x5, command + Export page, Markdown digest, nothing in paid services)
 - [open] T26 | - | PAUSED should stop the agent, not just Claude: Process all signups + Alex jumps refuse while paused | for A: with PAUSED (or QWELL_PAUSE=1) process_signups() and alex jumps still run and draft from stand-ins/templates (D saw 56 drafts made while paused). Check shared.llm.is_paused() at the top of process_signups/jump and show 'Paused: nothing drafted or sent' instead. SUBMISSION.md section 3 says PAUSED stops every agent action.
+- [open] T27 | - | queue_draft: merge only same-purpose drafts | for E: on the Alex page at appeals_paused, the Dec 2 check-in (volunteer_asks), the AX-14 pause confirmation (direct_reply) and the program update (program_updates) merge into one volunteer_asks draft (DR-0006). A direct_reply confirming a pause shouldn't inherit volunteer_asks consent; if Alex paused volunteer asks, the confirmation would be suppressed too. Suggest: merge same person + same day + same purpose only (direct_reply never merges).
 
 ## Briefs
 
