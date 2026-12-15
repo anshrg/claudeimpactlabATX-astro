@@ -20,7 +20,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [done] T11 | Colby | Approval queue + outbox: queue_draft / approve -> POST /outbox; merge same-day drafts | app/outbox/queue.py + Approvals page: consent at queue and again at approve; same-day drafts combined; approve -> mock outbox OB-xxxx; Alex pause blocks appeals, not program updates
 - [done] T12 | ochase10 | Extract facts from messages (Claude): availability, skills, language, remote, pause | app/core/extract.py: rules first, then Claude; quotes verified; survey/platform -> []
 - [done] T13 | ochase10 | Memory + first-task matching with a stated reason (Alex: 40 min, editing) | app/core/memory.py + match.py: offer_for (pure) + record() -> /org/assignments
-- [claimed] T14 | ochase10 | Plan change on AX-08 (15 min/week) + follow-up at the agreed date + next step | B
+- [done] T14 | ochase10 | Plan change on AX-08 (15 min/week) + follow-up at the agreed date + next step | plan.py via A's T24: offer@40 -> thanks on done -> re-offer @15 citing AX-08 -> check-in at agreed date (2026-12-02); verified on the Alex replay
 - [done] T15 | Joohyun | screen(): crisis / business / own-data / complaint / scam / Spanish / unsure -> Handoff | app/checks/screen.py screen(); 15 offline tests in tests/test_screen.py; D13; crisis MSG024 -> ops_lead urgent
 - [done] T16 | Joohyun | may_contact(): per-purpose consent via /contact-preferences + DNC; SU-0023 pause | app/checks/consent.py may_contact()+check(); 14 tests in tests/test_consent.py (python -m unittest tests.test_consent); D09
 - [claimed] T17 | Joohyun | Planted-case tests: one test per case in tests/, runnable with one command | C
