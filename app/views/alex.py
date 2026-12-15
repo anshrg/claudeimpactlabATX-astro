@@ -263,12 +263,18 @@ def reset():
 # ------------------------------------------------------------------ web
 
 _MSG = {"msg": ""}
+PAUSED_MSG = "Paused (PAUSED file): nothing drafted or sent"
 
 
 def post(form):
     a = form.get("action")
     _MSG["msg"] = ""
     try:
+        if a in ("jump", "approve"):
+            from shared.llm import is_paused
+            if is_paused():
+                _MSG["msg"] = PAUSED_MSG
+                return "/alex"
         if a == "jump":
             _MSG["msg"] = jump(form.get("to", ""))
         elif a == "reset":
@@ -285,30 +291,117 @@ def post(form):
 
 
 CSS = """<style>
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid .card{margin:0}
-.big{font-size:21px;line-height:1.35;font-style:italic;border-left:5px solid #E44B7E;padding:4px 12px;margin:8px 0}
-.new{background:#E44B7E;color:#fff}.old{opacity:.55}.mono{font-family:ui-monospace,monospace;font-size:13px}
-.chg{font-size:18px;margin:6px 0}.chg s{opacity:.6}.chg b{color:#E44B7E}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bar form{margin:0}
-.btn[disabled]{opacity:.35;cursor:default} h3{margin:4px 0 8px}
-.sup{background:#FABFC5}.pend{background:#FFF3C4}.appr{background:#D1C4EB}
-pre.body{white-space:pre-wrap;font:inherit;background:#F5F1EC;border-radius:8px;padding:8px;margin:6px 0}
+.stepper{display:flex;gap:0;margin:6px 0 4px;padding:0;list-style:none;counter-reset:s}
+.stepper li{flex:1;position:relative;padding:0 10px 0 0}
+.stepper li:before{content:"";position:absolute;top:17px;left:36px;right:4px;height:3px;background:var(--line);border-radius:3px}
+.stepper li.done:before{background:var(--pink)} .stepper li:last-child:before{display:none}
+.stepper .dot{position:relative;z-index:1;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;
+ justify-content:center;font-weight:800;background:#fff;border:2px solid var(--line);color:var(--muted);font-size:15px}
+.stepper li.done .dot{background:var(--pink);border-color:var(--pink);color:#fff}
+.stepper li.cur .dot{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 0 0 5px #E44B7E33}
+.stepper .lbl{font-weight:800;font-size:15px;margin-top:8px;text-transform:capitalize}
+.stepper .dt{font-size:12px;font-weight:700;color:var(--pink);letter-spacing:.03em}
+.stepper .cap{font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:2px;padding-right:8px}
+.stepper li.todo .lbl,.stepper li.todo .cap{opacity:.6}
+.ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}.ctl form{margin:0}
+.clock{font-weight:700;font-size:14px;color:var(--muted)} .clock b{color:var(--ink)}
+.flash{background:var(--butter);border-radius:12px;padding:10px 16px;font-weight:700;margin:10px 0}
+.flash.err{background:var(--blush)}
+.hero .row{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:start}
+@media (max-width:900px){.hero .row{grid-template-columns:1fr}}
+.said{font-size:25px;line-height:1.38;font-weight:600;font-style:italic;border-left:6px solid var(--pink);padding:2px 0 2px 18px;margin:10px 0}
+.said.sm{font-size:19px}
+.delta{margin:6px 0 14px}.delta .what{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.delta .val{font-size:26px;font-weight:800;line-height:1.25}.delta .val s{opacity:.45;font-weight:700}
+.delta .val .arrow{color:var(--pink);padding:0 6px}.delta .det{font-size:14px;color:var(--muted)}
+.because{font-size:15px;color:var(--muted);font-style:italic;margin-top:2px}
+.clean{background:var(--lav);border-radius:12px;padding:12px 16px;font-weight:700;font-size:17px;margin-top:10px}
+.panel h3{display:flex;align-items:center;gap:8px}.panel h3 .n{font-size:13px;background:var(--surface);border-radius:999px;padding:2px 9px}
+.item{padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
+.old{opacity:.5}.mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--muted)}
+.mem .k{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.mem .v{font-size:20px;font-weight:800}.mem .hist{font-size:14px;color:var(--muted)}
+.chg{font-size:17px;font-weight:700}.chg s{opacity:.5;font-weight:600}.chg .arrow{color:var(--pink)}
+.draft{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:#fff}
+.draft.st-suppressed{background:#FABFC522;border-color:var(--blush)}
+.draft.st-approved,.draft.st-sent{background:#D1C4EB2a;border-color:var(--lav)}
+.draft.st-merged,.draft.st-rejected{opacity:.5;padding:6px 12px}
+.draft .subj{font-weight:800;font-size:16px;margin:6px 0 2px}.draft .why{font-size:13px;color:var(--muted)}
+.draft .reason{margin-top:6px;font-weight:700}.draft .acts{display:flex;gap:8px;margin-top:10px}.draft form{margin:0}
+.draft .btn{font-size:14px;padding:7px 16px}
+pre.body{white-space:pre-wrap;font:inherit;font-size:14px;background:var(--surface);border-radius:8px;padding:10px;margin:6px 0}
+details summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted);margin-top:6px}
+.handoff{background:#C8302A;color:#fff;border-radius:16px;padding:14px 20px;font-weight:700;margin:12px 0}
+.parts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
+.parts .tag{font-size:11px;padding:1px 8px}
 </style>"""
 
+LABEL = {"start": "Signup", "first_task_done": "First task done", "availability_drop": "Less time",
+         "appeals_paused": "Appeals paused", "event_day": "Event day"}
+BUSY = {"start": "Reading Alex's signup…", "first_task_done": "Reading Alex's emails…",
+        "availability_drop": "Reading Alex's email…", "appeals_paused": "Reading Alex's emails…",
+        "event_day": "Reading Alex's email…"}
 
-def _btn(action, label, cls="btn", disabled=False, **hidden):
+
+def _btn(action, label, cls="btn", disabled=False, busy="", **hidden):
     hid = "".join(f'<input type=hidden name="{k}" value="{E(str(v))}">' for k, v in hidden.items())
-    return (f'<form method=post action=/alex><input type=hidden name=action value="{action}">{hid}'
+    b = f' data-busy="{E(busy)}"' if busy else ""
+    return (f'<form method=post action=/alex{b}><input type=hidden name=action value="{action}">{hid}'
             f'<button class="{cls}" {"disabled" if disabled else ""}>{E(label)}</button></form>')
 
 
 def _snippet(body, quotes):
-    """The sentence(s) of Alex's message that carry the facts, else the first lines."""
+    """The sentence of Alex's message that carries the fact (fuller than the bare quote), else the first lines."""
+    import re as _re
+    lines = [l for l in body.splitlines() if l.strip() and not l.startswith(
+        ("Name:", "Email:", "Phone:", "ZIP:", "Pronouns:", "Hi", "Alex", "Thanks"))]
+    text = " ".join(l.strip() for l in lines)
+    sents = _re.split(r"(?<=[.!?])\s+", text)
     for q in quotes:
-        if q:
-            return q
-    lines = [l for l in body.splitlines() if l.strip() and not l.startswith(("Name:", "Email:", "Phone:", "ZIP:", "Pronouns:"))]
-    return " ".join(lines[:3])[:280]
+        if not q:
+            continue
+        ql = " ".join(q.split()).lower()
+        for s in sents:
+            if ql[:40] in " ".join(s.split()).lower():
+                return s.strip()
+        return q
+    return " ".join(sents[:2])[:260]
+
+
+def _date(iso):
+    import datetime as _dt
+    try:
+        return _dt.datetime.fromisoformat(iso).strftime("%b %-d")
+    except Exception:
+        return iso[:10]
+
+
+def _split(v):
+    v = str(v)
+    head, _, rest = v.partition(": ")
+    return head, rest
+
+
+def _delta(c, big=True):
+    bh, _ = _split(c["before"])
+    ah, ad = _split(c["after"])
+    b = c.get("because")
+    cls = "delta" if big else "item"
+    because = (f"<div class=because>because Alex said “{E(b['quote'])}” <span class=tag>{E(b['source_id'])}</span></div>"
+               if b else "")
+    if big:
+        return (f"<div class=delta><div class=what>{E(c['what'])}</div>"
+                f"<div class=val><s>{E(bh)}</s><span class=arrow>→</span>{E(ah)}</div>"
+                + (f"<div class=det>{E(ad)}</div>" if ad else "") + because + "</div>")
+    return (f"<div class=chg><span class=muted>{E(c['what'])}:</span> <s>{E(bh)}</s> <span class=arrow>→</span> {E(ah)}</div>"
+            + (f"<div class=det style='font-size:13px;color:var(--muted)'>{E(ad)}</div>" if ad else "") + because)
+
+
+def _no_fact_line(said, ev_id):
+    kind = next((s["kind"] for s in said if s["id"] == ev_id), "")
+    if "survey" in kind:
+        return f"{ev_id}: no facts recorded. Survey participation stays out of the relationship record."
+    return f"{ev_id}: nothing here changes the plan, so nothing was recorded."
 
 
 def render(query):
@@ -318,96 +411,156 @@ def render(query):
         return f"<div class='card warn'><b>Mock API not running.</b> {E(str(e))}</div>"
     log = _log()
     now = clk["now"]
-    times = {j["name"]: j["to"] for j in clk["suggested_jumps"]}
-    jumps = "".join(_btn("jump", n.replace("_", " "), "btn", times[n] < now or
-                         (times[n] == now and any(j["to"] == n for j in log["jumps"])), to=n) for n in JUMPS)
-    msg = f"<p class='tag warn'>{E(_MSG['msg'])}</p>" if _MSG["msg"] else ""
-    live = " ".join(f"<span class='tag {'ok' if ok else ''}' title='{'live' if ok else 'stand-in'}'>"
-                    f"{who} {E(n)} {'live' if ok else 'stand-in'}</span>" for who, n, ok in pipe.parts())
-    head = (f"{CSS}<div class=card><h2 style='margin:0 0 6px'>Alex Reyes (they/them): what they told us, and what "
-            f"we did about it</h2><div class=bar><b>Scenario clock:</b> <span class=mono>{E(now)}</span> {jumps}"
-            f"{_btn('reset', 'Reset', 'btn ghost')}</div>{msg}<div class=fiction style='margin-top:6px'>{live}</div></div>")
+    meta = {j["name"]: j for j in clk["suggested_jumps"]}
+    visited = [j["to"] for j in log["jumps"]]
+    cur = visited[-1] if visited else None
+    nxt = next((n for n in JUMPS if n not in visited and meta[n]["to"] >= now), None)
+
+    steps = ""
+    for i, n in enumerate(JUMPS, 1):
+        state = "cur" if n == cur else "done" if (n in visited or meta[n]["to"] < now) else "todo"
+        dot = "✓" if state == "done" else str(i)
+        steps += (f"<li class={state}><div class=dot>{dot}</div><div class=dt>{E(_date(meta[n]['to']))}</div>"
+                  f"<div class=lbl>{E(LABEL[n])}</div><div class=cap>{E(meta[n]['what_you_see'])}</div></li>")
+    nbtn = (_btn("jump", f"Next: {LABEL[nxt]} →", "btn big", busy=BUSY[nxt], to=nxt) if nxt
+            else "<span class='tag ok' style='font-size:15px;padding:8px 16px'>Replay complete</span>")
+    flash = ""
+    if _MSG["msg"]:
+        err = _MSG["msg"].startswith(("Error", "Paused", "The clock"))
+        flash = f"<div class='flash{' err' if err else ''}'>{E(_MSG['msg'])}</div>"
+    head = (f"{CSS}<div class=hero><div class=kicker>Alex Reyes · they/them · fictional volunteer + monthly donor</div>"
+            f"<h1 style='margin:2px 0 14px'>What Alex told us, and what changed because of it</h1>"
+            f"<ol class=stepper>{steps}</ol>"
+            f"<div class=ctl>{nbtn}{_btn('reset', 'Reset', 'btn quiet', busy='Resetting…')}"
+            f"<span class=clock>Scenario clock: <b>{E(_date(now))}</b> {E(now[11:16])}</span></div>{flash}</div>")
+    parts = ("<footer class=parts>Pipeline: " + " ".join(
+        f"<span class='tag {'ok' if ok else ''}'>{who} {E(n)} {'live' if ok else 'stand-in'}</span>"
+        for who, n, ok in pipe.parts()) + "</footer>")
     if not log["jumps"]:
-        return head + "<div class=card>Press <b>start</b> to read Alex's signup.</div>"
+        return (head + "<div class=card style='text-align:center;padding:36px'><h2>Press “Next: Signup” to read "
+                "Alex's signup.</h2><p class=muted>Each step moves the scenario clock, reads Alex's new emails, "
+                "updates what we remember, re-plans, and drafts messages that wait for a person to approve.</p></div>"
+                + parts)
 
     latest = len(log["jumps"]) - 1
-    tag = lambda i: "<span class='tag new'>new</span> " if i == latest else ""  # noqa: E731
+    L = log["jumps"][latest]
     rows = list(enumerate(log["jumps"]))[::-1]  # newest first
+    drafts = {d.draft_id: d for d in contract.load("drafts")}
 
+    # ---- hero: the latest change
+    with_facts = [s for s in L["said"] if any(f["source_id"] == s["id"] for f in L["facts"])]
+    focus = (with_facts or L["said"])[-1:] if L["said"] else []
+    lq = ""
+    for s in focus:
+        qs = [f["quote"] for f in L["facts"] if f["source_id"] == s["id"]]
+        lq += (f"<div><span class='tag new'>{E(s['id'])}</span> <span class=mono>{E(_date(s['at']))} · "
+               f"{E(s['kind'].replace('_', ' '))}</span><div class=said>“{E(_snippet(s['body'], qs))}”</div></div>")
+    if not lq:
+        lq = "<p class=muted style='font-size:18px'>Nothing new from Alex at this step.</p>"
+    nf = "".join(f"<div class=clean>✓ {E(_no_fact_line(L['said'], i))}</div>" for i in L["no_facts"]
+                 if any(s["id"] == i and "survey" in s["kind"] for s in L["said"]))
+    ch = "".join(_delta(c) for c in L.get("changes", [])) or "<p class=muted style='font-size:18px'>The plan didn't change.</p>"
+    ld = [drafts[d] for d in L["drafts"] if d in drafts]
+    tgt = {d.note.split()[-1] for d in ld if d.status == "merged" and d.note}  # E merges same-day drafts
+    ld = [d for d in ld if d.status != "merged"] + [drafts[t] for t in tgt if t in drafts]
+    npend = sum(d.status == "pending" for d in ld)
+    nsup = sum(d.status == "suppressed" for d in ld)
+    dsum = (f"<div style='margin-top:6px'><span class='tag pend'>{npend} draft{'s' if npend != 1 else ''} waiting for approval</span> "
+            + (f"<span class='tag warn'>{nsup} suppressed</span>" if nsup else "") + "</div>") if ld else ""
+    hero = (f"<div class=hero><div class=kicker>Latest change · {E(LABEL[L['to']])} · {E(_date(L['clock']))}</div>"
+            f"<div class=row><div><h3 class=muted style='margin-top:6px'>What Alex said</h3>{lq}{nf}</div>"
+            f"<div><h3 class=muted style='margin-top:6px'>What changed in the plan</h3>{ch}{dsum}</div></div></div>")
+
+    hand = "".join(f"<div class=handoff>Hand-off to {E(h['owner_role'])}: {E(h['summary'])}</div>"
+                   for i, j in rows for h in j["handoffs"])
+
+    # ---- panel 1: what Alex said
     said = ""
     for i, j in rows:
         for s in j["said"][::-1]:
             qs = [f["quote"] for f in j["facts"] if f["source_id"] == s["id"]]
-            nf = s["id"] in j["no_facts"]
-            said += (f"<div class='{'' if i == latest else 'old'}'>{tag(i)}<span class=tag>{E(s['id'])}</span> "
-                     f"<span class=mono>{E(s['at'][:10])} · {E(s['kind'])}</span>"
-                     f"<div class=big>“{E(_snippet(s['body'], qs))}”</div>"
-                     + (f"<div class='tag ok'>No facts recorded: "
-                        f"{'survey participation stays out of the relationship record' if 'survey' in s['kind'] else 'nothing here changes the plan'}"
-                        f"</div>" if nf else "") + "</div>")
-        if not j["said"] and i == latest:
-            said += f"<p>{tag(i)}Nothing new from Alex at {E(j['to'])}.</p>"
+            said += (f"<div class='item {'' if i == latest else 'old'}'>"
+                     f"<span class='tag {'new' if i == latest else ''}'>{E(s['id'])}</span> "
+                     f"<span class=mono>{E(_date(s['at']))} · {E(s['kind'].replace('_', ' '))}</span>"
+                     f"<div class='said sm'>“{E(_snippet(s['body'], qs))}”</div>"
+                     + (f"<div class='tag ok'>{E(_no_fact_line(j['said'], s['id']))}</div>" if s["id"] in j["no_facts"] else "")
+                     + "</div>")
         if j["other"] and i == latest:
-            said += "<p class=fiction>Also arrived: " + ", ".join(E(f"{o['id']} {o['kind']}") for o in j["other"]) + "</p>"
+            said += ("<div class='item mono'>Also arrived (not from Alex): "
+                     + ", ".join(E(f"{o['id']} {o['kind'].replace('_', ' ')}") for o in j["other"]) + "</div>")
+    said = said or "<p class=muted>Nothing yet.</p>"
 
+    # ---- panel 2: what we remember
     p = pipe.person(pipe.ALEX)
     by_key = {}
     for f in p.facts:
         by_key.setdefault(_fd(f)["key"], []).append(_fd(f))
-    new_ids = {(f["source_id"], f["key"]) for f in log["jumps"][latest]["facts"]}
+    new_ids = {(f["source_id"], f["key"]) for f in L["facts"]}
     mem = ""
     for k, hist in sorted(by_key.items(), key=lambda kv: kv[1][-1]["at"], reverse=True):
-        cur = hist[-1]
-        val = ", ".join(cur["value"]) if isinstance(cur["value"], list) else cur["value"]
-        old = "".join(f"<div class='old'>was <s>{E(str(h['value']))}</s> ({E(h['source_id'])})</div>" for h in hist[:-1][::-1])
-        mem += (f"<div style='margin-bottom:10px'>{'<span class=\"tag new\">new</span> ' if (cur['source_id'], k) in new_ids else ''}"
-                f"<b>{E(k.replace('_', ' '))}</b>: <span style='font-size:19px'>{E(str(val))}</span> "
-                f"<span class=tag>{E(cur['source_id'])}</span><div class=quote>“{E(cur['quote'])}”</div>{old}</div>")
-    mem = mem or "<p>Nothing yet.</p>"
+        c = hist[-1]
+        val = ", ".join(map(str, c["value"])) if isinstance(c["value"], list) else c["value"]
+        old = " ".join(f"<s>{E(', '.join(map(str, h['value'])) if isinstance(h['value'], list) else str(h['value']))}</s> "
+                       f"<span class=mono>{E(h['source_id'])}</span>" for h in hist[:-1][::-1])
+        isnew = (c["source_id"], k) in new_ids
+        mem += (f"<div class='item mem {'' if isnew else 'old' if latest else ''}'>"
+                f"<div class=k>{'<span class=\"tag new\">new</span> ' if isnew else ''}{E(k.replace('_', ' '))}</div>"
+                f"<div class=v>{E(str(val))} <span class=tag>{E(c['source_id'])}</span></div>"
+                f"<div class=quote>“{E(c['quote'])}”</div>"
+                + (f"<div class=hist>was {old}</div>" if old else "") + "</div>")
+    mem = mem or "<p class=muted>Nothing yet.</p>"
 
+    # ---- panel 3: plan changes + plan now
     chg = ""
     for i, j in rows:
         for c in j.get("changes", []):
-            b = c.get("because")
-            chg += (f"<div class='chg {'' if i == latest else 'old'}'>{tag(i)}<b>{E(c['what'])}</b>: "
-                    f"<s>{E(c['before'])}</s> → <b>{E(c['after'])}</b>"
-                    + (f"<div class=quote style='font-size:15px'>because Alex said “{E(b['quote'])}” ({E(b['source_id'])})</div>"
-                       if b else "") + "</div>")
-    plan = "".join(f"<tr><td>{E(k)}</td><td>{E(v)}</td></tr>" for k, v in plan_now(log).items())
-    chg = (chg or "<p>No change yet.</p>") + f"<h4 style='margin:12px 0 4px'>Plan now</h4><table>{plan}</table>"
+            chg += f"<div class='item {'' if i == latest else 'old'}'>{_delta(c, big=False)}</div>"
+    plan = "".join(f"<tr><th>{E(k)}</th><td>{E(v)}</td></tr>" for k, v in plan_now(log).items())
+    chg = (chg or "<p class=muted>No change yet.</p>") + f"<h4 style='margin:16px 0 4px'>Plan now</h4><table>{plan}</table>"
 
-    newest = set(log["jumps"][latest]["drafts"])
+    # ---- panel 4: drafts
+    newest = set(L["drafts"])
     order = [d for i, j in rows for d in j["drafts"]]
-    drafts = {d.draft_id: d for d in contract.load("drafts")}
     extra = [d for d in drafts if drafts[d].person_ref == pipe.ALEX and d not in order]  # e.g. E's merged drafts
     order = sorted(extra, reverse=True) + order
-    newest |= {d for d in extra if any(m in newest for m in drafts[d].note.replace(",", " ").split())} | \
-        {d for d in extra if any(drafts[x].note.endswith(d) for x in newest if x in drafts)}
+    newest |= {d for d in extra if any(drafts[x].note.endswith(d) for x in newest if x in drafts)}
+    chip = {"pending": "pend", "suppressed": "warn", "approved": "ok", "sent": "ok"}
     dr = ""
     for did in order:
         d = drafts.get(did)
         if not d:
             continue
-        cls = {"suppressed": "sup", "pending": "pend", "approved": "appr", "sent": "appr"}.get(d.status, "")
-        acts = (f"<div class=bar>{_btn('approve', 'Approve → outbox', draft_id=did)}"
-                f"{_btn('reject', 'Reject', 'btn ghost', draft_id=did)}</div>" if d.status == "pending" else "")
-        dr += (f"<div class='card {'' if did in newest else 'old'}' style='margin:8px 0'>"
-               f"{'<span class=\"tag new\">new</span> ' if did in newest else ''}<span class='tag {cls}'>{E(d.status)}</span> "
-               f"<span class=tag>{E(d.purpose)}</span> <b>{E(d.subject)}</b>"
-               f"<div class=fiction>why: {E(d.why)}</div>"
-               + (f"<div><b>{'Suppressed' if d.status == 'suppressed' else 'Note'}:</b> {E(d.note)}</div>" if d.note else "")
-               + (f"<div class=mono>outbox {E(d.outbox_id)} · recorded, not sent</div>" if d.outbox_id else "")
-               + (f"<details><summary>message</summary><pre class=body>{E(d.body)}</pre></details>" if d.status != "suppressed" else "")
+        st = d.status
+        if st in ("merged", "rejected"):
+            dr += (f"<div class='draft st-{st}'><span class=tag>{E(st)}</span> {E(d.subject)} "
+                   f"<span class=mono>{E(d.note)}</span></div>")
+            continue
+        acts = (f"<div class=acts>{_btn('approve', 'Approve → outbox', 'btn', busy='Recording…', draft_id=did)}"
+                f"{_btn('reject', 'Reject', 'btn quiet', draft_id=did)}</div>" if st == "pending" else "")
+        reason = ""
+        if st == "suppressed":
+            reason = f"<div class=reason>Not sent: {E(d.note)}</div>"
+        elif d.note:
+            reason = f"<div class=why>Note: {E(d.note)}</div>"
+        dr += (f"<div class='draft st-{st} {'' if did in newest else 'old'}'>"
+               f"{'<span class=\"tag new\">new</span> ' if did in newest else ''}<span class='tag {chip.get(st, '')}'>{E(st)}</span> "
+               f"<span class=tag>{E(d.purpose.replace('_', ' '))}</span>"
+               f"<div class=subj>{E(d.subject)}</div><div class=why>Why: {E(d.why)}</div>{reason}"
+               + (f"<div class=mono>{E(d.outbox_id)} · recorded in the mock outbox, not sent</div>" if d.outbox_id else "")
+               + (f"<details><summary>Read the message</summary><pre class=body>{E(d.body)}</pre></details>"
+                  if st != "suppressed" else "")
                + f"{acts}</div>")
-    dr = dr or "<p>No drafts.</p>"
-    hand = ""
-    for i, j in rows:
-        for h in j["handoffs"]:
-            hand += f"<div class='card warn'>Hand-off to {E(h['owner_role'])}: {E(h['summary'])}</div>"
+    dr = dr or "<p class=muted>No drafts.</p>"
+    npend_all = sum(1 for d in order if d in drafts and drafts[d].status == "pending")
 
-    return (head + hand + "<div class=grid>"
-            f"<div class=card><h3>What Alex said</h3>{said}</div>"
-            f"<div class=card><h3>What we remember</h3>{mem}</div>"
-            f"<div class=card><h3>What changed in the plan</h3>{chg}</div>"
-            f"<div class=card><h3>Drafts waiting for approval / suppressed</h3>"
-            f"<p class=fiction>Nothing is sent without an Approve click.</p>{dr}</div></div>")
+    def panel(title, n, body):
+        return f"<div class='card panel'><h3>{title}{f' <span class=n>{n}</span>' if n is not None else ''}</h3>{body}</div>"
+
+    return (head + hand + hero + "<div class=grid2>"
+            + panel("What Alex said", None, said)
+            + panel("What we remember", len(by_key), mem)
+            + panel("What changed in the plan", None, chg)
+            + panel("Drafts waiting for approval / suppressed", npend_all,
+                    "<p class=muted style='margin:0'><b>Nothing is sent without an Approve click.</b> "
+                    "Approve records it in the mock outbox; nothing is delivered.</p>" + dr)
+            + "</div>" + parts)
