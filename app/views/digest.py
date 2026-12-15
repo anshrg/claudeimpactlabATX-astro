@@ -61,7 +61,9 @@ def render(query):
                          ("paused", "Paused"), ("withdrawn", "Withdrawn")))
 
     needs = []
-    for i, n in enumerate(d.needs_you, 1):
+    # Needs you = only what needs a leader (or is urgent); routine ops work lives in Next actions.
+    mine = [n for n in d.needs_you if n.get("urgent") or n["owner_role"] != "ops_lead"]
+    for i, n in enumerate(mine, 1):
         urgent = '<span class="tag warn">URGENT</span> ' if n.get("urgent") else ""
         role = f'<span class="tag {KIND_TAG.get(n["kind"], "")}">{E(ROLE_NAMES.get(n["owner_role"], n["owner_role"]))}</span>'
         style = ' style="background:var(--blush);border-radius:8px;padding:6px"' if n.get("urgent") else ""
@@ -126,7 +128,7 @@ person to approve it. We'll measure the real minutes in the January pilot.</p>""
 <div style="display:flex;gap:12px;flex-wrap:wrap">{tiles}</div>
 <p>{_counts_check(d)} <span class=fiction>In the pipeline: {sum(c.values())}. Active = a contribution
 in the last 45 days.</span></p>
-<div class=card><h3>Needs you this week</h3><ol class=needs>{''.join(needs) or '<li>Nothing needs a person this week.</li>'}</ol></div>
+<div class=card><h3>Needs you this week</h3><p class=muted style='margin:0 0 6px'>Only what needs Clayton or another lead. Routine follow-ups are under Next actions.</p><ol class=needs>{''.join(needs) or '<li>Nothing needs a leader this week.</li>'}</ol></div>
 <div class=card><h3>Next actions, by who does them</h3><p class=muted style='margin:0 0 8px'>Most urgent first. Top 3 per person; the rest are folded.</p>{actions}</div><style>.role{{margin:10px 0 14px}}.role h4{{margin:0 0 4px}}.acts{{margin:0;padding-left:22px}}.acts li{{margin:3px 0;line-height:1.45}}.muted{{color:var(--muted);font-weight:500}}.needs{{padding-left:24px;margin:6px 0 0}}.needs>li{{margin:0 0 14px;line-height:1.55;padding:8px 10px}}.needs>li:last-child{{margin-bottom:0}}</style>
 <div class=card><h3>Last week</h3><ul>{progress}</ul></div>
 <div class=card><h3>Time and effort</h3>{effort}</div>

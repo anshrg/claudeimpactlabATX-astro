@@ -419,7 +419,7 @@ def to_markdown(d, summary=""):
     out += ["", "## Needs you this week", ""]
     if not d.needs_you:
         out.append("Nothing needs a person this week.")
-    for i, n in enumerate(d.needs_you, 1):
+    for i, n in enumerate([n for n in d.needs_you if n.get("urgent") or n["owner_role"] != "ops_lead"], 1):
         flag = "**URGENT** " if n.get("urgent") else ""
         out.append(f"{i}. {flag}[{n['owner_role']}] {n['summary']}")
     out += ["", "## Next actions, by who does them", ""]
