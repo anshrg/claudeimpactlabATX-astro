@@ -76,7 +76,24 @@ def _supersede(opp_id, cause=None, new_offer=None, why=""):
             contract.upsert("drafts", d, "draft_id")
 
 
-def _replan_b(fn, p, log, new_facts):
+def _intro(offers, cause, jump):
+    """T97: thank Alex for what actually happened, not always for a time change."""
+    if not offers:
+        return "Thank you for signing up to help QWELL."
+    key = (cause or {}).get("key")
+    if key == "availability_minutes_per_week":
+        return "Thank you for telling us your time has changed."
+    if key == "skills":
+        return "Thank you for telling us more about what you'd like to do."
+    done = (jump or {}).get("completed") or []
+    if done:
+        return f"Thank you for finishing \"{done[-1][0]['title']}\". It helped."
+    if key:
+        return "Thank you for letting us know."
+    return "Here's another task that fits."
+
+
+def _replan_b(fn, p, log, new_facts, jump=None):
     """T24: B's plan.replan decides; this page records the offer and drafts the message."""
     offers = [o for o in contract.load("offers") if o.person_ref == pipe.ALEX]
     current = next((o for o in offers if o.status in ("proposed", "offered")), None)
@@ -89,10 +106,10 @@ def _replan_b(fn, p, log, new_facts):
     if o:
         o.status = "proposed"
         contract.upsert("offers", o, "person_ref")
-        intro = "Thank you for telling us your time has changed." if offers else "Thank you for signing up to help QWELL."
+        intro = _intro(offers, cause, jump)
         drafts.append(pipe.queue_draft(pipe.make_draft(
             p, "volunteer_asks", f"A {o.minutes}-minute task, if you'd like it",
-            f"Hi Alex,\n\n{intro} {o.reason}\n\nWould you like it? Reply yes and we'll send it over. "
+            f"Hi Alex,\n\n{intro} {o.reason}\n\n{pipe.ask_line(o)} "
             f"We'll check in on {o.follow_up_on}.",
             f"{cause['source_id'] if cause else 'plan'}: {r.get('before')} -> {r.get('after')}; offer {o.opp_id} "
             f"({o.minutes} min)", cause["source_id"] if cause else "")))
@@ -112,7 +129,7 @@ def _replan(p, log, jump, ev_by_id, new_facts):
     fn = pipe._real("app.core.plan", "replan")
     if fn:
         try:
-            return _replan_b(fn, p, log, new_facts)
+            return _replan_b(fn, p, log, new_facts, jump)
         except Exception as e:
             print(f"[alex] B replan raised {e!r}; using stand-in", file=sys.stderr)
     drafts = []
@@ -132,15 +149,14 @@ def _replan(p, log, jump, ev_by_id, new_facts):
     cause = next((f for f in new_facts if f["key"] == "availability_minutes_per_week"), None) or \
         next((f for f in new_facts if f["key"] == "skills"), None)
     cite = f'You told us "{cause["quote"]}" ({cause["source_id"]}).' if cause else ""
-    intro = ("Thank you for telling us your time has changed." if offers else
-             "Thank you for signing up to help QWELL.")
+    intro = _intro(offers, cause, jump)
     if o:
         o.status = "proposed"
         contract.upsert("offers", o, "person_ref")
         drafts.append(pipe.queue_draft(pipe.make_draft(
             p, "volunteer_asks", f"A {o.minutes}-minute task, if you'd like it",
-            f"Hi Alex,\n\n{intro} {o.reason}\n\nWould you like it? Reply yes and "
-            f"we'll send it over. We'll check in on {o.follow_up_on}.",
+            f"Hi Alex,\n\n{intro} {o.reason}\n\n{pipe.ask_line(o)} "
+            f"We'll check in on {o.follow_up_on}.",
             f"{cause['source_id'] if cause else 'plan'}: offer {o.opp_id} ({o.minutes} min) fits {mins} min/week",
             cause["source_id"] if cause else "")))
     elif cause and cause["key"] == "availability_minutes_per_week":
@@ -187,6 +203,7 @@ def jump(to):
         p = pipe._seed(pipe.ALEX)
     entry = {"to": to, "clock": mock.get("/clock")["now"], "said": [], "other": [], "facts": [],
              "no_facts": [], "handoffs": [], "drafts": [], "finished": False}
+    pipe.refresh_check_ins(entry["clock"])  # T89: drafts still waiting never promise a past check-in date
     for ev in events:
         log["processed"].append(ev["event_id"])
         if ev["from"] != "alex":

@@ -127,6 +127,9 @@ def render(query):
         clock = mock.get("/clock")["now"]
     except Exception as e:
         clock = f"mock API not reachable ({e})"
+    from app.views._a_pipeline import privacy_sweep, refresh_check_ins
+    privacy_sweep(use_judge=False)  # T84/D23: local rule only, so Home stays fast and offline
+    refresh_check_ins()  # T89: drafts still waiting never promise a past check-in date
     drafts = contract.load("drafts")
     counts = Counter(d.status for d in drafts if d.person_ref != "P-ALEX")
     handoffs = [h for h in contract.load("handoffs")]

@@ -344,10 +344,60 @@ def _signup_message(s):
             "received_at": s["submitted_at"], "body": body}
 
 
+CHECK_IN = re.compile(r"(check in on )(\d{4}-\d{2}-\d{2})")
+
+
+def refresh_check_ins(now=None):
+    """T89: a draft still waiting for approval never promises a check-in date that has passed.
+    Moves it (and its proposed offer) to a week after the scenario clock. Returns the draft ids changed."""
+    try:
+        today = dt.date.fromisoformat(str(now or mock.get("/clock")["now"])[:10]).isoformat()
+    except Exception:
+        return []
+    new = (dt.date.fromisoformat(today) + dt.timedelta(days=7)).isoformat()
+    changed, stale = [], set()
+    for d in contract.load("drafts"):
+        if d.status not in ("pending", "merged"):
+            continue
+        old = [m.group(2) for m in CHECK_IN.finditer(d.body or "") if m.group(2) < today]
+        if old:
+            d.body = CHECK_IN.sub(lambda m: m.group(1) + (new if m.group(2) < today else m.group(2)), d.body)
+            stale |= {(d.person_ref, x) for x in old}
+            changed.append(d)
+    for d in changed:
+        contract.upsert("drafts", d, "draft_id")
+    for o in contract.load("offers"):
+        if o.status == "proposed" and (o.person_ref, (o.follow_up_on or "")[:10]) in stale:
+            o.follow_up_on = new
+            contract.upsert("offers", o, "person_ref")
+    return [d.draft_id for d in changed]
+
+
+def privacy_sweep(use_judge=True):
+    """T84/D23: B's sweep removes survey/research details from facts and people and adds an urgent
+    hand-off for the Executive Director. It never breaks the page that calls it (None on failure)."""
+    try:
+        from app.core.privacy_sweep import sweep
+        return sweep(use_judge=use_judge)
+    except Exception as e:
+        print(f"[pipeline] privacy sweep skipped: {e!r}", file=sys.stderr)
+        return None
+
+
+def ask_line(o):
+    """T95: B's closing line: 'Reply 1 or 2 ...' when the offer has two options, else 'Reply yes ...'."""
+    try:
+        from app.core.match import ask_line as fn
+        return fn(o)
+    except Exception:
+        return "Would you like it? Reply yes and we'll send it over."
+
+
 def process_signups(workers=8):
     """Facts, hand-offs, offers and drafts for every signup visible at the clock. Returns a summary."""
     if paused():
         return {"paused": "PAUSED is on: nothing read, drafted or sent"}
+    refresh_check_ins()  # T89: earlier drafts still waiting never promise a past date
     signups = [s for s in mock.get("/org/signups") if s["signup_id"] != "SU-ALEX"]  # Alex runs on the replay page
     # Who needs us: no reply yet (new), replied but no task yet (contacted), and paused (to show the check).
     # Placed people are on the roster and withdrawn people asked us to stop: no draft for them.
@@ -392,7 +442,7 @@ def process_signups(workers=8):
             contract.upsert("offers", o, "person_ref")
             d = make_draft(p, "volunteer_asks", f"A first task that fits: {o.title}",
                            f"Hi {first},\n\n{hello} {o.reason}\n\n"
-                           f"Would you like it? Just reply yes and we'll send the details. We'll check in on {o.follow_up_on}.",
+                           f"{ask_line(o)} We'll check in on {o.follow_up_on}.",
                            f"{sid} signup ({s['status']}): offer {o.opp_id} ({o.minutes} min){dup}", sid)
         else:
             summary["no_fit"] += 1
@@ -408,6 +458,9 @@ def process_signups(workers=8):
             d = queue_draft(d)
         summary["drafts"] += 1
         summary["suppressed"] += d.status == "suppressed"
+    rep = privacy_sweep()  # T84/D23: survey/research details never stay in a relationship record
+    if rep is not None:
+        summary["privacy_details_removed"] = len(rep.get("removed") or [])
     return summary
 
 
