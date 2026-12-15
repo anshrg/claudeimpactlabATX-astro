@@ -26,7 +26,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [open] T17 | - | Planted-case tests: one test per case in tests/, runnable with one command | C
 - [claimed] T18 | Stanley | Monday digest build(as_of): counts == /org/activation, stalls, hand-offs, next actions | D
 - [claimed] T19 | Stanley | Digest page + Markdown export; numbers verified with unverified_numbers() | D
-- [claimed] T20 | anshrg | Alex replay page: clock jump buttons, what changed in memory, new plan, drafts created | A
+- [done] T20 | anshrg | Alex replay page: clock jump buttons, what changed in memory, new plan, drafts created | app/views/alex.py (/alex): jumps, 4 panels, approve/reset; live on B/C/E code with stand-ins in _a_pipeline.py
 - [claimed] T21 | anshrg | Process signups end to end: all signups at the clock -> facts, offers, drafts, hand-offs | A + B
 - [done] T22 | Colby | Portable export: people/offers/drafts/hand-offs to CSV (SUBMISSION section 7) | app/outbox/export.py (python -m app.outbox.export -> state/exports/*.csv) + Export page app/views/export.py
 - [done] T23 | ochase10 | B: app/core/extract.facts_from_message, memory.remember/person, match.offer_for are imported by app/views/_a_pipeline.py | verified: A's pipeline parts() shows B's extract/remember/offer_for real; Alex replay runs on them
