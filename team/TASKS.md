@@ -42,7 +42,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [done] T33 | Joohyun | Show the inbox's crisis message in the app: screen data/org-ops/inbox.jsonl into state/handoffs.json + Hand-offs page | app/views/handoffs.py (tab after the digest) + app/checks/inbox.py screen_inbox(); MSG024 crisis on top with resources; inbox refs are message ids, no emails
 - [done] T34 | anshrg | Batch: let language hand-offs auto-draft (SU-0047 gets a reply, sent in Spanish) | SU-0047 gets a pending English draft (verified); other hand-off kinds still held
 - [done] T35 | Joohyun | screen(): language hand-off no longer needs a Spanish-speaking reviewer | screen(): language hand-off is a non-urgent note (approve English, goes out in Spanish, agreement in Spanish); D17
-- [claimed] T36 | Colby | Export page shows a literal {items}: no CSV download buttons | for E: app/views/export.py line 28, the last string in render()'s return is missing its f prefix: '<code>state/exports/</code>.</p><table>{items}</table></div>' -> add f. Found in D's fresh-clone dry run at 19:00. SUBMISSION.md section 7 points at these buttons.
+- [done] T36 | Colby | Export page shows a literal {items}: no CSV download buttons | export.py f-prefix; 10 download links render
 - [done] T37 | Colby | Import platform gift export into ledger; DEMO-AX-1201 flagged duplicate, one thank-you via approval queue | 67d581d; python -m app.gifts.check 18/18 PASS
 - [done] T38 | Colby | Large/unusual gifts raise a large_gift Handoff to a person (CFO/CEO), not just a thank-you | 67d581d; python -m app.gifts.check 18/18 PASS
 - [done] T39 | anshrg | app.main --reset leaves state/_a_alex.json: Alex page shows stale history after a clean start | app.main --reset also removes state/_a_*.json
