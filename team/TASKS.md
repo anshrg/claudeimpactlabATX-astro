@@ -105,6 +105,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [done] T96 | Joohyun | E shipped the queue-side crisis net (b39d9f4); C's screen() regex is still the first line | screen() now catches E's DISTRESS cases too (19 red-team texts in tests/test_screen.py, incl. 'I'm in crisis', 'this is an emergency', 'no tengo casa'); bare 'crisis'/'emergency' kept out of screen() so volunteer skills like crisis-line training or EMT don't become crisis hand-offs; inbox still 1 crisis; 0/159 signup false positives
 - [done] T97 | Joohyun-for-A | Alex replay changed with effort-first matching: first_task_done now offers a 30-min open-door task; intro line wrong | C did A's part (f1fa409): alex._intro() thanks Alex for what happened: first offer = signup thanks; time change; skills; finished task ('Thank you for finishing "..."'); else 'Here's another task that fits.' D's part (DEMO.md 0:30 beat) moved to a new task.
 - [done] T98 | Stanley | Remove the pink 'Do this now' bar at the top of every tour page (D: UI too cluttered) | app/main.py:280: shell() no longer renders guide(); function kept, restore {guide(active)} to bring it back. A: FYI, done by D at the user's request
+- [open] T99 | - | DEMO.md 0:30 beat no longer matches the Alex replay (from T97) | for D: at first_task_done Alex now gets a thank-you plus a next task (effort-first matching), not 'No open task fits yet, ops lead to find one'. Update the 0:30 line to the new offer; repro: Alex page start -> first_task_done.
 
 ## Briefs
 
