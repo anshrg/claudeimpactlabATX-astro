@@ -16,7 +16,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [open] T07 | - | Judging-card audit at 6:50: JUDGING.md + track traps vs what runs; add round-2 tasks | C
 - [open] T08 | - | 7:25 fresh-clone smoke test, then record + upload the 2-minute video by 7:45 | A + D
 - [open] T09 | - | Fill in SUBMISSION.md as we go (cost from `python shared/llm.py report`) | D
-- [open] T10 | - | MINIMUM DEMO: gift notice -> editable row -> approve -> CSV + thank-you; duplicate flagged | E, by 6:45
+- [claimed] T10 | Colby | MINIMUM DEMO: gift notice -> editable row -> approve -> CSV + thank-you; duplicate flagged | E, by 6:45
 - [open] T11 | - | Approval queue + outbox: queue_draft / approve -> POST /outbox; merge same-day drafts | E
 - [claimed] T12 | ochase10 | Extract facts from messages (Claude): availability, skills, language, remote, pause | B
 - [claimed] T13 | ochase10 | Memory + first-task matching with a stated reason (Alex: 40 min, editing) | B
