@@ -285,7 +285,10 @@ def measures(as_of, people=None, onb=None):
     """Time to first useful action today (from the data) and the baseline's planning estimates."""
     people = people if people is not None else get(f"/org/activation?as_of={as_of}")["items"]
     onb = onb if onb is not None else get(f"/org/onboarding/status?as_of={as_of}")
-    reply_days = [(_date(o["welcome_reply_on"]) - _date(o["signed_up"])).days for o in onb if o["welcome_reply_on"]]
+    # baseline.json "Time to first useful action": signup to first reply, website signups that got one.
+    reply_days = [(_date(o["welcome_reply_on"]) - _date(o["signed_up"])).days for o in onb
+                  if o["welcome_reply_on"] and o["person_ref"].startswith("SU-")]
+    touches = [o["lead_touches"] for o in onb if o.get("lead_touches") is not None]
     task_days = [p["days_to_first_task"] for p in people if p["days_to_first_task"] is not None]
     waiting = [o for o in onb if o["stuck_at"] == "welcome_reply"]
     base = json.loads(BASELINE.read_text())["estimates_unverified"]
@@ -295,6 +298,8 @@ def measures(as_of, people=None, onb=None):
         "median_days_to_first_task": statistics.median(task_days) if task_days else None,
         "people_with_a_first_task": len(task_days),
         "waiting_for_a_reply": len(waiting),
+        "lead_touches": sum(touches) if touches else None,  # only in the Dec 13 snapshot
+        "lead_touch_people": len(touches),
         "minutes_per_signup_by_hand": base["minutes_per_signup_by_hand"]["value"],
         "leadership_minutes_per_10_signups": base["leadership_minutes_per_10_signups"]["value"],
     }
@@ -307,7 +312,7 @@ def _num(x):
 def _measures_line(as_of, people, onb):
     m = measures(as_of, people, onb)
     return (f"From the data as of {_nice(_date(as_of))}: a median of {_num(m['median_days_to_first_reply'])} days from signup "
-            f"to a first reply ({m['people_replied_to']} people) and {_num(m['median_days_to_first_task'])} days to a first "
+            f"to a first reply ({m['people_replied_to']} website signups) and {_num(m['median_days_to_first_task'])} days to a first "
             f"task ({m['people_with_a_first_task']} people). Planning estimates, unverified (baseline.json): "
             f"{m['minutes_per_signup_by_hand']} minutes per signup by hand and {m['leadership_minutes_per_10_signups']} "
             f"leadership minutes per 10 signups. With the desk, each reply and first task is drafted when the signup "

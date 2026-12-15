@@ -74,14 +74,17 @@ def render(query):
         f"<td>{'<br>'.join(E(x) for x in acts)}</td></tr>" for r, acts in by_role.items())
 
     m = measures(as_of)
+    touches = (f"<tr><td>Times a lead stepped in by hand</td><td>{m['lead_touches']} across {m['lead_touch_people']} people</td>"
+               "<td>onboarding status lead_touches (only in the Dec 13 snapshot)</td></tr>") if m['lead_touches'] is not None else ""
     leaders = sum(1 for n in d.needs_you if n["owner_role"] != "ops_lead")
     effort = f"""<table>
 <tr><th>Measure</th><th>Value</th><th>Where it comes from</th></tr>
-<tr><td>Time to a first reply today</td><td>median {m['median_days_to_first_reply']:g} days</td>
-    <td>onboarding status, {m['people_replied_to']} people replied to</td></tr>
+<tr><td>Time to first useful action (signup to first reply)</td><td>median {m['median_days_to_first_reply']:g} days</td>
+    <td>onboarding status, {m['people_replied_to']} website signups replied to</td></tr>
 <tr><td>Time to a first task today</td><td>median {m['median_days_to_first_task']:g} days</td>
     <td>activation, {m['people_with_a_first_task']} people with a first task</td></tr>
 <tr><td>Still waiting for any reply</td><td>{m['waiting_for_a_reply']} people</td><td>onboarding status</td></tr>
+{touches}
 <tr><td>Minutes per signup by hand</td><td>{m['minutes_per_signup_by_hand']} min <span class="tag warn">estimate, unverified</span></td>
     <td>baseline.json planning guess, not measured</td></tr>
 <tr><td>Leadership minutes per 10 signups</td><td>{m['leadership_minutes_per_10_signups']} min <span class="tag warn">estimate, unverified</span></td>
