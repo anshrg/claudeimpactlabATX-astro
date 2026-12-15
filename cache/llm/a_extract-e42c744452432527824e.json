@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"skills\", \"value\": [\"social media\"], \"quote\": \"Social media for a small business I used to work at.\"},\n  {\"key\": \"availability_minutes_per_week\", \"value\": 42, \"quote\": \"A few hours a month.\"},\n  {\"key\": \"interest\", \"value\": \"events\", \"quote\": \"Anything with events.\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:19:15",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 325,
+  "output_tokens": 275,
+  "cost_usd": 0.0068,
+  "seconds": 2.77,
+  "stop_reason": "end_turn"
+ }
+}

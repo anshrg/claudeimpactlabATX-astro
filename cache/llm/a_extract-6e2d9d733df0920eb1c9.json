@@ -1,0 +1,14 @@
+{
+ "text": "[\n  {\"key\": \"skills\", \"value\": [\"vietnamese\", \"spanish\"], \"quote\": \"I speak Vietnamese and some Spanish.\"},\n  {\"key\": \"interest\", \"value\": \"the GREATER app and partner businesses in their neighborhood\", \"quote\": \"The GREATER app and partner businesses in my neighborhood.\"}\n]",
+ "usage": {
+  "ts": "2026-12-14T18:19:03",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 345,
+  "output_tokens": 301,
+  "cost_usd": 0.0074,
+  "seconds": 2.59,
+  "stop_reason": "end_turn"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"interest\", \"value\": \"volunteering\", \"quote\": \"How I'd like to help: Volunteer\"},\n  {\"key\": \"skills\", \"value\": [\"teaching\", \"explaining\"], \"quote\": \"Teaching. I'm good at explaining things.\"},\n  {\"key\": \"availability_minutes_per_week\", \"value\": 42, \"quote\": \"A few hours a month.\"},\n  {\"key\": \"interest\", \"value\": \"housing help\", \"quote\": \"Housing help.\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:18:58",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 323,
+  "output_tokens": 484,
+  "cost_usd": 0.010972,
+  "seconds": 4.45,
+  "stop_reason": "end_turn"
+ }
+}

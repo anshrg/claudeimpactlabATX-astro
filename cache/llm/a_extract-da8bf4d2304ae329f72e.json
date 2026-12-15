@@ -1,0 +1,14 @@
+{
+ "text": "[\n  {\"key\": \"availability_minutes_per_week\", \"value\": 120, \"quote\": \"About two hours a week.\"},\n  {\"key\": \"skills\", \"value\": [\"bookkeeping\"], \"quote\": \"Bookkeeping. I do the books for my family's shop.\"},\n  {\"key\": \"interest\", \"value\": \"getting more local businesses involved\", \"quote\": \"Getting more local businesses on board.\"}\n]",
+ "usage": {
+  "ts": "2026-12-14T18:19:23",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 333,
+  "output_tokens": 209,
+  "cost_usd": 0.005512,
+  "seconds": 2.05,
+  "stop_reason": "end_turn"
+ }
+}

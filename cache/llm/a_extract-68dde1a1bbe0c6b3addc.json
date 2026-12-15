@@ -1,0 +1,14 @@
+{
+ "text": "[{\"key\": \"interest\", \"value\": \"business partnership\", \"quote\": \"Partner my business\"}, {\"key\": \"interest\", \"value\": \"offer members a discount at their shop\", \"quote\": \"We'd love to offer GREATER members a discount\"}, {\"key\": \"interest\", \"value\": \"host a meetup at their shop\", \"quote\": \"maybe host a meetup in the shop\"}]",
+ "usage": {
+  "ts": "2026-12-14T18:19:16",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 382,
+  "output_tokens": 414,
+  "cost_usd": 0.009808,
+  "seconds": 3.92,
+  "stop_reason": "end_turn"
+ }
+}

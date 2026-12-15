@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\n    \"key\": \"skills\",\n    \"value\": [\"data entry\", \"phone calls\", \"organization\"],\n    \"quote\": \"Data entry and phone calls. I'm very organized.\"\n  },\n  {\n    \"key\": \"accessibility\",\n    \"value\": \"needs step-free site access and a seated task, or a task done from home\",\n    \"quote\": \"I need a site with step-free access and a seated task, or something I can do from home\"\n  },\n  {\n    \"key\": \"interest\",\n    \"value\": \"volunteering in resource navigation, especially housing help\",\n    \"quote\": \"Resource navigation, especially housing help.\"\n  }\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:19:11",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 375,
+  "output_tokens": 465,
+  "cost_usd": 0.0108,
+  "seconds": 4.2,
+  "stop_reason": "end_turn"
+ }
+}

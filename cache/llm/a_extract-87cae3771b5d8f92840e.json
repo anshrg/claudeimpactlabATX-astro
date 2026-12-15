@@ -1,0 +1,14 @@
+{
+ "text": "[\n  {\"key\": \"skills\", \"value\": [\"web\", \"html\", \"react\"], \"quote\": \"Web stuff: HTML and a bit of React.\"},\n  {\"key\": \"interest\", \"value\": \"volunteering\", \"quote\": \"How I'd like to help: Volunteer\"},\n  {\"key\": \"interest\", \"value\": \"events\", \"quote\": \"Anything with events.\"}\n]",
+ "usage": {
+  "ts": "2026-12-14T18:19:22",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 329,
+  "output_tokens": 310,
+  "cost_usd": 0.007516,
+  "seconds": 2.76,
+  "stop_reason": "end_turn"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\n    \"key\": \"availability_minutes_per_week\",\n    \"value\": 28,\n    \"quote\": \"A couple of hours a month\"\n  },\n  {\n    \"key\": \"skills\",\n    \"value\": [\"photography\", \"data entry\"],\n    \"quote\": \"Photography, and I'm quick with data entry.\"\n  },\n  {\n    \"key\": \"interest\",\n    \"value\": \"volunteering in person at downtown partner sites, usually at lunch\",\n    \"quote\": \"Partner places downtown\"\n  },\n  {\n    \"key\": \"giving_interest\",\n    \"value\": \"already a monthly donor\",\n    \"quote\": \"I already give monthly\"\n  },\n  {\n    \"key\": \"contact_pause\",\n    \"value\": \"fundraising_appeals\",\n    \"quote\": \"please don't send me extra donation emails\"\n  }\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:19:09",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 362,
+  "output_tokens": 709,
+  "cost_usd": 0.015628,
+  "seconds": 5.99,
+  "stop_reason": "end_turn"
+ }
+}

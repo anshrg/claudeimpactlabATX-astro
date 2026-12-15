@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"skills\", \"value\": [\"event setup\", \"greeting\"], \"quote\": \"Event setup and greeting people.\"},\n  {\"key\": \"interest\", \"value\": \"volunteer days and meetups\", \"quote\": \"Volunteer days and meetups.\"},\n  {\"key\": \"paused_until\", \"value\": \"2027-01-01\", \"quote\": \"Asked us to wait until January\"},\n  {\"key\": \"contact_pause\", \"value\": \"volunteer_asks\", \"quote\": \"not to send volunteer asks before then\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:19:07",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 398,
+  "output_tokens": 492,
+  "cost_usd": 0.011432,
+  "seconds": 4.17,
+  "stop_reason": "end_turn"
+ }
+}

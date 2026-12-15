@@ -1,0 +1,14 @@
+{
+ "text": "[{\"key\": \"interest\", \"value\": \"photography at events\", \"quote\": \"Photography at events.\"}]",
+ "usage": {
+  "ts": "2026-12-14T18:19:26",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 338,
+  "output_tokens": 283,
+  "cost_usd": 0.007012,
+  "seconds": 3.16,
+  "stop_reason": "end_turn"
+ }
+}

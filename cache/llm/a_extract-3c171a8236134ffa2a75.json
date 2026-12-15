@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"skills\", \"value\": [\"photography\"], \"quote\": \"Photography. I have my own camera.\"},\n  {\"key\": \"interest\", \"value\": \"GREATER app and partner businesses in their neighborhood\", \"quote\": \"The GREATER app and partner businesses in my neighborhood.\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:19:21",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 338,
+  "output_tokens": 267,
+  "cost_usd": 0.006692,
+  "seconds": 2.44,
+  "stop_reason": "end_turn"
+ }
+}

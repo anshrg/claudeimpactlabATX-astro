@@ -1,0 +1,14 @@
+{
+ "text": "[\n  {\"key\": \"skills\", \"value\": [\"social media\"], \"quote\": \"Social media\"},\n  {\"key\": \"interest\", \"value\": \"events\", \"quote\": \"Anything with events\"},\n  {\"key\": \"contact_pause\", \"value\": \"volunteer_asks\", \"quote\": \"Asked to be taken off the volunteer list\"}\n]",
+ "usage": {
+  "ts": "2026-12-14T18:19:03",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 341,
+  "output_tokens": 474,
+  "cost_usd": 0.010844,
+  "seconds": 4.57,
+  "stop_reason": "end_turn"
+ }
+}

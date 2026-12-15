@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"skills\", \"value\": [\"translation\", \"spanish\"], \"quote\": \"Bilingual, English and Spanish. I translate for my job.\"},\n  {\"key\": \"remote_only\", \"value\": true, \"quote\": \"Small things online when I have time.\"},\n  {\"key\": \"interest\", \"value\": \"spanish-language outreach\", \"quote\": \"Spanish-language outreach.\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:18:59",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 343,
+  "output_tokens": 515,
+  "cost_usd": 0.011672,
+  "seconds": 4.81,
+  "stop_reason": "end_turn"
+ }
+}

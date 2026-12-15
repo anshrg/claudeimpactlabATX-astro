@@ -1,0 +1,14 @@
+{
+ "text": "[\n  {\"key\": \"skills\", \"value\": [\"greeting\", \"sign-in\"], \"quote\": \"Greeting people and running a sign-in table.\"},\n  {\"key\": \"interest\", \"value\": \"volunteering, wherever most needed\", \"quote\": \"Whatever you need most.\"}\n]",
+ "usage": {
+  "ts": "2026-12-14T18:19:01",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 325,
+  "output_tokens": 409,
+  "cost_usd": 0.00948,
+  "seconds": 3.81,
+  "stop_reason": "end_turn"
+ }
+}

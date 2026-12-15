@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"skills\", \"value\": [\"grant writing\"], \"quote\": \"Some grant writing from a past job.\"},\n  {\"key\": \"interest\", \"value\": \"housing help\", \"quote\": \"Housing help.\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:19:05",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 320,
+  "output_tokens": 289,
+  "cost_usd": 0.00706,
+  "seconds": 2.66,
+  "stop_reason": "end_turn"
+ }
+}

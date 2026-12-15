@@ -1,0 +1,14 @@
+{
+ "text": "[\n  {\"key\": \"interest\", \"value\": \"volunteering\", \"quote\": \"How I'd like to help: Volunteer\"},\n  {\"key\": \"skills\", \"value\": [\"excel\", \"python\"], \"quote\": \"Excel and a little Python.\"},\n  {\"key\": \"interest\", \"value\": \"helping people find affirming healthcare\", \"quote\": \"Helping people find affirming healthcare.\"}\n]",
+ "usage": {
+  "ts": "2026-12-14T18:19:19",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 327,
+  "output_tokens": 367,
+  "cost_usd": 0.008648,
+  "seconds": 3.17,
+  "stop_reason": "end_turn"
+ }
+}

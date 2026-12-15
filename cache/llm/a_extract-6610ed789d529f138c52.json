@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"skills\", \"value\": [\"spreadsheets\", \"detail-checking\"], \"quote\": \"Spreadsheets and checking details.\"},\n  {\"key\": \"remote_only\", \"value\": true, \"quote\": \"from my laptop\"},\n  {\"key\": \"interest\", \"value\": \"volunteering\", \"quote\": \"How I'd like to help: Volunteer\"},\n  {\"key\": \"interest\", \"value\": \"GREATER app and neighborhood partner businesses\", \"quote\": \"The GREATER app and partner businesses in my neighborhood.\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:18:58",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 344,
+  "output_tokens": 500,
+  "cost_usd": 0.011376,
+  "seconds": 4.53,
+  "stop_reason": "end_turn"
+ }
+}

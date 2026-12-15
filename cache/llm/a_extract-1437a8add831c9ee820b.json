@@ -1,0 +1,14 @@
+{
+ "text": "[\n  {\"key\": \"skills\", \"value\": [\"grant writing\"], \"quote\": \"Some grant writing from a past job.\"},\n  {\"key\": \"interest\", \"value\": \"volunteering\", \"quote\": \"How I'd like to help: Volunteer\"},\n  {\"key\": \"interest\", \"value\": \"meetups for older community members\", \"quote\": \"Meetups for older folks in the community.\"}\n]",
+ "usage": {
+  "ts": "2026-12-14T18:19:26",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 326,
+  "output_tokens": 369,
+  "cost_usd": 0.008684,
+  "seconds": 3.44,
+  "stop_reason": "end_turn"
+ }
+}

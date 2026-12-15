@@ -1,0 +1,14 @@
+{
+ "text": "[\n  {\"key\": \"skills\", \"value\": [\"cooking\"], \"quote\": \"Cooking for big groups.\"},\n  {\"key\": \"interest\", \"value\": \"volunteering\", \"quote\": \"How I'd like to help: Volunteer\"},\n  {\"key\": \"interest\", \"value\": \"events\", \"quote\": \"Anything with events.\"}\n]",
+ "usage": {
+  "ts": "2026-12-14T18:19:11",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 330,
+  "output_tokens": 266,
+  "cost_usd": 0.00664,
+  "seconds": 2.57,
+  "stop_reason": "end_turn"
+ }
+}

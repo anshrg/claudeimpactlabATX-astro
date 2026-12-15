@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\n    \"key\": \"skills\",\n    \"value\": [\"front desk\", \"greeting\"],\n    \"quote\": \"Front desk and greeting people.\"\n  },\n  {\n    \"key\": \"interest\",\n    \"value\": \"meetups in round rock\",\n    \"quote\": \"Meetups in Round Rock.\"\n  }\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:19:12",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 364,
+  "output_tokens": 429,
+  "cost_usd": 0.010036,
+  "seconds": 3.88,
+  "stop_reason": "end_turn"
+ }
+}

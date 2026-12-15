@@ -1,0 +1,14 @@
+{
+ "text": "[\n  {\"key\": \"skills\", \"value\": [\"hauling\", \"transport\"], \"quote\": \"I have a truck and can haul tables and supplies.\"},\n  {\"key\": \"interest\", \"value\": \"helping people find affirming healthcare\", \"quote\": \"Helping people find affirming healthcare.\"}\n]",
+ "usage": {
+  "ts": "2026-12-14T18:19:22",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 348,
+  "output_tokens": 351,
+  "cost_usd": 0.008412,
+  "seconds": 3.2,
+  "stop_reason": "end_turn"
+ }
+}

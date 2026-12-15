@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"skills\", \"value\": [\"translation\", \"events\"], \"quote\": \"Puedo traducir folletos y ayudar en eventos.\"},\n  {\"key\": \"language\", \"value\": \"es\", \"quote\": \"Hablo espa\u00f1ol e ingl\u00e9s.\"},\n  {\"key\": \"interest\", \"value\": \"health and housing resources for spanish-speaking families\", \"quote\": \"Recursos de salud y vivienda para familias que hablan espa\u00f1ol.\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:19:20",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 398,
+  "output_tokens": 615,
+  "cost_usd": 0.013892,
+  "seconds": 5.92,
+  "stop_reason": "end_turn"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"interest\", \"value\": \"volunteering and joining the mailing list\", \"quote\": \"Volunteer;Join the mailing list\"},\n  {\"key\": \"skills\", \"value\": [\"research\", \"fact-checking\"], \"quote\": \"Research and fact-checking.\"},\n  {\"key\": \"availability_minutes_per_week\", \"value\": 60, \"quote\": \"About an hour a week\"},\n  {\"key\": \"remote_only\", \"value\": true, \"quote\": \"from home\"},\n  {\"key\": \"interest\", \"value\": \"partner businesses and the app\", \"quote\": \"Partner businesses and the app.\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:19:23",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 333,
+  "output_tokens": 379,
+  "cost_usd": 0.008912,
+  "seconds": 3.88,
+  "stop_reason": "end_turn"
+ }
+}

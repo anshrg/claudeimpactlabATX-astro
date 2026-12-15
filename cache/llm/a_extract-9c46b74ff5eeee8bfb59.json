@@ -1,0 +1,14 @@
+{
+ "text": "[\n  {\"key\": \"skills\", \"value\": [\"driving\", \"data entry\", \"social media\"], \"quote\": \"I can help with driving (I have a car), data entry, social media.\"},\n  {\"key\": \"interest\", \"value\": \"volunteering\", \"quote\": \"How I'd like to help: Volunteer\"},\n  {\"key\": \"interest\", \"value\": \"community meetups for people new to austin\", \"quote\": \"Community meetups, especially for people new to Austin.\"}\n]",
+ "usage": {
+  "ts": "2026-12-14T18:19:11",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 347,
+  "output_tokens": 377,
+  "cost_usd": 0.008928,
+  "seconds": 3.65,
+  "stop_reason": "end_turn"
+ }
+}

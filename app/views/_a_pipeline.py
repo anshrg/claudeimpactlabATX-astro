@@ -166,17 +166,23 @@ def _quote_for(p, key):
     return None
 
 
+def _skill_fit(p, o):
+    """An opportunity skill the person named, in a skills fact or in their own quoted words."""
+    words = " ".join(str(_fd(f)["value"]) + " " + _fd(f)["quote"] for f in p.facts).lower()
+    return any(k.strip().lower() in words for k in o.get("skills", "").split(";") if k.strip())
+
+
 def _stand_in_offer(p, opps, done=()):
     mins = p.current("availability_minutes_per_week")
     skills = {s.lower() for s in (p.current("skills") or [])}
     fits = [o for o in opps if o.get("status") == "open" and o.get("remote_ok") is True
             and o["opp_id"] not in done and (mins is None or o["minutes_needed"] <= int(mins))
-            and (not skills or skills & {s.strip().lower() for s in o.get("skills", "").split(";")})]
+            and (not skills or _skill_fit(p, o))]
     if not fits:
         return None
     o = sorted(fits, key=lambda o: o["minutes_needed"])[0]
     f = _quote_for(p, "availability_minutes_per_week") or _quote_for(p, "skills")
-    said = f' You told us "{f["quote"]}" ({f["source_id"]}).' if f else ""
+    said = f' You told us "{f["quote"].rstrip(".")}".' if f else ""  # the source id goes in Draft.why, not the email
     clock = dt.datetime.fromisoformat(now()).date()
     follow = min(dt.date.fromisoformat(o["due"]), clock + dt.timedelta(days=7)) if o.get("due") else clock + dt.timedelta(days=7)
     return Offer(p.person_ref, o["opp_id"], o["title"], o["minutes_needed"],
@@ -225,6 +231,8 @@ def _stand_in_consent(p, purpose):
         ok_for = (p.ids or {}).get("ok_to_contact_for", "")
         if ok_for and purpose not in ok_for:
             return False, f"not ticked on their signup form (ok to contact for: {ok_for.replace(';', ', ')})"
+        if ok_for:
+            return True, "ticked on their signup form"
         return True, "warning: no consent on record for this purpose; a person should decide"
     for e in body.get("entities", []):
         if e.get("do_not_contact"):
@@ -333,13 +341,22 @@ def _signup_message(s):
 def process_signups(workers=8):
     """Facts, hand-offs, offers and drafts for every signup visible at the clock. Returns a summary."""
     signups = [s for s in mock.get("/org/signups") if s["signup_id"] != "SU-ALEX"]  # Alex runs on the replay page
+    # Who needs us: no reply yet (new), replied but no task yet (contacted), and paused (to show the check).
+    # Placed people are on the roster and withdrawn people asked us to stop: no draft for them.
+    needs = [s for s in signups if s["status"] in ("new", "contacted", "paused")]
+    by_email = {}
+    for s in sorted(needs, key=lambda s: s["submitted_at"]):
+        by_email.setdefault((s.get("email") or s["signup_id"]).strip().lower(), []).append(s)
+    dupes = {g[-1]["signup_id"]: [x["signup_id"] for x in g[:-1]] for g in by_email.values() if len(g) > 1}
+    needs = [g[-1] for g in by_email.values()]  # one person, one message: the latest signup speaks for them
     done = {d.related_id for d in contract.load("drafts")} | {h.source_id for h in contract.load("handoffs")}
-    todo = [s for s in signups if s["signup_id"] not in done]
+    todo = [s for s in needs if s["signup_id"] not in done]
     msgs = {s["signup_id"]: _signup_message(s) for s in todo}
     with ThreadPoolExecutor(workers) as ex:  # Claude calls in parallel; state writes stay sequential
         facts = dict(zip(msgs, ex.map(lambda sid: extract(sid, msgs[sid]), msgs)))
     opps = open_opps()
-    summary = {"signups": len(signups), "processed": len(todo), "facts": 0, "handoffs": 0, "drafts": 0,
+    summary = {"signups": len(signups), "need_a_reply": len(needs), "processed": len(todo),
+               "duplicates_merged": sum(map(len, dupes.values())), "facts": 0, "handoffs": 0, "drafts": 0,
                "suppressed": 0, "no_fit": 0}
     handoffs = contract.load("handoffs")
     for s in todo:
@@ -359,19 +376,27 @@ def process_signups(workers=8):
             p = seed
         o = offer_for(p, opps)
         first = p.name.split(" ")[0]
+        hello = ("Thank you for signing up to volunteer with QWELL." if s["status"] == "new" else
+                 "Thanks again for signing up to volunteer with QWELL. We haven't found you a first task yet, so here's one.")
+        dup = f" (also signed up as {', '.join(dupes[sid])}: one message)" if sid in dupes else ""
         if o:
             contract.upsert("offers", o, "person_ref")
             d = make_draft(p, "volunteer_asks", f"A first task that fits: {o.title}",
-                           f"Hi {first},\n\nThank you for signing up to volunteer with QWELL. {o.reason}\n\n"
+                           f"Hi {first},\n\n{hello} {o.reason}\n\n"
                            f"Would you like it? Just reply yes and we'll send the details. We'll check in on {o.follow_up_on}.",
-                           f"{sid} signup: offer {o.opp_id} ({o.minutes} min)", sid)
+                           f"{sid} signup ({s['status']}): offer {o.opp_id} ({o.minutes} min){dup}", sid)
         else:
             summary["no_fit"] += 1
             d = make_draft(p, "direct_reply", "Thanks for signing up with QWELL",
                            f"Hi {first},\n\nThank you for signing up to volunteer with QWELL. We read what you wrote, "
                            "and we're finding a first task that fits it. We'll write again within a week.",
-                           f"{sid} signup: no open task fits yet; ops lead to find one", sid)
-        d = queue_draft(d)
+                           f"{sid} signup ({s['status']}): no open task fits yet; ops lead to find one{dup}", sid)
+        if s["status"] == "paused":  # they asked us to wait: record it, send nothing
+            d.purpose, d.status = "volunteer_asks", "suppressed"
+            d.note = f"signup paused since {s.get('status_updated')}; no ask until they come back"
+            contract.upsert("drafts", d, "draft_id")
+        else:
+            d = queue_draft(d)
         summary["drafts"] += 1
         summary["suppressed"] += d.status == "suppressed"
     return summary

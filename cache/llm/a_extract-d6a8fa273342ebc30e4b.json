@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\n    \"key\": \"skills\",\n    \"value\": [\"graphic design\", \"canva\", \"figma\"],\n    \"quote\": \"Graphic design, mostly Canva and a little Figma.\"\n  },\n  {\n    \"key\": \"availability_minutes_per_week\",\n    \"value\": 42,\n    \"quote\": \"A few hours a month.\"\n  },\n  {\n    \"key\": \"interest\",\n    \"value\": \"legal help resources\",\n    \"quote\": \"Legal help resources.\"\n  }\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:19:20",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 329,
+  "output_tokens": 507,
+  "cost_usd": 0.011456,
+  "seconds": 4.98,
+  "stop_reason": "end_turn"
+ }
+}

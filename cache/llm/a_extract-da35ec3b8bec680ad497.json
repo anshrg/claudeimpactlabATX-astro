@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\n    \"key\": \"skills\",\n    \"value\": [\"event setup\", \"asl\"],\n    \"quote\": \"I can help with event setup, ASL.\"\n  },\n  {\n    \"key\": \"interest\",\n    \"value\": \"helping people find affirming healthcare\",\n    \"quote\": \"Helping people find affirming healthcare.\"\n  }\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:19:18",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 329,
+  "output_tokens": 327,
+  "cost_usd": 0.007856,
+  "seconds": 4.01,
+  "stop_reason": "end_turn"
+ }
+}
