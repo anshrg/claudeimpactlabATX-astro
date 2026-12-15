@@ -505,9 +505,7 @@ def render(query):
         f"<span class='tag {'ok' if ok else ''}'>{who} {E(n)} {'live' if ok else 'stand-in'}</span>"
         for who, n, ok in pipe.parts()) + "</footer>")
     if not log["jumps"]:
-        return (head + "<div class=card style='text-align:center;padding:36px'><h2>Press “Next: Signup →” to start. One step at a time, five steps.</h2><p class=muted>Each step moves the scenario clock, reads Alex's new emails, "
-                "updates what we remember, re-plans, and drafts messages that wait for a person to approve.</p></div>"
-                + parts)
+        return head + parts  # D: the "Press Next: Signup to start" card removed; the button is right above
 
     latest = len(log["jumps"]) - 1
     L = log["jumps"][latest]
