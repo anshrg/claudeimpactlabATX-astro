@@ -377,8 +377,9 @@ def process_signups(workers=8):
             handoffs.append(h)
             contract.save("handoffs", handoffs)
             summary["handoffs"] += 1
-            if h.kind != "accessibility":
-                continue  # T29: crisis, business, language, unsure ... a person takes it; no automatic draft
+            if h.kind not in ("accessibility", "language"):
+                continue  # T29: crisis, business, unsure ... a person takes it; no automatic draft
+            # T34/D17: language -> English draft for the coordinator; it goes out in their language at approval
         p = person(sid)
         if not p.email:
             p = seed

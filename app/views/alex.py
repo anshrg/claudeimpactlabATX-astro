@@ -64,6 +64,18 @@ def _draft_from(p, m, related_id=None):
                                             related_id or m.get("related_id", "")))
 
 
+def _supersede(opp_id, cause=None, new_offer=None, why=""):
+    """T41: an offer draft Alex can no longer do comes off the queue, with the reason."""
+    why = why or (f"superseded: Alex said \"{cause['quote']}\" ({cause['source_id']})" if cause else "superseded by a new plan")
+    if new_offer:
+        why += f"; replaced by {new_offer.opp_id} ({new_offer.minutes} min)"
+    for d in contract.load("drafts"):
+        if d.person_ref == pipe.ALEX and d.status == "pending" and d.purpose == "volunteer_asks" \
+                and f"offer {opp_id}" in d.why:
+            d.status, d.note = "rejected", why
+            contract.upsert("drafts", d, "draft_id")
+
+
 def _replan_b(fn, p, log, new_facts):
     """T24: B's plan.replan decides; this page records the offer and drafts the message."""
     offers = [o for o in contract.load("offers") if o.person_ref == pipe.ALEX]
@@ -71,6 +83,7 @@ def _replan_b(fn, p, log, new_facts):
     r = fn(p, new_facts, tuple(log["done_opps"]), current)
     if r.get("retire"):
         contract.upsert("offers", r["retire"], "person_ref")
+        _supersede(r["retire"].opp_id, r.get("cause"), r.get("offer"))
     cause, o, drafts = r.get("cause"), r.get("offer"), []
     mins = p.current("availability_minutes_per_week")
     if o:
@@ -88,7 +101,9 @@ def _replan_b(fn, p, log, new_facts):
             p, "direct_reply", "Thanks for letting us know",
             f"Hi Alex,\n\nThank you for telling us, and congratulations on the new job. We've updated your record: "
             f"we'll only send you short jobs that fit about {mins} minutes a week, and nothing bigger. No need to reply.",
-            f"{cause['source_id']}: time now {mins} min/week; nothing open fits, so no new ask", cause["source_id"])))
+            f"{cause['source_id']}: time now {mins} min/week; " + (
+                f"live offer {current.opp_id} ({current.minutes} min) still fits" if current and mins is not None
+                and current.minutes <= int(mins) else "nothing open fits, so no new ask"), cause["source_id"])))
     return drafts
 
 
@@ -110,6 +125,8 @@ def _replan(p, log, jump, ev_by_id, new_facts):
         return drafts
     if current:
         current.status = "declined" if stale else current.status
+        if stale:
+            _supersede(current.opp_id, next((f for f in new_facts if f["key"] == "availability_minutes_per_week"), None))
         contract.upsert("offers", current, "person_ref")
     o = pipe.offer_for(p, pipe.open_opps(), done=set(log["done_opps"]) | ({current.opp_id} if current else set()))
     cause = next((f for f in new_facts if f["key"] == "availability_minutes_per_week"), None) or \
@@ -195,6 +212,7 @@ def jump(to):
                 if o.person_ref == pipe.ALEX and o.status in ("proposed", "offered"):
                     o.status = "done"
                     log["done_opps"].append(o.opp_id)
+                    _supersede(o.opp_id, why=f"superseded: Alex already finished this task ({ev['event_id']})")
                     contract.upsert("offers", o, "person_ref")
                     entry.setdefault("completed", []).append((asdict(o), ev["event_id"]))
     p = pipe.person(pipe.ALEX)

@@ -181,6 +181,8 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     if "--reset" in sys.argv:
         contract.reset()
+        for f in contract.STATE.glob("_a_*.json"):  # T39: the Alex replay log too
+            f.unlink()
         print("state/ cleared.")
     print(f"QWELL volunteer desk on http://127.0.0.1:{PORT}  (mock API expected on :8787)")
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
