@@ -47,6 +47,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [open] T38 | - | Large/unusual gifts raise a large_gift Handoff to a person (CFO/CEO), not just a thank-you | E: app/gifts/
 - [open] T39 | - | app.main --reset leaves state/_a_alex.json: Alex page shows stale history after a clean start | for A: contract.reset() only clears the contract kinds, so after 'python -m app.main --reset' + a fresh mock, the Alex page still shows the previous run's jumps (AX-06 changes at clock Nov 2) and makes no new drafts until its own Reset is clicked. Suggest main --reset also unlinks state/_a_*.json (or calls alex.reset()). DEMO.md checklist now says to click the Alex page's Reset as a workaround.
 - [open] T40 | - | One-command gifts demo check: paste x2, approve, export == $250, one thank-you | E: app/gifts/check.py
+- [open] T41 | - | After availability_drop, Alex's old 30-minute offer draft is still pending (approvable) | for A (+B): in a clean run, after the AX-08 replan the queue holds both the new 15-min offer (OPP-203) and the Nov 2 'A 30-minute task' draft (OPP-101), still pending. plan.replan returns 'retire': mark the superseded pending offer draft rejected/'superseded' with a note, so the ops lead can't approve an ask Alex can no longer do (judges look for: remembers and changes behavior).
 
 ## Briefs
 
