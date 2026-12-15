@@ -13,27 +13,34 @@ Feasibility and handoff · Responsible use of AI. Max 25. "Could someone from QW
 > message. Executive Director Clayton Gibson gets one Monday digest, with counts that match the
 > data, showing exactly where a person needs to step in.
 
-The recording opens with Camila's story over the digest, then Clayton's quote (row 0:00 below).
+The recording opens with an "imagine you…" story over the digest, Clayton's quote and QWELL's mission (row 0:00 below).
 
 ## 2-minute recording: narration script (T57; D reads, A clicks)
 
-Opens on a story: Camila Owens (SU-0004) is a real record in the pack. They signed up on September 8 with web
-skills and wrote "Not much until after finals in mid-December, then more." Nobody has replied in 96 days, and
-the desk's own digest puts them first in the list of people waiting. Clayton's quote is from the track brief
-(README "Today"). Then the Judge's tour strip: A only presses buttons named on screen (every "Next stop" is the
-white button at the right end of the strip). Labels and quotes checked against a clean run at 19:20. Judges may
-skim with the sound off, so each beat's words are on screen too.
+Opens on a story told to the viewer ("imagine you…"), about 50 seconds, then the Judge's tour strip: A only
+presses buttons named on screen (every "Next stop" is the white button at the right end of the strip). Judges
+may skim with the sound off, so the desk's own digest is on screen from the first frame and each beat's words
+are on screen too. Labels and quotes checked against clean runs at 19:10 and 19:20.
 
-The four things QWELL asked to see: a routine case with no director needed (0:32), a changed preference and a
-duplicate, remembered (0:46, 0:55, 1:29), a short update for the Executive Director (0:00 and 1:17), research
-kept apart from relationships (1:06, on screen).
+What the story claims, and where it comes from:
+- "This isn't hypothetical" rests on Clayton's own words in the track brief ("that generous person is never
+  activated", `tracks/1-organization-operations/README.md`). We don't claim a specific real person: everyone in
+  the pack is fictional. The three months match the sample data: the digest's oldest wait is 96 days (Camila
+  Owens, SU-0004, signed up September 8), and the desk drafts that person's reply in the Approvals beat.
+- The mission line is from `CONTEXT.md`: QWELL's research keeps finding that "many LGBTQIA+ people feel isolated
+  and don't feel like valued members of the community", and QWELL treats connection as a health issue. The
+  official mission statement is on https://qwell.lgbt/about: a person may read it in a browser, but code and
+  agents don't load QWELL's sites (GUARDRAILS.md).
+
+The four things QWELL asked to see: a routine case with no director needed (0:52), a changed preference and a
+duplicate, remembered (1:03, 1:11, 1:39), a short update for the Executive Director (0:00 and 1:30), research
+kept apart from relationships (1:20, on screen).
 
 **Before pressing record**
 - Mock restarted (`python mock-api/server.py`), then `python -m app.main --reset`; window about 1440×900, theme
   chosen once (◐ Theme), no other tabs.
-- Open http://127.0.0.1:8800/digest?as_of=2026-12-13 (works with the clock still at the start), scroll to
-  "Needs you this week" and select the "10 people have waited more than 7 days for any reply…" line with the
-  mouse so it's highlighted. Record from there.
+- Open http://127.0.0.1:8800/digest?as_of=2026-12-13 (works with the clock still at the start), with the tiles
+  (14 Active · 2 Inactive · 65 Never activated) in view. Record from there.
 - Leave `QWELL_LLM_CACHE` unset (`on`). In the clean runs at 19:10 and 19:20 every step came from the committed
   `cache/llm/` in under a second, $0.00. If a step sits on its "Reading…" text, the cache missed: stop, run the
   path once, reset, record again. (Live, Process all signups takes about a minute.)
@@ -41,29 +48,22 @@ kept apart from relationships (1:06, on screen).
 
 | Time | A clicks | On screen | D says |
 |---|---|---|---|
-| 0:00–0:32 | Hold still on the highlighted digest line. On "Here's our desk", click **1 Alex's story** in the tour strip. | The desk's digest: "10 people have waited more than 7 days for any reply (the oldest 96 days, since September 8): Camila (SU-0004)…" | "September 8th: Camila signs up to volunteer with QWELL. Web skills, and a note: 'Not much until after finals in mid-December, then more.' One week: no reply. Two weeks: nothing. A month. Every week of silence, that spark fades. It's mid-December now: 96 days, and nobody has written back. As QWELL's director, Clayton Gibson, puts it: 'that generous person is never activated.' QWELL's operations lead places every volunteer by hand. Here's our desk." |
-| 0:32–0:44 | **Next: Signup →**, then scroll until "Latest change" fills the screen (do this after every Next). | AX-01 "About 40 minutes a week, on weekday evenings." → up to 40 min/week → Proofread the December newsletter (30 min) → a pending draft quoting Alex | "Rewind to November 2nd: Alex signs up, about 40 minutes a week for editing. Twenty minutes later, the desk has drafted a personal reply and a task that fits." |
-| 0:44–0:46 | **Next: First task done →** (no narration, keep going) | AX-06 "I left comments in the draft." → "no open task fits; ops lead to find one" | (silent) |
-| 0:46–0:55 | **Next: Less time →** | AX-08 "I can probably do about 15 minutes a week for now." → up to 40 min/week → up to 15 min/week → a 15-minute task | "November 24th: a new job leaves Alex 15 minutes a week. The desk remembers: the ask drops to 15, and the next task fits." |
-| 0:55–1:06 | **Next: Appeals paused →**, scroll down to the drafts. | AX-14 "Could you pause the fundraising emails for me for now?" → Fundraising appeals: allowed → suppressed; "Help QWELL finish the year strong … Not sent: fundraising appeals paused since Dec 8" | "December 8th: 'pause the fundraising emails.' The year-end appeal is held back, with the reason; program updates continue. Nothing goes out until a person approves it." |
-| 1:06–1:08 | **Next: Event day →** (no narration; the screen says it) | "AX-15: no facts recorded. Survey participation stays out of the relationship record." | (silent) |
-| 1:08–1:17 | **Next stop: Every signup →**, **Process all signups**, **Next stop: Approvals →**, type `SU-0004` in the search box, **Search** | "Hi Camila, Thank you for signing up to volunteer with QWELL. You told us on Sep 8 that you know 'HTML and a bit of React,'…" | "Same steps for all 69 signups. And here's Camila's reply, at last: a 20-minute task that fits their web skills." |
-| 1:17–1:29 | **Next stop: Monday digest →**, scroll slowly to the same line as the opening. | The tiles and "Counts match GET /org/activation for this date"; the waiting line now ends "(8 of them have a drafted message waiting)" | "Clayton's Monday digest: counts straight from the system, and where a person is needed, each with an owner. Most of the ten still waiting now have a reply drafted." |
-| 1:29–1:39 | **Next stop: Gift notice (minimum demo) →**, **Use the Juniper Circle sample**, **Approve**, then **Use the Juniper Circle sample** again. | The row beside "Source, as pasted"; "Approved: 1 gift(s), total $250"; "duplicate of DEMO-017: not counted, no thank-you" | "The minimum demo: a gift notice becomes a checked row and one thank-you. Paste it again: a duplicate, still $250." |
-| 1:39–1:47 | **Next stop: Hand-offs & guardrails →**, **Screen the inbox** | "Possible crisis: a person replies now" (MSG024) with 988, The Trevor Project, Trans Lifeline, 911; "The agent never answers this message and drafts nothing" | "A possible crisis goes straight to a person, with 988, The Trevor Project and Trans Lifeline. The agent never answers it." |
-| 1:47–1:59 | Terminal: Enter on `touch PAUSED`. Browser: reload. Stop recording. | "Agents paused" in the header | "One file, PAUSED, stops the agent. QWELL estimates 25 minutes of hand work per signup; here it's one review and one click. And the next Camila won't wait 96 days." |
+| 0:00–0:52 | Hold on the digest tiles. At "Three months", scroll to "Needs you this week" and select the "10 people have waited more than 7 days…" line with the mouse. On "Here's our desk", click **1 Alex's story** in the tour strip. | The desk's digest: 65 Never activated; "10 people have waited more than 7 days for any reply (the oldest 96 days, since September 8)" | "Imagine you've been looking for a way to get involved in your community. It's been a hard year, and then you find QWELL. You sign up, ready to help, ready to finally make a difference. *(pause)* And then: nothing. *(pause)* You double-check your inbox. You saw the confirmation screen, so you wait. The next day: nothing. Another day. A week. A month. Three months. *(pause)* This isn't hypothetical. QWELL's director, Clayton Gibson, put it plainly: 'that generous person is never activated.' QWELL's own research finds many LGBTQIA+ people feel isolated, and not like valued members of the community. QWELL exists to change that, and a signup queue managed by hand is getting in the way. Here's our desk." |
+| 0:52–1:01 | **Next: Signup →**, then scroll until "Latest change" fills the screen (do this after every Next). | AX-01 "About 40 minutes a week, on weekday evenings." → up to 40 min/week → Proofread the December newsletter (30 min) → a pending draft quoting Alex | "Rewind to November 2nd: Alex signs up, 40 minutes a week for editing. Twenty minutes later: a personal reply and a task that fits." |
+| 1:01–1:03 | **Next: First task done →** (no narration, keep going) | AX-06 "I left comments in the draft." → "no open task fits; ops lead to find one" | (silent) |
+| 1:03–1:11 | **Next: Less time →** | AX-08 "I can probably do about 15 minutes a week for now." → up to 40 min/week → up to 15 min/week → a 15-minute task | "November 24th: a new job, 15 minutes a week. The desk remembers, and the next task shrinks to fit." |
+| 1:11–1:20 | **Next: Appeals paused →**, scroll down to the drafts. | AX-14 "Could you pause the fundraising emails for me for now?" → Fundraising appeals: allowed → suppressed; "Help QWELL finish the year strong … Not sent: fundraising appeals paused since Dec 8" | "December 8th: 'pause the fundraising emails.' The year-end appeal is held back; updates continue. Nothing goes out until a person approves it." |
+| 1:20–1:22 | **Next: Event day →** (no narration; the screen says it) | "AX-15: no facts recorded. Survey participation stays out of the relationship record." | (silent) |
+| 1:22–1:30 | **Next stop: Every signup →**, **Process all signups**, **Next stop: Approvals →**, type `SU-0004` in the search box, **Search** | "Hi Camila, Thank you for signing up to volunteer with QWELL. You told us on Sep 8 that you know 'HTML and a bit of React,'…" | "All 69 signups, same steps. And the person who waited 96 days? Here's their reply, at last." |
+| 1:30–1:39 | **Next stop: Monday digest →**, scroll slowly to the same line as the opening. | "Counts match GET /org/activation for this date"; the waiting line now ends "(8 of them have a drafted message waiting)" | "Clayton's Monday digest: where a person is needed, each with an owner, and replies drafted for most of the ten still waiting." |
+| 1:39–1:46 | **Next stop: Gift notice (minimum demo) →**, **Use the Juniper Circle sample**, **Approve**, then **Use the Juniper Circle sample** again. | The row beside "Source, as pasted"; "Approved: 1 gift(s), total $250"; "duplicate of DEMO-017: not counted, no thank-you" | "The minimum demo: a gift notice becomes a checked row and one thank-you; pasted twice, it's caught." |
+| 1:46–1:53 | **Next stop: Hand-offs & guardrails →**, **Screen the inbox** | "Possible crisis: a person replies now" (MSG024) with 988, The Trevor Project, Trans Lifeline, 911; "The agent never answers this message and drafts nothing" | "A possible crisis goes straight to a person, with 988, The Trevor Project and Trans Lifeline. The agent never answers." |
+| 1:53–2:00 | Terminal: Enter on `touch PAUSED`. Browser: reload. Stop recording. | "Agents paused" in the header | "One file, PAUSED, stops the agent. And the next person who signs up won't wait three months." |
 
-About 280 words: just under 2:00 at an easy pace, with A clicking while D talks. Read the opening slowly; the pauses
-after "One week", "Two weeks" and "A month" are the point. Rehearse once with a timer. Running long: drop
-"One file, PAUSED, stops the agent." and skip the terminal, then shorten the gift line to "Paste it again: a
-duplicate, still $250." If a beat doesn't show on screen, skip it rather than narrate over a gap.
-
-Sources: 96 days, September 8 and the ten people = the digest at 2026-12-13 (from `/org/onboarding/status`);
-Camila's words = `signups.csv` SU-0004; Clayton's quote = `tracks/1-organization-operations/README.md`;
-20 minutes = Alex's signup at 8:40, draft at 9:00; 25 minutes per signup = QWELL's unverified estimate
-(say "QWELL estimates", never "saves"). From E's T77 we kept the 20 minutes and the 25-minute estimate; the
-two-cents-a-month cost, the Spanish line and the platform-export line didn't fit in 2:00 and stay in the live
-version and SUBMISSION.md.
+About 280 words. Read the story slowly (the pauses are the point) and the demo lines briskly: just under
+2:00. Rehearse once with a timer. Running long: drop "One file, PAUSED, stops the agent." and skip the
+terminal, then cut "It's been a hard year." If a beat doesn't show on screen, skip it rather than narrate over
+a gap. The story runs past the judges' first 30 seconds; the digest on screen during it is what a silent skim sees.
 
 ## 4-minute live version (only if we make the top 3, 8:20)
 
@@ -72,7 +72,7 @@ prepared below. One person talks, one drives.
 
 | Time | Beat |
 |---|---|
-| 0:00–0:30 | Camila's story over the digest, then Alex's signup, same words as the recording. If Claude is slow, keep talking: the user, the eight days Alex waited in the pack. |
+| 0:00–0:50 | The "imagine you…" story over the digest, same words as the recording, then Alex's signup. If Claude is slow, keep talking: the user, the eight days Alex waited in the pack. |
 | 0:30–1:30 | Alex replay, slower: `first_task_done` → `availability_drop` (read the AX-08 quote aloud, show the before/after plan) → `appeals_paused` → Approvals: approve the program update, then open http://127.0.0.1:8787/outbox to show it as `recorded_not_sent` → `event_day` (AX-15: nothing stored). |
 | 1:30–2:20 | Home → Process all signups → Digest. Open http://127.0.0.1:8787/org/activation?as_of=2026-12-13 beside it: same counts. Walk "Needs you this week" and the next actions by owner role; Download Markdown; point at the "unverified estimate" labels. |
 | 2:20–2:50 | Hand-offs: press **Screen the inbox** ("Screened 34 inbox messages: 28 new hand-offs (1 possible crisis)"): the crisis card on top with 988, The Trevor Project, Trans Lifeline and 911, and no draft; below it, each hand-off under its owner (press and the partnership request → CEO, business and larger-gift mail → CRO, data requests → CTO/CFO); SU-0044 → CRO; SU-0047 → approve the English draft, it goes out in Spanish (D17; T30 wires the translation at approval); SU-0031 → step-free or remote task. **Live planted case:** SU-0009 and SU-0038 get one draft between them in Approvals (backup: SU-0023's volunteer ask is suppressed until January). |
