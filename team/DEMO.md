@@ -35,9 +35,9 @@ test (T08). Judges may skim with the sound off, so each beat's key words must be
 | 0:55–1:08 | **Consent per purpose.** Click `appeals_paused` (Dec 8), open Approvals: year-end appeal to Alex *suppressed* (paused since Dec 8, AX-14); program update *pending* → **Approve** → `recorded_not_sent`. | "December 8: Alex asks to pause fundraising emails but keep program updates. The year-end appeal is held back; the program update waits for a person to approve. Even then it's recorded, never sent." |
 | 1:08–1:14 | **Research stays out.** Back to Alex, click `event_day` (Dec 14): AX-15 survey mention → nothing remembered. | "Alex mentions the GREATER survey, and the desk stores nothing: research stays out of their record." |
 | 1:14–1:33 | **Clayton's update.** Home → **Process all signups** (run it before recording: about a minute live, see the 18:55 dry run below) → Digest (Monday Dec 14, as of Sunday Dec 13): counts with the API check, "Needs you this week", next actions by owner role, estimates labelled unverified, **Download Markdown**. | "Clayton's Monday digest: 65 of 84 people haven't contributed yet, matching the pack's API. Who needs a person: ten people still waiting for any reply, the oldest for 96 days; two placed volunteers nobody followed up with; one person who signed up twice. Each has an owner and a next step." |
-| 1:33–1:41 | **Exceptions.** Hand-offs: crisis on top with the resources; SU-0044 → CRO, SU-0047 → Spanish-speaking reviewer, SU-0031 → accessibility. Until T33 lands (no Hand-offs page; the inbox crisis isn't in the app), show the top of the digest's "Needs you" list instead and keep the crisis line for the live Q&A. | "A possible crisis goes straight to a person, with 988, The Trevor Project and Trans Lifeline. The agent never answers it." |
+| 1:33–1:41 | **Exceptions.** Hand-offs page: the inbox's crisis message (MSG024) on top with the resources; SU-0044 → CRO; SU-0047 → approve the English draft, it goes out in Spanish (D17); SU-0031 → confirm access before any offer. | "A possible crisis goes straight to a person, with 988, The Trevor Project and Trans Lifeline. The agent never answers it." |
 | 1:41–1:50 | **Minimum demo.** Gifts: paste the Juniper Circle notice → row beside its source → **Approve** → thank-you; paste again → "duplicate of DEMO-017"; export total $250. | "The track's minimum demo: a gift notice becomes a checked row and one thank-you. Paste it again: flagged as a duplicate, total still $250." |
-| 1:50–2:00 | **Guardrails + close.** Terminal: `touch PAUSED && python shared/llm.py ping` → paused, nothing sent; `rm PAUSED`; `python shared/llm.py report`. | "One file, PAUSED, stops every Claude call. A full run costs $TODO. A person approves every message, and Clayton is only asked about what needs him." |
+| 1:50–2:00 | **Guardrails + close.** Terminal: `touch PAUSED && python shared/llm.py ping` → paused, nothing sent; the app's header shows "Agents paused"; `rm PAUSED`; `python shared/llm.py report`. | "One file, PAUSED, stops the agent: no Claude calls, nothing drafted. A full run, Alex's weeks plus all 69 signups, costs about a cent and a half. A person approves every message, and Clayton is only asked about what needs him." |
 
 About 290 words of narration, right at 2:00 at a normal pace. Running long? Cut the follow-up beat
 first, then the research beat (both stay in the live version and the Q&A). If a page doesn't show a beat at 7:25, drop it rather than narrate over a gap.
@@ -52,9 +52,9 @@ prepared below. One person talks, one drives.
 | 0:00–0:30 | Hook and Alex's signup, same words as the recording. If Claude is slow, keep talking: the user, the eight-day wait. |
 | 0:30–1:30 | Alex replay, slower: `first_task_done` → `availability_drop` (read the AX-08 quote aloud, show the before/after plan) → `appeals_paused` → Approvals: approve the program update, then open http://127.0.0.1:8787/outbox to show it as `recorded_not_sent` → `event_day` (AX-15: nothing stored). |
 | 1:30–2:20 | Home → Process all signups → Digest. Open http://127.0.0.1:8787/org/activation?as_of=2026-12-13 beside it: same counts. Walk "Needs you this week" and the next actions by owner role; Download Markdown; point at the "unverified estimate" labels. |
-| 2:20–2:50 | Hand-offs: crisis on top with the resources and no agent reply; SU-0044 → CRO; SU-0047 → Spanish-speaking reviewer; SU-0031 → step-free or remote task. **Live planted case:** SU-0009 and SU-0038 get one draft between them in Approvals (backup: SU-0023's volunteer ask is suppressed until January). |
+| 2:20–2:50 | Hand-offs: crisis on top with the resources and no agent reply; SU-0044 → CRO; SU-0047 → approve the English draft, it goes out in Spanish (D17; T30 wires the translation at approval); SU-0031 → step-free or remote task. **Live planted case:** SU-0009 and SU-0038 get one draft between them in Approvals (backup: SU-0023's volunteer ask is suppressed until January). |
 | 2:50–3:15 | Gifts: the minimum demo end to end; Export CSV → $250, one thank-you. |
-| 3:15–3:45 | Guardrails: `touch PAUSED` → ping refuses, nothing sent; `rm PAUSED`; `python shared/llm.py report` → $/call, then $TODO a month at TODO signups. |
+| 3:15–3:45 | Guardrails: `touch PAUSED` → ping refuses, nothing sent; `rm PAUSED`; `python shared/llm.py report` → $/call, then about $0.02 a month at 40 signups on Haiku 5.5 (SUBMISSION.md section 4). |
 | 3:45–4:00 | Close: "The ops lead could run this Monday: one command, a person approves every message, Clayton reads one digest." Take the prepared question (crisis or cost). |
 
 **If the network dies:**
@@ -73,8 +73,6 @@ prepared below. One person talks, one drives.
       `POST /clock/reset` plus `POST /outbox/reset` work without a restart, but assignments stay in
       memory and repeats get 409, so prefer the restart.
 - [ ] App: `python -m app.main --reset` (clears `state/`), then open http://127.0.0.1:8800.
-- [ ] Alex page: click **Reset** once. Until T39 lands, `--reset` leaves the Alex replay log
-      (`state/_a_alex.json`), and the page shows the last run's history and drafts nothing new.
 - [ ] No `PAUSED` file left over from rehearsal (`ls PAUSED` says "No such file").
 - [ ] `export QWELL_LLM_CACHE=fallback` so live calls run but a network failure falls back to cache.
       For the 2-minute take, decide (TODO A + D): `fallback` (D07) waits on live Claude at every jump
@@ -119,13 +117,13 @@ then point at the screen.
 
 - **When a duplicate, a changed preference or an exception came through, did it remember?** Alex's
   November 24 email (AX-08) becomes "about 15 minutes a week", stored with the quote, and every
-  later offer fits it; when Alex repeats it in January (AX-19), nothing asks for more (TODO confirm
-  T14). The December 8 pause stops appeals only. SU-0009/SU-0038 get one reply, and the second gift
+  later offer fits it; when Alex repeats it in January (AX-19), nothing asks for more. The December 8 pause stops appeals only. SU-0009/SU-0038 get one reply, and the second gift
   notice is flagged as a duplicate of DEMO-017, total still $250.
 - **Which planted cases run live, and how do you know the numbers are right?** AX-08, AX-14,
   SU-0009/SU-0038, SU-0023, SU-0024, SU-0031, SU-0042, SU-0044, SU-0047, the SU-0022/SU-0043/SU-0045
   stalls, the crisis message and the repeated gift notice, one test each:
-  `python -m unittest discover tests` (T17); results: TODO after the 6:50 audit. Digest counts come
+  `python -m unittest discover tests`: 50 tests, all passing at 19:00 (`tests/test_planted.py` has one test per
+  planted case, D16), plus `python -m app.gifts.check` for the gift demo (18/18). Digest counts come
   straight from `GET /org/activation`, never from Claude, and every number in a sentence Claude
   writes is checked with `unverified_numbers()` before it's shown. Track 1 has no scorer.
 
@@ -133,14 +131,16 @@ then point at the screen.
 
 - **What does it cost each month after the free credits? Which model, and why?** Every call goes
   through `shared/llm.py`, which logs tokens and cost; `python shared/llm.py report` gives $/call per
-  step. A full run: $TODO; at TODO signups a month, about $TODO a month (SUBMISSION.md section 4).
-  Model: TODO (`QWELL_MODEL`, the cheapest that held quality on our prompts). Repeat calls come from
-  the cache and cost nothing.
+  step. A full run (Alex's replay plus all 69 signups, 88 calls) measured $0.015 on Haiku 5.5; at 40
+  signups a month that's about $0.02 a month (SUBMISSION.md section 4). Model: Claude Haiku 5.5 (D14): in
+  our side-by-side check it found every planted fact Opus 5.5 found, at about 1/40 of the cost. Repeat calls
+  come from the cache and cost nothing.
 - **Can another volunteer run it, and how do you pause it?** Fresh clone, a venv,
   `requirements.txt` (standard library plus `anthropic`), then `python mock-api/server.py` and
-  `python -m app.main` (SUBMISSION.md section 3). `touch PAUSED` at the repo root stops every Claude
-  call before anything is sent; drafts stay queued, nothing sends twice, and `rm PAUSED` resumes.
-  Export: `python -m app.outbox.export` → `exports/*.csv` (T22, TODO confirm). Owner and backup:
+  `python -m app.main` (SUBMISSION.md section 3). `touch PAUSED` at the repo root stops the agent: every
+  Claude call refuses, Process all signups and the Alex jumps answer "Paused: nothing drafted or sent", and
+  the header shows "Agents paused" (T26). Drafts stay queued, nothing sends twice, and `rm PAUSED` resumes.
+  Export: `python -m app.outbox.export` → `state/exports/*.csv` (T22). Owner and backup:
   TODO (section 6).
 - **What's not built?** By design: real sending, a signup portal, any live QWELL system, repeated
   nudges after a pause, tax receipts. Not finished tonight: TODO at the 7:25 feature freeze. Say it
@@ -191,8 +191,9 @@ cache; `tools/check_data.py` passed), a fresh mock, `QWELL_MODEL=claude-haiku-5-
 - Works: every Alex jump (`start` → `event_day`): facts with quotes, 40 → 15 min/week on AX-08, the
   year-end appeal suppressed after AX-14 with the reason, "No facts recorded" for the survey (AX-15).
 - Works: Process all signups (64 drafts; SU-0044 → CRO, SU-0047 Spanish and SU-0031 access as hand-offs, no
-  auto-draft for SU-0044 or SU-0047). It took about a minute live; with the cache warm it's instant.
+  auto-draft for SU-0044; since T34, SU-0047 gets an English draft that goes out in Spanish, D17). It took about a minute live; with the cache warm it's instant.
 - Works: the digest (counts match the API; hand-offs, the approval queue, the duplicate and the stalls), and the
   gift minimum demo (approve → $250 and one thank-you; paste again → "Already recorded", still $250; CSV total 250.00).
-- Found: T39 (`--reset` leaves the Alex log; workaround above), T41 (the old 30-minute offer stays pending
-  after AX-08), T36 (Export page), T33 (the inbox crisis isn't in the app). Re-check each at 7:25 (T08).
+- Found and fixed by 19:00: T39 (`--reset` now clears the Alex log), T41 (A: superseded offers come off the
+  queue with the reason), T33 (C: Hand-offs page with the inbox crisis on top). Still open at 19:00: T36
+  (Export page buttons, Colby). Re-check all of it at 7:25 (T08).

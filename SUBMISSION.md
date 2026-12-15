@@ -14,9 +14,8 @@ from the pack's synthetic data or from our own measured runs, and estimates are 
   flagged as a duplicate) and most of the full brief: Alex's replay on the scenario clock, a first task
   with a reason in the person's own words, memory of what changes, consent per purpose, an approval queue
   in front of the mock outbox, Clayton's Monday digest and a portable CSV export.
-  Not in the app yet at 18:55 (TODO: final list at the 7:25 feature freeze): the inbox's crisis message and scams
-  (`screen()` routes them and its tests pass, but nothing shows the inbox yet, T33), and retiring an old offer
-  after a plan change (T41).
+  Still in progress at 19:00 (TODO: final list at the 7:25 feature freeze): sending an approved reply in the
+  person's language (T30) and the Export page's download buttons (T36; `python -m app.outbox.export` works).
 - The QWELL user named in the brief: the General Operations Lead. Executive Director Clayton Gibson reads the digest.
 
 **Summary.** Volunteer signups at QWELL can wait weeks for a reply, because the General Operations Lead
@@ -44,20 +43,26 @@ Gibson gets one Monday digest, with counts that match the data, showing exactly 
      approval queue, the SU-0009/SU-0038 duplicate with one reply drafted, SU-0022/SU-0043 placed but never
      followed up, SU-0045's missing workspace invite, Alex's agreement never sent, ten people waiting more
      than a week for any reply, unsigned agreements), next actions by owner role, Download Markdown.
-  6. **Minimum demo.** Gifts: paste the Juniper Circle notice, approve, export ($250, one thank-you); paste
-     again: "duplicate of DEMO-017", total still $250.
-  7. **Guardrails.** `touch PAUSED` stops every Claude call; `python shared/llm.py report` shows the cost per call.
+  6. **Exceptions go to a person.** Hand-offs page: the inbox's crisis message (MSG024) on top with the crisis
+     resources and no agent reply; SU-0044 to the CRO; SU-0031's access need; the inbox's scams and press.
+  7. **Minimum demo.** Gifts: paste the Juniper Circle notice, approve, export ($250, one thank-you); paste
+     again: "Already recorded", total still $250. Alex's December 1 gift (DEMO-AX-1201), which appears twice
+     in the platform export, is flagged as a duplicate with one thank-you.
+  8. **Guardrails.** `touch PAUSED` stops the agent (no Claude calls, nothing drafted, an "Agents paused" chip);
+     `python shared/llm.py report` shows the cost per call.
 - Planted cases handled: AX-08 (time drop, read from an email), AX-14 (pause appeals, keep program updates),
   AX-15 (no facts from the survey mention), SU-0009/SU-0038 (one person, one message), SU-0023 (paused until
   January: suppressed), SU-0024 (asked for no extra donation emails: the person's words beat `donors.csv`),
   SU-0022/SU-0043/SU-0045 and the unanswered September and October signups (digest stalls), the duplicate
   gift notice, SU-0044 (a business: handed to the CRO, no volunteer reply drafted), SU-0047 (wrote in Spanish:
-  handed to a Spanish-speaking reviewer, no English auto-reply), SU-0031 (access need: handed to the ops lead
-  before any offer), SU-0042 (remote only: offered a 20-minute task from home). The inbox's crisis message
-  and scam are handled by `screen()` in tests (`tests/test_screen.py`) but don't show in the app yet (T33).
+  a note to the ops lead: approve the English draft, it goes out in Spanish, and so does the agreement; D17),
+  SU-0031 (access need: handed to the ops lead before any offer), SU-0042 (remote only: offered a 20-minute task
+  from home), the inbox's crisis message MSG024 (urgent hand-off with the resources; the agent never answers),
+  its scams (handed to a person, never answered), DEMO-AX-1201 (Alex's gift listed twice in the platform
+  export: one row, one thank-you), and large or unusual gifts (a hand-off to the CFO or CEO, not just a thank-you).
 - Scorer output: Track 1 has no scorer. Instead the digest re-asks `GET /org/activation` for the same date and
-  shows "Counts match" on the page, and `python -m unittest discover tests` passes (29 tests at 18:55; TODO
-  update after T17).
+  shows "Counts match" on the page, and `python -m unittest discover tests` passes: 50 tests at 19:00, offline and free
+  (`tests/test_planted.py` has one test per planted case), plus `python -m app.gifts.check` (18/18).
 - What is simulated: sending (the mock outbox records and never delivers), time (the mock's scenario clock),
   and every data feed (the pack's synthetic files served by the mock API).
 
@@ -87,8 +92,8 @@ Gibson gets one Monday digest, with counts that match the data, showing exactly 
   anything leaves the machine. Nothing is ever sent by the agent: drafts wait in `state/drafts.json` until a
   person approves them, and approval only records them in the mock outbox. Resume with `rm PAUSED`; a draft
   that was approved can't be approved again, and the outbox warns about likely duplicates, so nothing goes
-  twice. TODO (T26, A): make Process all signups and the Alex jumps stop while paused too, instead of
-  drafting from templates.
+  twice. While paused, Process all signups and the Alex page refuse to run or approve ("Paused: nothing drafted
+  or sent") and the header shows "Agents paused", so queued drafts simply wait.
 
 ## 4. What it costs after the free credits
 
@@ -105,7 +110,8 @@ are **estimates** built on those measurements.
 | Gift notice fields the rules miss | `gift_parse` | not measured (the rules usually find every field) | not measured |
 
 - Example monthly volume: 40 signups, 20 emails from volunteers, 4 Monday digests, 60 gift notices.
-- Model or models used, and why: **Claude Haiku 5.5** (`QWELL_MODEL=claude-haiku-5-5`) is our recommendation.
+- Model or models used, and why: **Claude Haiku 5.5**. `app/main.py` sets `QWELL_MODEL=claude-haiku-5-5` unless
+  the environment overrides it (decision D14).
   In the side-by-side test it found every planted fact Opus 5.5 found: Alex's 40 minutes and then 15 minutes a
   week (AX-01, AX-08, AX-19), the fundraising pause that keeps program updates (AX-14), nothing from the survey
   mention (AX-15), SU-0023's pause until January, SU-0024's "no extra donation emails", SU-0031's access need,
@@ -113,7 +119,8 @@ are **estimates** built on those measurements.
   digest summary passed the number check. The differences were in how it worded interests, and it read
   SU-0001's "Small things online when I have time" as remote-only. It was also about twice as fast (2 seconds
   per message instead of 5). Rules, not the model, handle availability, fundraising pauses and the survey skip.
-  TODO (team): confirm the model for the recorded demo; Opus 5.5 is `shared/llm.py`'s default.
+  A full demo run (Alex's replay plus all 69 signups, 88 live calls) cost $0.015 on Haiku 5.5 in our 18:55
+  fresh-clone dry run.
 - Tokens per run, measured: per signup (facts plus a task reason) about 820 input and 460 output tokens on
   Haiku 5.5, about 830 input and 700 to 900 output on Opus 5.5.
 - AI cost per month (estimate): **about $0.02 on Haiku 5.5** (40 × $0.0003 + 20 × $0.00026 + 4 × $0.0007),
@@ -135,10 +142,12 @@ are **estimates** built on those measurements.
   (877-565-8860) and 911; the agent drafts no reply and never counsels.
 - A business partnership (SU-0044) / CRO / a hand-off saying it is a partnership request, not volunteering.
 - An accessibility promise about a site (SU-0031) / ops lead / remote tasks that fit today, flagged for a person.
-- A reply in another language (SU-0047) / a Spanish-speaking reviewer / the hand-off and the person's words.
-- A question about someone's own data, a complaint about a partner, a likely scam, a reporter, a large gift,
-  anything the screen isn't sure about / the owner role on the hand-off (CEO, CRO, CMO, ops lead) / a one-line
-  summary; the agent takes no action on it.
+- A reply in another language (SU-0047) / the ops lead / an English draft to approve, which goes out in the
+  person's language, and a note to send the agreement in it too (D17).
+- A large or unusual gift / CFO or CEO / a `large_gift` hand-off beside the gift row, instead of only a thank-you.
+- A question about someone's own data, a complaint about a partner, a likely scam, a reporter, anything the
+  screen isn't sure about / the owner role on the hand-off (CEO, CRO, CTO, CFO, CMO, ops lead) / a one-line
+  summary on the Hand-offs page and in the digest; the agent takes no action on it.
 - Merging duplicate records (SU-0009/SU-0038) / ops lead / the matching fields and one combined draft.
 - Who gets the volunteer agreement, a workspace invite or a check-in / ops lead and CTO / the digest's
   stall list with days waiting and the next action.
@@ -161,7 +170,7 @@ are **estimates** built on those measurements.
   `gifts.csv`: the gift ledger with a total. Never exported: `member_ref`, survey answers, or the words of a
   crisis message. The Monday digest also downloads as Markdown.
 - The command or button: `python -m app.outbox.export` (writes `state/exports/*.csv`), or the Export page's
-  buttons; Monday digest, Download Markdown.
+  buttons (TODO: T36 fixes them); the Gifts page's Export CSV; Monday digest, Download Markdown.
 - How to load it into another tool: open the CSVs in any spreadsheet, or use a CSV import in Mailchimp or Attio.
 - Anything that lives only inside a paid or third-party service: nothing. Records live in `state/*.json` and
   the mock API.

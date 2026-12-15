@@ -63,7 +63,7 @@ KIND_WORDS = {
 HANDOFF_ACTION = {
     "crisis": "a person replies now with the crisis resources; the agent never answers it",
     "business": "reply about a partnership; take them out of the volunteer count",
-    "language": "have someone who writes their language reply, and send the agreement in it",
+    "language": "approve the English draft; it goes out in their language, and so does the agreement (D17)",
     "accessibility": "offer a remote or confirmed step-free task this week",
     "own_data": "answer their request about their own data",
     "complaint": "read the complaint and reply personally",
