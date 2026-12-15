@@ -17,7 +17,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [open] T08 | - | 7:25 fresh-clone smoke test, then record + upload the 2-minute video by 7:45 | A + D
 - [open] T09 | - | Fill in SUBMISSION.md as we go (cost from `python shared/llm.py report`) | D
 - [done] T10 | Colby | MINIMUM DEMO: gift notice -> editable row -> approve -> CSV + thank-you; duplicate flagged | app/gifts/ledger.py + app/views/gifts.py (/gifts page); tested: paste, approve, re-paste flagged duplicate, CSV totals $250, one thank-you
-- [claimed] T11 | Colby | Approval queue + outbox: queue_draft / approve -> POST /outbox; merge same-day drafts | E
+- [done] T11 | Colby | Approval queue + outbox: queue_draft / approve -> POST /outbox; merge same-day drafts | app/outbox/queue.py + Approvals page: consent at queue and again at approve; same-day drafts combined; approve -> mock outbox OB-xxxx; Alex pause blocks appeals, not program updates
 - [done] T12 | ochase10 | Extract facts from messages (Claude): availability, skills, language, remote, pause | app/core/extract.py: rules first, then Claude; quotes verified; survey/platform -> []
 - [done] T13 | ochase10 | Memory + first-task matching with a stated reason (Alex: 40 min, editing) | app/core/memory.py + match.py: offer_for (pure) + record() -> /org/assignments
 - [claimed] T14 | ochase10 | Plan change on AX-08 (15 min/week) + follow-up at the agreed date + next step | B
