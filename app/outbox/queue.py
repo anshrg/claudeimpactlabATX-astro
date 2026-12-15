@@ -4,11 +4,17 @@ Nothing leaves without a person clicking Approve, and "leaving" only means a rec
 outbox (status recorded_not_sent). The flow:
 
     queue_draft(d)  consent check (C's may_contact) -> suppressed | pending
-                    same person + same scenario day + same channel -> merged into one message
-                    same person + same related_id + same purpose already queued -> returns that one
-    approve(id)     consent re-checked at the current clock (Alex may have paused since) ->
-                    POST /outbox -> approved (OB-xxxx) | suppressed (409, reason kept)
-    reject(id), edit(id, subject, body), pending(), history()
+                    same related_id + purpose already queued for this person -> returns that draft
+                    same person (person_ref or address) + same scenario day + same channel ->
+                        one combined draft; the originals become its parts (status "merged")
+    approve(id)     consent re-checked now for every part; a part that no longer passes is dropped
+                    and the draft comes back for review; otherwise POST /outbox ->
+                    approved (OB-xxxx) | suppressed (409, reason kept)
+    reject(id), edit(id, ...), pending(), history(), parts(d)
+
+A combined message is recorded under the strictest purpose it contains (STRICTNESS), so the
+outbox's own refusal check runs against its most sensitive part. Its opt-out line names each
+purpose in it.
 
     python -m app.outbox.queue            # list the queue
 """
@@ -17,21 +23,25 @@ from __future__ import annotations
 import importlib
 import re
 import sys
+from dataclasses import replace
 
 from app import contract
 from app.contract import PURPOSES, Draft, Person
 from shared import mock
 
 OPT_OUT = {"fundraising_appeals": "fundraising emails", "program_updates": "program updates",
-           "volunteer_asks": "volunteer requests", "event_invites": "event invitations",
-           "direct_reply": "these emails"}
-# A trailing "From QWELL ... opt out ..." line, added by whoever drafted the message.
-_FOOTER = re.compile(r"\n*\s*From QWELL\.?[^\n]*(opt out|STOP)[^\n]*\s*$", re.I)
-_OPT_OUT_WORDS = re.compile(r"opt out|unsubscribe|reply stop", re.I)
+           "volunteer_asks": "volunteer requests", "event_invites": "event invitations"}
+# Most sensitive first: a combined message goes to the outbox under the first purpose it contains.
+STRICTNESS = ("fundraising_appeals", "event_invites", "volunteer_asks", "program_updates", "direct_reply")
+# A trailing "From QWELL ... opt out / STOP ..." line added by whoever drafted the message.
+_FOOTER = re.compile(r"\n*\s*From QWELL\.?[^\n]*(opt[ -]?out|stop)[^\n]*\s*$", re.I)
+_OPT_OUT_WORDS = re.compile(r"unsubscribe|opt[ -]?out|\bstop\b", re.I)  # same test as the mock outbox
+_GREETING = re.compile(r"^\s*(Hi|Hello|Dear)\b[^\n]*,\s*\n+")
 OPEN = ("pending",)
+SEP = "\n\n---\n\n"
 
 
-# ------------------------------------------------------------------ helpers
+# ------------------------------------------------------------------ store helpers
 
 def _real(module, name):
     try:
@@ -44,8 +54,8 @@ def _all():
     return contract.load("drafts")
 
 
-def _get(draft_id):
-    d = next((x for x in _all() if x.draft_id == draft_id), None)
+def _get(draft_id, drafts=None):
+    d = next((x for x in (drafts if drafts is not None else _all()) if x.draft_id == draft_id), None)
     if d is None:
         raise KeyError(f"no draft {draft_id}")
     return d
@@ -55,8 +65,8 @@ def _save(d):
     return contract.upsert("drafts", d, "draft_id")
 
 
-def _next_id():
-    nums = [int(m.group(1)) for d in _all() if (m := re.search(r"(\d+)$", d.draft_id or ""))]
+def _next_id(drafts):
+    nums = [int(m.group(1)) for d in drafts if (m := re.search(r"(\d+)$", d.draft_id or ""))]
     return f"DR-{max(nums or [0]) + 1:04d}"
 
 
@@ -66,6 +76,19 @@ def _now():
     except Exception:
         return ""
 
+
+def parts(d: Draft, drafts=None):
+    """The original drafts folded into a combined draft (empty for an ordinary draft)."""
+    tag = f"merged into {d.draft_id}"
+    return [x for x in (drafts if drafts is not None else _all()) if x.status == "merged" and x.note == tag]
+
+
+def purposes(d: Draft, drafts=None):
+    ps = [p.purpose for p in parts(d, drafts)] or [d.purpose]
+    return sorted(dict.fromkeys(ps), key=STRICTNESS.index)
+
+
+# ------------------------------------------------------------------ consent
 
 def _person(ref, email=""):
     """B's memory first, then the store, then a bare record carrying the address we're writing to."""
@@ -94,14 +117,22 @@ def _consent(d):
     return True, "warning: consent not checked here; the mock outbox will still refuse opt-outs"
 
 
-def footer(purposes):
-    """The line every draft ends with: who it's from and how to opt out of each purpose in it."""
-    what = " or ".join(dict.fromkeys(OPT_OUT.get(p, "these emails") for p in purposes))
-    return f"From QWELL. Reply STOP to opt out of {what}."
+# ------------------------------------------------------------------ message text
+
+def footer(purposes_):
+    """Who it's from and how to opt out of each kind of message in it, in plain words."""
+    kinds = [OPT_OUT[p] for p in sorted(dict.fromkeys(purposes_), key=STRICTNESS.index) if p in OPT_OUT]
+    if not kinds:  # a reply to something they sent us
+        return "From QWELL. If you'd rather not hear from us, reply STOP."
+    if len(kinds) == 1:
+        return f"From QWELL. Reply STOP to opt out of {kinds[0]}."
+    listed = ", ".join(kinds[:-1]) + f" or {kinds[-1]}"
+    return (f"From QWELL. To opt out of any of these ({listed}), reply STOP and say which; "
+            "the others will keep coming.")
 
 
 def _strip_footer(body):
-    return _FOOTER.sub("", body or "").rstrip()
+    return _FOOTER.sub("", (body or "").replace("\r\n", "\n")).rstrip()
 
 
 def _ensure_footer(d):
@@ -110,28 +141,48 @@ def _ensure_footer(d):
     return d
 
 
-def _same_day(a, b):
-    return (a or "")[:10] == (b or "")[:10]
+def _compose(ps):
+    """One letter from several drafts: first greeting kept, each part's own footer replaced by one."""
+    chunks = []
+    for i, p in enumerate(ps):
+        text = _strip_footer(p.body)
+        chunks.append(text if i == 0 else _GREETING.sub("", text, count=1))
+    subjects = list(dict.fromkeys(p.subject for p in ps if p.subject))
+    return " + ".join(subjects), SEP.join(chunks) + "\n\n" + footer([p.purpose for p in ps])
+
+
+def _combined_fields(ps):
+    lead = ps[0]
+    subject, body = _compose(ps)
+    ps_sorted = sorted({p.purpose for p in ps}, key=STRICTNESS.index)
+    return dict(purpose=ps_sorted[0], subject=subject, body=body,
+                related_id=next((p.related_id for p in ps if p.related_id), lead.related_id),
+                why=" | ".join(f"{p.draft_id}: {p.why}" for p in ps),
+                note=f"one message for {len(ps)} drafts ({', '.join(ps_sorted)})")
 
 
 # ------------------------------------------------------------------ the contract functions
 
+def _same_person(a: Draft, b: Draft):
+    return a.person_ref == b.person_ref or (a.to and b.to and a.to.strip().lower() == b.to.strip().lower())
+
+
 def queue_draft(d: Draft) -> Draft:
-    """Consent-check a draft and put it in the approval queue. Returns the stored draft
-    (status pending, suppressed or merged; a merged draft's note names the draft it joined)."""
+    """Consent-check a draft and put it in the approval queue. Returns the stored draft: pending,
+    suppressed, or merged (its note names the combined draft it went into)."""
     if d.purpose not in PURPOSES:
         raise ValueError(f"unknown purpose {d.purpose!r}; use one of {PURPOSES}")
-    d.draft_id = d.draft_id or _next_id()
+    drafts = _all()
+    d.draft_id = d.draft_id or _next_id(drafts)
     d.created_at = d.created_at or _now()
     d.status = d.status or "pending"
     _ensure_footer(d)
-    drafts = _all()
 
-    # Already queued for the same reason (a re-run, a pasted-twice notice): don't make a second one.
+    # Already queued for the same reason (a re-run, a notice pasted twice): never a second one.
     if d.related_id:
         same = next((x for x in drafts if x.draft_id != d.draft_id and x.person_ref == d.person_ref
                      and x.related_id == d.related_id and x.purpose == d.purpose
-                     and x.status in ("pending", "approved", "sent")), None)
+                     and x.status in ("pending", "merged", "approved", "sent")), None)
         if same:
             return same
 
@@ -142,57 +193,79 @@ def queue_draft(d: Draft) -> Draft:
     if str(why).startswith("warning"):
         d.note = why
 
-    # One person, one message a day: fold into a pending draft to them from the same scenario day.
+    # One person, one message a day.
     target = next((x for x in drafts if x.draft_id != d.draft_id and x.status in OPEN
-                   and x.person_ref == d.person_ref and x.channel == d.channel
-                   and _same_day(x.created_at, d.created_at)), None)
-    if target:
-        _merge(target, d)
-        d.status, d.note = "merged", f"merged into {target.draft_id}"
-        _save(target)
+                   and x.channel == d.channel and _same_person(x, d)
+                   and (x.created_at or "")[:10] == (d.created_at or "")[:10]), None)
+    if not target:
         return _save(d)
-    return _save(d)
+
+    existing = parts(target, drafts)
+    if existing:  # already a combined draft: add one more part, keeping the approver's edits
+        combined = target
+        ps = existing + [d]
+        keep_body = _strip_footer(combined.body)
+        fields = _combined_fields(ps)
+        fields["body"] = keep_body + SEP + _GREETING.sub("", _strip_footer(d.body), count=1) + \
+            "\n\n" + footer([p.purpose for p in ps])
+        for k, v in fields.items():
+            setattr(combined, k, v)
+    else:  # first merge: a new combined draft; the two originals become its parts
+        ps = [target, d]
+        combined = replace(target, draft_id=_next_id(drafts + [d]), created_at=d.created_at,
+                           status="pending", outbox_id="", **_combined_fields(ps))
+        target.status, target.note = "merged", f"merged into {combined.draft_id}"
+        _save(target)
+    d.status, d.note = "merged", f"merged into {combined.draft_id}"
+    _save(d)
+    _save(combined)
+    return d
 
 
-def _merge(target: Draft, d: Draft):
-    purposes = [target.purpose] + [p for p in re.findall(r"also covers (\w+)", target.note)] + [d.purpose]
-    target.body = (_strip_footer(target.body) + "\n\n---\n\n" + _strip_body_greeting(_strip_footer(d.body))
-                   + "\n\n" + footer(purposes))
-    if d.subject and d.subject not in target.subject:
-        target.subject = f"{target.subject} + {d.subject}" if target.subject else d.subject
-    target.why = f"{target.why} | {d.draft_id}: {d.why}"
-    extra = f"merged {d.draft_id}" + (f"; also covers {d.purpose}" if d.purpose != target.purpose else "")
-    target.note = f"{target.note}; {extra}".strip("; ")
-
-
-def _strip_body_greeting(body):
-    """Drop a second 'Hi Alex,' so the merged message reads as one letter."""
-    return re.sub(r"^\s*(Hi|Hello|Dear)\b[^\n]*,\s*\n+", "", body, count=1)
-
-
-def approve(draft_id: str, subject: str | None = None, body: str | None = None) -> Draft:
+def approve(draft_id: str, subject: str | None = None, body: str | None = None,
+            to: str | None = None) -> Draft:
     """A person approved it: re-check consent now, then record it in the mock outbox (never sent)."""
-    d = _get(draft_id)
+    drafts = _all()
+    d = _get(draft_id, drafts)
     if d.status not in OPEN:
         return d
-    if subject is not None:
-        d.subject = subject.strip()
-    if body is not None:
-        d.body = body.replace("\r\n", "\n")
+    _apply_edits(d, subject, body, to)
     _ensure_footer(d)
+    if not d.to.strip():
+        d.note = "add the address to write to before approving"
+        return _save(d)
+
+    # The clock may have moved since it was queued (Alex pauses appeals on Dec 8).
+    ps = parts(d, drafts)
+    if ps:
+        kept, dropped = [], []
+        for p in ps:
+            ok, why = _consent(replace(p, to=d.to))
+            (kept if ok else dropped).append((p, why))
+        if dropped:
+            for p, why in dropped:
+                p.status, p.note = "suppressed", f"dropped from {d.draft_id} at approval: {why}"
+                _save(p)
+            gone = "; ".join(f"{p.purpose}: {why}" for p, why in dropped)
+            if not kept:
+                d.status, d.note = "suppressed", f"at approval: {gone}"
+                return _save(d)
+            for p, _ in kept:  # the parts that still pass now belong to this draft alone
+                p.note = f"merged into {d.draft_id}"
+            for k, v in _combined_fields([p for p, _ in kept]).items():
+                setattr(d, k, v)
+            d.note = f"Removed since queued ({gone}). Check the new text and approve again."
+            return _save(d)
+    else:
+        ok, why = _consent(d)
+        if not ok:
+            d.status, d.note = "suppressed", f"at approval: {why}"
+            return _save(d)
+
     if d.purpose == "direct_reply" and not d.related_id:
         d.note = "a direct reply needs the message it answers (related_id); not recorded"
         return _save(d)
-
-    # The clock may have moved since it was queued; a merged draft must pass for every purpose in it.
-    for purpose in dict.fromkeys([d.purpose] + re.findall(r"also covers (\w+)", d.note)):
-        probe = Draft(**{**d.__dict__, "purpose": purpose})
-        ok, why = _consent(probe)
-        if not ok:
-            d.status, d.note = "suppressed", f"at approval ({purpose}): {why}"
-            return _save(d)
-
-    payload = {"to": d.to, "channel": d.channel, "purpose": d.purpose, "body": d.body}
+    payload = {"to": d.to.strip(), "channel": d.channel, "purpose": d.purpose, "body": d.body}
     if d.channel != "sms":
         payload["subject"] = d.subject
     if d.related_id:
@@ -215,6 +288,15 @@ def approve(draft_id: str, subject: str | None = None, body: str | None = None) 
     return _save(d)
 
 
+def _apply_edits(d, subject=None, body=None, to=None):
+    if subject is not None:
+        d.subject = subject.strip()
+    if body is not None:
+        d.body = body.replace("\r\n", "\n")
+    if to is not None:
+        d.to = to.strip()
+
+
 def reject(draft_id: str, why: str = "") -> Draft:
     d = _get(draft_id)
     if d.status in OPEN:
@@ -224,13 +306,10 @@ def reject(draft_id: str, why: str = "") -> Draft:
     return d
 
 
-def edit(draft_id: str, subject: str | None = None, body: str | None = None) -> Draft:
+def edit(draft_id: str, subject: str | None = None, body: str | None = None, to: str | None = None) -> Draft:
     d = _get(draft_id)
     if d.status in OPEN:
-        if subject is not None:
-            d.subject = subject.strip()
-        if body is not None:
-            d.body = body.replace("\r\n", "\n")
+        _apply_edits(d, subject, body, to)
         _save(d)
     return d
 

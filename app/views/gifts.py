@@ -5,7 +5,7 @@ Pasting the same notice again is flagged as a duplicate and never counts or gets
 """
 import html
 
-from app.gifts import ledger
+from app.gifts import ledger, thanks
 
 TITLE = "Gifts"
 ORDER = 30
@@ -54,7 +54,11 @@ def _row_card(i, r):
             f'</div>{field("purpose", "Donor’s stated purpose (kept word for word)", r.purpose)}'
             f'<label><small>Thank-you draft (edit freely; nothing is sent)</small><br>'
             f'<textarea name="thank_you" rows=8 style="width:100%"{dis}>{_e(r.thank_you)}</textarea></label>'
-            f"{gap_note}")
+            + ("" if locked else
+               '<label style="display:block;margin:4px 0"><small>Thank-you goes to (optional: a fake address; '
+               'you can add it on the Approvals page)</small><br>'
+               '<input name="thank_to" placeholder="name@example.org" style="width:100%"></label>')
+            + gap_note)
     if not locked:
         form += ('<p><button class=btn name=action value=approve>Approve</button> '
                  '<button class="btn ghost" name=action value=save>Save edits</button> '
@@ -116,7 +120,12 @@ def post(form):
         ledger.update(idx, **edits)
         if action == "approve":
             r = ledger.approve(idx)
-            _flash.update(msg=f"Approved {r.gift_ref}. It's in the CSV export with its thank-you draft.", kind="ok")
+            d = thanks.queue_thank_you(r, form.get("thank_to", ""))
+            where = {"pending": f"waiting on the Approvals page as {d.draft_id}",
+                     "merged": f"folded into {d.note.split()[-1]} on the Approvals page (one message to this person today)",
+                     "suppressed": f"not queued: {d.note}"}.get(d.status, f"{d.draft_id}: {d.status}")
+            _flash.update(msg=f"Approved {r.gift_ref}. It's in the CSV export, and its thank-you is {where}.",
+                          kind="ok" if d.status != "suppressed" else "warn")
         else:
             _flash.update(msg="Saved.", kind="ok")
     except (ValueError, KeyError, IndexError) as e:

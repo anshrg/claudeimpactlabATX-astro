@@ -24,6 +24,7 @@ import sys
 
 from app import contract
 from app.contract import GiftRow
+from app.outbox.queue import footer  # one opt-out line for every draft, so merged letters have one
 
 COLUMNS = ["gift_ref", "date", "donor_label", "amount_usd", "purpose", "status", "thank_you", "source_text"]
 
@@ -124,8 +125,7 @@ def thank_you(row: GiftRow) -> str:
             f"Thank you for your gift of {money(row.amount_usd)} for {purpose}. "
             f"We'll put it to exactly that use, and we'll tell you what it made possible.\n\n"
             f"With gratitude,\nQWELL Community Foundation\n\n"
-            f"You're getting this because you gave to QWELL. If you'd rather not hear from us, "
-            f"reply \"stop\" and we'll take you off our list.")
+            + footer(["direct_reply"]))
 
 
 # ---------------------------------------------------------------- the ledger
