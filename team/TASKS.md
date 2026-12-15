@@ -61,6 +61,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [open] T52 | - | shared/llm.py: fail fast so QWELL_LLM_CACHE=fallback actually saves the demo | for A (shared/, team agreement): _get_client() uses anthropic.Anthropic() defaults = 600 s timeout + 2 retries, so a dropped network hangs each call for minutes before the cache fallback (E's metrics agent saw process_signups block for minutes with failing calls). Change to anthropic.Anthropic(timeout=20.0, max_retries=1). Done when: with network off, Process all signups finishes from cache in seconds.
 - [open] T53 | - | llm.py ping prints a raw traceback when PAUSED (on camera at the 1:50 beat) | for A (shared/): in the __main__ ping branch catch Paused and print the message, exit 0 or 1 without traceback. shared/llm.py:232 -> :117. DEMO.md 1:50 runs 'touch PAUSED && python shared/llm.py ping'.
 - [open] T54 | - | cache/llm/ misses ~11 b_match_reason prompts; fallback rewrites ~100 cache files (dirty tree on demo laptop) | for A (with T47): after the warm pass, commit the new cache files once; on the demo laptop don't git pull after recording starts. Smoke test T44 on 640e2b5.
+- [open] T55 | - | Approvals: check-in can be approved before the offer it refers to | for E: at appeals_paused the merged check-in mentions 'Read the research FAQ page' while the offer DR-0003 is still pending/unsent. Order the Approvals list by created_at, and mark a check-in 'needs you' if its related offer isn't sent yet.
 
 ## Briefs
 
