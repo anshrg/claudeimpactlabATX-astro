@@ -11,3 +11,4 @@ Format: `- D## [time] (who) decision — why`. To reverse one, add a new line th
 - D06 [17:40] (setup) Commit before pull; no `--autostash`. Commit messages start with the task id (`T07: ...`).
 - D07 [17:40] (setup) Claude responses cache to `cache/llm/`; demo runs with `QWELL_LLM_CACHE=fallback`.
 - D08 [18:15] (anshrg) Tentative Track 1. Five owners A-E; stdlib web app on :8800 with pages auto-discovered from app/views/; runtime state in state/ (gitignored), examples in fixtures/.
+- D09 [18:25] (Joohyun, C) Consent: fundraising appeals need a recorded opt-in (no record = blocked); other purposes with no record are allowed with a "warning:" reason for the approver. Otherwise the person's most recent words win (SU-0024's form beats donors.csv); DNC blocks every purpose, even direct replies.
