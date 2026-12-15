@@ -186,3 +186,24 @@ and approval queue are full of real cases. Cache Claude calls (default) so re-ru
 ### T22 Portable export (E)
 `python -m app.outbox.export` -> `exports/*.csv` (people with stage/source/contact permissions/next action,
 drafts, hand-offs, gifts). Loads into a spreadsheet; mention Mailchimp/Attio import in SUBMISSION.md.
+
+### T80 SUBMISSION.md evidence section (E, for D)
+Paste after section 2 as "## 2b. Evidence: every claim, measured". All measured 18:58-19:21 on main; nothing estimated unless it says so.
+
+| Claim | Evidence | How to re-check |
+|---|---|---|
+| Every planted trap handled | Sweep 19:21 on main: 9/9 PASS (SU-0047 Spanish, SU-0024, SU-0023, SU-0009/0038, SU-0044 CRO, SU-0031 + remote offer, SU-0042 remote, Alex 40->15 + Dec 8 pause, MSG024 crisis) | `python -m unittest discover -s tests -t .` -> OK (50 tests, ~1 s, offline) |
+| Minimum demo | Juniper pasted twice: 1 duplicate, CSV TOTAL 250.00, 1 thank-you; ActBlue import: DEMO-AX-1201 counted once, 3 bounced not counted | `python -m app.gifts.check` -> 18/18 |
+| Digest is true | 14 active / 2 inactive / 65 never / 1 paused / 2 withdrawn == `GET /org/activation?as_of=2026-12-13` | Digest page shows "Counts match" |
+| Messages stay in their lane | Alex's year-end appeal suppressed after AX-14; program update approved -> `recorded_not_sent`; pause confirmation is its own direct_reply (D20) | Alex page `appeals_paused` -> Approvals |
+| Spanish or nothing | SU-0047 approved -> outbox body in Spanish ("Hola, Marisol: ... Responde STOP ..."); with PAUSED it stays pending, "not sent in English" | Approvals: "Goes out in Spanish" preview |
+| Crisis goes to a person | MSG024 -> urgent hand-off with 988 / Trevor / Trans Lifeline; no draft to the sender | Hand-offs -> Screen the inbox |
+| Model chosen per task, by test | Opus 5.5 vs Haiku 5.5 on 16 planted messages (D, 18:44): Haiku found every planted fact. Spanish translation (E, 19:05): Haiku/Sonnet/Opus all kept tu, the date, "45", QWELL and STOP; differences stylistic only -> Haiku | SUBMISSION section 4 |
+| Cheap to run | Full run (Alex + all signups, 88 calls) $0.015; about $0.02/month at 40 signups (estimate) | `python shared/llm.py report` |
+| Fresh clone works | Clone 1.0 s, venv+install 0.7 s, data check 2.1 s, tests 1.2 s; every page 200 (T44, 19:03) | README run steps |
+| Works with QWELL's tools, no accounts | Approved messages -> Gmail drafts (.eml; never sends; paused appeal makes none); gifts -> Sheets CSV (upsert by gift_ref, TOTAL, no contact fields); people -> attio_people.csv (do-not-contact blanked) | `python -m app.integrations.gmail_drafts`, `python -m app.integrations.sheets_gifts`, Export page |
+| PAUSED stops everything | Every page 200 with "Agents paused"; no Claude call, nothing drafted | `touch PAUSED` |
+
+Leadership time (ESTIMATE, label it): 26 lead-owned hand-offs in a full run -> about 44 leadership minutes per 10 signups vs QWELL's unverified 150 (10 min per hand-off assumed). Don't quote our median hours: they include the Dec 14 backlog.
+
+Small fixes to stale lines: s1 line 17 "still in progress" -> T30 sending in the person's language is done (b5f146f); s2 line 67 "50 tests at 19:00" -> still 50, OK at 19:17; s7 line 176 "TODO: T36 fixes them" -> fixed (42d767c), plus attio_people.csv + Gmail drafts + Sheets (T68/T69); s6: name a backup person; s10: judged tag + recording link at 7:50.
