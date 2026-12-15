@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Sep 12, \"Graphic design, mostly Canva and a little Figma.\" That eye for layout makes you a good fit for spotting where the new quest wording gets confusing on your phone.",
+ "usage": {
+  "ts": "2026-12-14T18:51:42",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 260,
+  "output_tokens": 306,
+  "cost_usd": 0.000179,
+  "seconds": 1.74,
+  "stop_reason": "end_turn"
+ }
+}

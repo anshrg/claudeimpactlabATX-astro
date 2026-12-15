@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Oct 1, \"Cooking for big groups,\" so you already think about what many different people need, and this 20-minute phone check from home helps spot what might confuse them.",
+ "usage": {
+  "ts": "2026-12-14T18:51:53",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 250,
+  "output_tokens": 610,
+  "cost_usd": 0.00033,
+  "seconds": 3.15,
+  "stop_reason": "end_turn"
+ }
+}

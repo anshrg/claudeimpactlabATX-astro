@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"skills\", \"value\": [\"bookkeeping\"], \"quote\": \"Bookkeeping.\"},\n  {\"key\": \"availability_minutes_per_week\", \"value\": 120, \"quote\": \"About two hours a week.\"},\n  {\"key\": \"interest\", \"value\": \"getting more local businesses on board\", \"quote\": \"Getting more local businesses on board.\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:51:35",
+  "who": "anshrg",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 538,
+  "output_tokens": 255,
+  "cost_usd": 0.000181,
+  "seconds": 1.4,
+  "stop_reason": "end_turn"
+ }
+}

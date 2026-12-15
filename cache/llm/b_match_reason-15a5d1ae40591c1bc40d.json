@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Oct 25, \"Cooking for big groups.\" This 20-minute remote task, checking quest wording on your phone, takes that same care to make things work for a lot of people.",
+ "usage": {
+  "ts": "2026-12-14T18:52:10",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 250,
+  "output_tokens": 327,
+  "cost_usd": 0.000189,
+  "seconds": 2.14,
+  "stop_reason": "end_turn"
+ }
+}

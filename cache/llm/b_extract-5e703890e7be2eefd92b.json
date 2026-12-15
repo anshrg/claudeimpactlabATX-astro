@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"skills\", \"value\": [\"spreadsheets\", \"checking details\"], \"quote\": \"Spreadsheets and checking details.\"},\n  {\"key\": \"remote_only\", \"value\": true, \"quote\": \"from my laptop\"},\n  {\"key\": \"interest\", \"value\": \"GREATER app and partner businesses in their neighborhood\", \"quote\": \"The GREATER app and partner businesses in my neighborhood.\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:51:29",
+  "who": "anshrg",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 549,
+  "output_tokens": 332,
+  "cost_usd": 0.000221,
+  "seconds": 2.13,
+  "stop_reason": "end_turn"
+ }
+}

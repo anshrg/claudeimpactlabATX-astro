@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Sep 18, \"Greeting people and running a sign-in table,\" and this East Austin meetup needs exactly that on Wed Dec 16, 6:30 to 8:00 pm.",
+ "usage": {
+  "ts": "2026-12-14T18:51:44",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 273,
+  "output_tokens": 66,
+  "cost_usd": 6e-05,
+  "seconds": 0.62,
+  "stop_reason": "end_turn"
+ }
+}

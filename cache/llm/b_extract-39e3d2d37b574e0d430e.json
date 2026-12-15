@@ -1,0 +1,14 @@
+{
+ "text": "[\n  {\"key\": \"skills\", \"value\": [\"bookkeeping\"], \"quote\": \"Bookkeeping\"},\n  {\"key\": \"interest\", \"value\": \"legal help resources\", \"quote\": \"Legal help resources\"}\n]",
+ "usage": {
+  "ts": "2026-12-14T18:51:35",
+  "who": "anshrg",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 546,
+  "output_tokens": 267,
+  "cost_usd": 0.000188,
+  "seconds": 1.4,
+  "stop_reason": "end_turn"
+ }
+}

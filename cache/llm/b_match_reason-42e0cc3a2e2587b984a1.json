@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Nov 10, \"Graphic design, mostly Canva and a little Figma.\" That eye for design makes this quick, remote phone check a good fit for spotting confusing wording.",
+ "usage": {
+  "ts": "2026-12-14T18:52:18",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 260,
+  "output_tokens": 522,
+  "cost_usd": 0.000287,
+  "seconds": 2.5,
+  "stop_reason": "end_turn"
+ }
+}

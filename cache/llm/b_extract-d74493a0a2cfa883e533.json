@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\n    \"key\": \"interest\",\n    \"value\": \"partner their business: member discount and hosting a meetup in the shop\",\n    \"quote\": \"We'd love to offer GREATER members a discount and maybe host a meetup in the shop.\"\n  }\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:51:34",
+  "who": "anshrg",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 587,
+  "output_tokens": 376,
+  "cost_usd": 0.000247,
+  "seconds": 2.02,
+  "stop_reason": "end_turn"
+ }
+}

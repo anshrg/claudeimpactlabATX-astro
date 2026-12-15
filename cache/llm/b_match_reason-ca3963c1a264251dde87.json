@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Dec 9 that you enjoy \"Tabling at events and talking to strangers,\" so checking the new quest wording on your phone and flagging anything confusing is a quick, low-pressure way to put that comfort with people to use from home.",
+ "usage": {
+  "ts": "2026-12-14T18:52:36",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 255,
+  "output_tokens": 79,
+  "cost_usd": 6.5e-05,
+  "seconds": 0.73,
+  "stop_reason": "end_turn"
+ }
+}

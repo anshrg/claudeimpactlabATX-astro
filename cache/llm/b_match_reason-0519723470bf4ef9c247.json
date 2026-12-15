@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Oct 16, \"Cooking for big groups,\" and this remote task from home takes about 20 minutes with no special skills, so you can help us catch confusing wording on the new quest.",
+ "usage": {
+  "ts": "2026-12-14T18:52:02",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 250,
+  "output_tokens": 675,
+  "cost_usd": 0.000362,
+  "seconds": 3.48,
+  "stop_reason": "end_turn"
+ }
+}

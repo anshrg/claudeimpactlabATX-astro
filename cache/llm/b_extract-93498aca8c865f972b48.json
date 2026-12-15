@@ -1,0 +1,14 @@
+{
+ "text": "[\n  {\"key\": \"skills\", \"value\": [\"event setup\", \"driving\"], \"quote\": \"Event setup and driving.\"},\n  {\"key\": \"interest\", \"value\": \"volunteer days and meetups\", \"quote\": \"Volunteer days and meetups.\"}\n]",
+ "usage": {
+  "ts": "2026-12-14T18:51:29",
+  "who": "anshrg",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 565,
+  "output_tokens": 314,
+  "cost_usd": 0.000214,
+  "seconds": 2.0,
+  "stop_reason": "end_turn"
+ }
+}

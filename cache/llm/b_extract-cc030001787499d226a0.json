@@ -1,0 +1,14 @@
+{
+ "text": "[\n  {\"key\": \"skills\", \"value\": [\"grant writing\"], \"quote\": \"Some grant writing from a past job.\"},\n  {\"key\": \"interest\", \"value\": \"making the website easier to use\", \"quote\": \"Making the website easier to use.\"}\n]",
+ "usage": {
+  "ts": "2026-12-14T18:51:31",
+  "who": "anshrg",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 536,
+  "output_tokens": 280,
+  "cost_usd": 0.000194,
+  "seconds": 1.4,
+  "stop_reason": "end_turn"
+ }
+}

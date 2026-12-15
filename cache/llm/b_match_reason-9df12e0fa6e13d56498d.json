@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Nov 8 that you're into \"Social media,\" so trying the new quest wording on your phone and noting anything confusing fits well, and it takes about 20 minutes from home.",
+ "usage": {
+  "ts": "2026-12-14T18:52:15",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 245,
+  "output_tokens": 60,
+  "cost_usd": 5.5e-05,
+  "seconds": 0.75,
+  "stop_reason": "end_turn"
+ }
+}

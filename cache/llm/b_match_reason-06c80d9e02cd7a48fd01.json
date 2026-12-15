@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Dec 9 \"Some grant writing from a past job,\" so proofreading the city arts grant summary from home, about 30 minutes, should be a natural fit for your editing and writing skills.",
+ "usage": {
+  "ts": "2026-12-14T18:52:36",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 252,
+  "output_tokens": 65,
+  "cost_usd": 5.8e-05,
+  "seconds": 0.61,
+  "stop_reason": "end_turn"
+ }
+}

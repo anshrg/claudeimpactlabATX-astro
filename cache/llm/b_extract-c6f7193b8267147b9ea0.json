@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"interest\", \"value\": \"wherever QWELL needs help most\", \"quote\": \"Whatever you need most.\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:51:29",
+  "who": "anshrg",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 536,
+  "output_tokens": 216,
+  "cost_usd": 0.000162,
+  "seconds": 1.7,
+  "stop_reason": "end_turn"
+ }
+}

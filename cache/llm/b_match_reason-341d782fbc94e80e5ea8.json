@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Dec 2 that you have \"two hours a week,\" and this task takes about 20 minutes from home, with no skills needed.",
+ "usage": {
+  "ts": "2026-12-14T18:52:31",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 265,
+  "output_tokens": 327,
+  "cost_usd": 0.00019,
+  "seconds": 1.89,
+  "stop_reason": "end_turn"
+ }
+}

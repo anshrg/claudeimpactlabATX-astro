@@ -1,0 +1,14 @@
+{
+ "text": "[\n  {\"key\": \"skills\", \"value\": [\"photography\"], \"quote\": \"Photography\"},\n  {\"key\": \"interest\", \"value\": \"GREATER app and partner businesses in their neighborhood\", \"quote\": \"The GREATER app and partner businesses in my neighborhood\"}\n]",
+ "usage": {
+  "ts": "2026-12-14T18:51:35",
+  "who": "anshrg",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 543,
+  "output_tokens": 348,
+  "cost_usd": 0.000228,
+  "seconds": 1.92,
+  "stop_reason": "end_turn"
+ }
+}

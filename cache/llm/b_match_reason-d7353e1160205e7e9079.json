@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Oct 26 \"Event setup and driving,\" so setting up the welcome table on Sat Dec 19 from 8:15 to 9:00 am is a natural fit.",
+ "usage": {
+  "ts": "2026-12-14T18:51:43",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 267,
+  "output_tokens": 60,
+  "cost_usd": 5.7e-05,
+  "seconds": 0.66,
+  "stop_reason": "end_turn"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"skills\", \"value\": [\"greeting\", \"sign-in table\"], \"quote\": \"Greeting people and running a sign-in table.\"},\n  {\"key\": \"interest\", \"value\": \"making the website easier to use\", \"quote\": \"Making the website easier to use.\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:51:31",
+  "who": "anshrg",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 546,
+  "output_tokens": 356,
+  "cost_usd": 0.000233,
+  "seconds": 1.86,
+  "stop_reason": "end_turn"
+ }
+}

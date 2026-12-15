@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Nov 14 that your skill is \"Teaching,\" and this 20-minute remote task, testing the new quest wording on your phone and flagging anything confusing, lets you help future members learn the ropes from home.",
+ "usage": {
+  "ts": "2026-12-14T18:52:23",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 250,
+  "output_tokens": 367,
+  "cost_usd": 0.000208,
+  "seconds": 2.0,
+  "stop_reason": "end_turn"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Nov 19 that you love \"Photography\", and this task asks you to photograph a partner place's storefront for its listing, about 30 minutes, any time the place is open.",
+ "usage": {
+  "ts": "2026-12-14T18:52:24",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 244,
+  "output_tokens": 58,
+  "cost_usd": 5.3e-05,
+  "seconds": 0.56,
+  "stop_reason": "end_turn"
+ }
+}

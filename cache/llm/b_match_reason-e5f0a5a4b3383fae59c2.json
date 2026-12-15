@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Nov 24 that \"Short editing jobs are still perfect,\" and this one takes about 15 minutes from home to read the research FAQ and flag anything unclear.",
+ "usage": {
+  "ts": "2026-12-14T18:52:33",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 269,
+  "output_tokens": 58,
+  "cost_usd": 5.6e-05,
+  "seconds": 0.64,
+  "stop_reason": "end_turn"
+ }
+}

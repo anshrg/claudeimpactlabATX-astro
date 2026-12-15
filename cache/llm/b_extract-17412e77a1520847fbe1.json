@@ -1,0 +1,14 @@
+{
+ "text": "[\n  {\"key\": \"skills\", \"value\": [\"excel\", \"python\"], \"quote\": \"Excel and a little Python.\"},\n  {\"key\": \"interest\", \"value\": \"helping people find affirming healthcare\", \"quote\": \"Helping people find affirming healthcare.\"}\n]",
+ "usage": {
+  "ts": "2026-12-14T18:51:33",
+  "who": "anshrg",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 532,
+  "output_tokens": 193,
+  "cost_usd": 0.00015,
+  "seconds": 1.18,
+  "stop_reason": "end_turn"
+ }
+}

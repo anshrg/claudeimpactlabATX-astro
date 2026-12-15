@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Sep 8 that you know \"HTML and a bit of React,\" so checking how the new quest wording reads on your phone and noting anything confusing is a quick, remote task you can do from home in about 20 minutes.",
+ "usage": {
+  "ts": "2026-12-14T18:51:40",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 251,
+  "output_tokens": 72,
+  "cost_usd": 6.1e-05,
+  "seconds": 0.76,
+  "stop_reason": "end_turn"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "text": "[\n  {\"key\": \"skills\", \"value\": [\"organizing\", \"checklists\"], \"quote\": \"Organizing. I like making checklists.\"},\n  {\"key\": \"interest\", \"value\": \"housing help\", \"quote\": \"Housing help.\"}\n]",
+ "usage": {
+  "ts": "2026-12-14T18:51:36",
+  "who": "anshrg",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 525,
+  "output_tokens": 327,
+  "cost_usd": 0.000216,
+  "seconds": 2.08,
+  "stop_reason": "end_turn"
+ }
+}

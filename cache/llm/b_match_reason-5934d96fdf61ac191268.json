@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Nov 24 that you \"have a truck and can haul tables and supplies,\" which makes dropping off counter signs at three East Austin partners a natural fit for your afternoon.",
+ "usage": {
+  "ts": "2026-12-14T18:52:25",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 258,
+  "output_tokens": 61,
+  "cost_usd": 5.6e-05,
+  "seconds": 0.63,
+  "stop_reason": "end_turn"
+ }
+}

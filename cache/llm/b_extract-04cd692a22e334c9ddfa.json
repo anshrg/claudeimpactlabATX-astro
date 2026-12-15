@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"skills\", \"value\": [\"graphic design\", \"canva\", \"figma\"], \"quote\": \"Graphic design, mostly Canva and a little Figma.\"},\n  {\"key\": \"interest\", \"value\": \"legal help resources\", \"quote\": \"Legal help resources.\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:51:33",
+  "who": "anshrg",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 551,
+  "output_tokens": 380,
+  "cost_usd": 0.000245,
+  "seconds": 1.79,
+  "stop_reason": "end_turn"
+ }
+}

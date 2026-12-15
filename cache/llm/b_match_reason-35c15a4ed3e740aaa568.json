@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Oct 15 about \"Some grant writing from a past job,\" which is why proofreading the program summary for the city arts grant letter is a good fit, and you can do it from home in about 30 minutes.",
+ "usage": {
+  "ts": "2026-12-14T18:51:55",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 252,
+  "output_tokens": 67,
+  "cost_usd": 5.9e-05,
+  "seconds": 0.71,
+  "stop_reason": "end_turn"
+ }
+}

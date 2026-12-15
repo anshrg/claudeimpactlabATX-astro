@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"skills\", \"value\": [\"hauling\", \"driving\"], \"quote\": \"I have a truck and can haul tables and supplies.\"},\n  {\"key\": \"interest\", \"value\": \"helping people find affirming healthcare\", \"quote\": \"Helping people find affirming healthcare.\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:51:35",
+  "who": "anshrg",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 553,
+  "output_tokens": 318,
+  "cost_usd": 0.000214,
+  "seconds": 1.67,
+  "stop_reason": "end_turn"
+ }
+}

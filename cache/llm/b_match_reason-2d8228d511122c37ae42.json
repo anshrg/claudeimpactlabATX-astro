@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Nov 14, \"Graphic design, mostly Canva and a little Figma,\" so you'll likely spot confusing quest wording on your phone quickly.",
+ "usage": {
+  "ts": "2026-12-14T18:52:21",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 260,
+  "output_tokens": 360,
+  "cost_usd": 0.000206,
+  "seconds": 1.92,
+  "stop_reason": "end_turn"
+ }
+}

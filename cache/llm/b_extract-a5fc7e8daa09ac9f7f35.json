@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"skills\", \"value\": [\"excel\", \"python\"], \"quote\": \"Excel and a little Python.\"},\n  {\"key\": \"interest\", \"value\": \"volunteer days\", \"quote\": \"Volunteer days.\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:51:33",
+  "who": "anshrg",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 532,
+  "output_tokens": 234,
+  "cost_usd": 0.00017,
+  "seconds": 1.22,
+  "stop_reason": "end_turn"
+ }
+}

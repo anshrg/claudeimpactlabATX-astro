@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Sep 9 \"Spreadsheets and checking details,\" so building the January volunteer day sign-up sheet from home in about 20 minutes is a good fit.",
+ "usage": {
+  "ts": "2026-12-14T18:51:40",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 255,
+  "output_tokens": 57,
+  "cost_usd": 5.4e-05,
+  "seconds": 0.62,
+  "stop_reason": "end_turn"
+ }
+}

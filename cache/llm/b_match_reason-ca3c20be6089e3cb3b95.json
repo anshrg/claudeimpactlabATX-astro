@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Oct 3, \"Some grant writing from a past job,\" and this proofreading task for the city arts grant letter uses that same writing eye from home in about 30 minutes.",
+ "usage": {
+  "ts": "2026-12-14T18:51:53",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 252,
+  "output_tokens": 59,
+  "cost_usd": 5.5e-05,
+  "seconds": 0.75,
+  "stop_reason": "end_turn"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "text": "\n\n[cut off at max_tokens]",
+ "usage": {
+  "ts": "2026-12-14T18:51:59",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 260,
+  "output_tokens": 800,
+  "cost_usd": 0.000426,
+  "seconds": 3.71,
+  "stop_reason": "max_tokens"
+ }
+}

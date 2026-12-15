@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Nov 12 that you're into \"Event setup,\" and this welcome table job on Sat Dec 19 at 8:15 am puts that to work for about 45 minutes.",
+ "usage": {
+  "ts": "2026-12-14T18:52:18",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 264,
+  "output_tokens": 60,
+  "cost_usd": 5.6e-05,
+  "seconds": 0.61,
+  "stop_reason": "end_turn"
+ }
+}
