@@ -124,8 +124,12 @@ def duplicates(signups):
 
 # ----------------------------------------------------------------------------- the digest
 
-def build(as_of=None, handoffs=None, save=False):
-    """The Monday digest for the end of `as_of` (YYYY-MM-DD). `handoffs` defaults to the open ones in state/."""
+def build(as_of=None, handoffs=None, drafts=None, save=False):
+    """The Monday digest for the end of `as_of` (YYYY-MM-DD).
+
+    `handoffs` defaults to the open ones in state/, `drafts` to every draft in state/ (the approval
+    queue as it stands now, so Clayton sees what is waiting for the ops lead).
+    """
     as_of = as_of or default_as_of()
     day = _date(as_of)
     week_start = day - dt.timedelta(days=6)
@@ -137,6 +141,12 @@ def build(as_of=None, handoffs=None, save=False):
     if handoffs is None:
         handoffs = [asdict(h) for h in contract.load("handoffs") if h.status == "open"]
     handoffs = [h if isinstance(h, dict) else asdict(h) for h in handoffs]
+    if drafts is None:
+        drafts = contract.load("drafts")
+    drafts = [x if isinstance(x, dict) else asdict(x) for x in drafts]
+    pending = [x for x in drafts if x["status"] == "pending"]
+    held = [x for x in drafts if x["status"] == "suppressed"]
+    drafted_for = {x["person_ref"] for x in pending} | {x["related_id"] for x in pending if x["related_id"]}
 
     counts = dict(act["counts"])  # verbatim: must equal the API for the same date
     people = act["items"]
@@ -181,13 +191,32 @@ def build(as_of=None, handoffs=None, save=False):
         actions.append({"owner_role": h.get("owner_role", "ops_lead"),
                         "action": f"{_label(ref, signups)}: {HANDOFF_ACTION.get(h.get('kind'), 'read it and decide')}"})
 
+    # The approval queue: what the desk already drafted, waiting for the ops lead.
+    if pending or held:
+        n = len(pending)
+        text = (f"{n} message{'s' if n != 1 else ''} the desk drafted {'are' if n != 1 else 'is'} waiting for a person "
+                "to approve (replies and first tasks, each with the reason it fits)")
+        if held:
+            text += (f"; {len(held)} more {'were' if len(held) != 1 else 'was'} held back by the person's contact "
+                     "preferences (paused, opted out or do not contact)")
+        needs.append(_item("approvals", "ops_lead", text + ". Nothing goes out until someone approves it.",
+                           sorted({x["person_ref"] for x in pending})))
+        if pending:
+            actions.append({"owner_role": "ops_lead",
+                            "action": f"approve or edit the {n} drafted message{'s' if n != 1 else ''} on the Approvals page"})
+
     for a, b, why in duplicates(signups):
         ra, rb = a["signup_id"], b["signup_id"]
+        one_draft = ra in drafted_for or rb in drafted_for
+        tail = ("The desk drafted one reply for both; approve it and merge the two records." if one_draft
+                else "Merge them and reply once.")
         needs.append(_item("duplicate", "ops_lead",
                            f"{_label(ra, signups)} and {rb} look like the same person ({why}; signed up "
-                           f"{_nice(_date(a['submitted_at']))} and {_nice(_date(b['submitted_at']))}). Merge them and reply once.",
+                           f"{_nice(_date(a['submitted_at']))} and {_nice(_date(b['submitted_at']))}). {tail}",
                            [ra, rb]))
-        actions.append({"owner_role": "ops_lead", "action": f"merge {ra} and {rb} before replying, so they get one message"})
+        actions.append({"owner_role": "ops_lead",
+                        "action": (f"merge the records for {ra} and {rb} (one reply is already drafted)" if one_draft
+                                   else f"merge {ra} and {rb} before replying, so they get one message")})
 
     def group(step, min_days, extra=lambda o: True):
         rows = [o for o in onb if o["stuck_at"] == step and (o["stuck_for_days"] or 0) >= min_days and extra(o)]
@@ -217,7 +246,7 @@ def build(as_of=None, handoffs=None, save=False):
         ("welcome_reply", NO_REPLY_DAYS, lambda o: True,
          lambda rows: f"{len(rows)} people have waited more than {NO_REPLY_DAYS} days for any reply (the oldest "
                       f"{rows[0]['stuck_for_days']} days, since {_nice(_date(rows[0]['signed_up']))})",
-         lambda rows: f"reply to the {len(rows)} people with no reply, oldest first (the desk drafts each reply for approval)"),
+         lambda rows: f"reply to the {len(rows)} people with no reply, oldest first"),
         ("agreement_signed", UNSIGNED_DAYS, lambda o: bool(o["agreement_sent_on"]),
          lambda rows: f"{len(rows)} volunteer agreements unsigned for {UNSIGNED_DAYS} days or more (the oldest {rows[0]['stuck_for_days']} days)",
          lambda rows: f"send one friendly reminder to the {len(rows)} people with an unsigned agreement"),
@@ -236,8 +265,10 @@ def build(as_of=None, handoffs=None, save=False):
         rows = group(step, days, extra)
         if rows:
             refs = [o["person_ref"] for o in rows]
-            needs.append(_item("stall", STEP_OWNER[step], f"{say(rows)}: {_labels(refs, signups, limit=10)}.", refs))
-            actions.append({"owner_role": STEP_OWNER[step], "action": do(rows)})
+            ready = sum(1 for r in refs if r in drafted_for)
+            note = f" The desk has drafted a message for {ready} of them; it's waiting for approval." if ready else ""
+            needs.append(_item("stall", STEP_OWNER[step], f"{say(rows)}: {_labels(refs, signups, limit=10)}.{note}", refs))
+            actions.append({"owner_role": STEP_OWNER[step], "action": do(rows) + (f" ({ready} of them have a drafted message waiting)" if ready else "")})
 
     actions.sort(key=lambda a: ROLE_ORDER.get(a["owner_role"], 9))
 
