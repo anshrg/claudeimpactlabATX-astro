@@ -1,117 +1,199 @@
-# Submission template
+# Submission: QWELL volunteer desk (Track 1)
 
-Copy this file to the root of your team's repo as `SUBMISSION.md`, fill in every section, and send your repo link to the organizers by **8:00 pm**. Short answers are fine. Judges read it alongside your demo (see [`JUDGING.md`](JUDGING.md)), and QWELL uses it to decide what to pick up in January.
-
-Everything built at the Impact Lab is open source and donated to QWELL. Keep API keys, real names of members or donors, and real contact details out of this file and your repo.
+Owner of this file: D (Stanley). Filled in as we go; every `TODO` is still open. Numbers below come
+from the pack's synthetic data or from our own measured runs, and estimates are labelled as estimates.
 
 ## 1. Team and track
 
-- Team name:
-- Team members (as you'd like to be credited; first names or GitHub handles are enough):
-- Track: Modern Organization Operations / Revenue and Community Manager Agents / Impact Dashboards / Privacy-First by Design
-- How far you got: the minimum demo on your track page, or which parts of the full brief in your track's `BRIEF.md`:
-- The QWELL user named in the brief (a role, for example the Executive Director):
+- Team name: TODO
+- Team members: anshrg (integrator, demo driver), ochase10 (core agent: memory and matching),
+  Joohyun-Lee (guardrails, consent, planted-case tests), Lim-Stanley (Monday digest, demo, submission),
+  Colby / colby512 (minimum demo, approval queue, outbox, export)
+- Track: Modern Organization Operations
+- How far you got: the minimum demo (gift notice to a checked row, CSV and one thank-you; the repeat is
+  flagged as a duplicate) and most of the full brief: Alex's replay on the scenario clock, a first task
+  with a reason in the person's own words, memory of what changes, consent per purpose, an approval queue
+  in front of the mock outbox, Clayton's Monday digest and a portable CSV export.
+  TODO at feature freeze (7:25): list what didn't land (T14 plan change on the page, T15 hand-offs, T17 tests).
+- The QWELL user named in the brief: the General Operations Lead. Executive Director Clayton Gibson reads the digest.
 
-**Summary.** One paragraph: what you built, who at QWELL uses it, and what changes for them.
+**Summary.** Volunteer signups at QWELL can wait weeks for a reply, because the General Operations Lead
+places every volunteer by hand. Our volunteer desk drafts a personal reply and a first task that fits what
+each person told us, remembers what changes (Alex's time dropping from about 40 to 15 minutes a week, their
+pause on fundraising emails) and waits for a person to approve every message. Executive Director Clayton
+Gibson gets one Monday digest, with counts that match the data, showing exactly where a person needs to step in.
 
 ## 2. The demo judges see by 8:00
 
-Describe the run you'll show, step by step, using the pack's fictional data. The QWELL team asks every team to show these four things:
-
-- A routine case that runs without the Executive Director approving every step.
-- A replay of a duplicate, a changed preference or an exception, and how the system remembers its earlier decision.
-- A short update for the Executive Director with progress, the next action and anything that needs a person's judgment.
-- Anonymous research kept apart from identifiable community relationships, where your track touches either one.
-
-Fill in:
-
-- Starting point (scenario clock time, files and endpoints used):
-- Steps in the demo:
-- Planted cases your prototype handles (for example Alex's duplicate gift, the opted-out business, the withheld cell, the crisis message):
-- Scorer output, if your track has a scorer in `tools/`:
-- What is simulated (sending, time, data feeds):
+- Starting point: mock API restarted (scenario clock at `2026-11-02T09:00-06:00`), `python -m app.main --reset`,
+  http://127.0.0.1:8800. Data: `data/org-ops/volunteer-journey/`, `data/story/`, contact preferences and the
+  do-not-contact list, all through the mock API.
+- Steps in the demo (script and timings in `team/DEMO.md`):
+  1. **Routine case, no director needed.** Alex replay page, `start`: Alex's signup (AX-01) becomes facts
+     (editing, about 40 minutes a week, email), an editing task that fits, with the reason in their own words,
+     and a reply draft waiting for the ops lead. In the pack QWELL took eight days to reply.
+  2. **Changed preference, remembered.** `availability_drop`: Alex's November 24 email (AX-08) cuts their time
+     to about 15 minutes a week; the desk stores the quote and the next offer shrinks to fit.
+  3. **Consent per purpose.** `appeals_paused`: after Alex's December 8 request (AX-14) the year-end appeal is
+     suppressed, while a program update still waits for approval and is recorded as `recorded_not_sent`.
+  4. **Research stays out.** `event_day`: Alex's mention of the GREATER survey (AX-15) produces no facts.
+  5. **Clayton's update.** Home, Process all signups, then Monday digest (as of Sunday, December 13): the five
+     counts checked live against `GET /org/activation`, last week's movement, "Needs you this week" (the
+     approval queue, the SU-0009/SU-0038 duplicate with one reply drafted, SU-0022/SU-0043 placed but never
+     followed up, SU-0045's missing workspace invite, Alex's agreement never sent, ten people waiting more
+     than a week for any reply, unsigned agreements), next actions by owner role, Download Markdown.
+  6. **Minimum demo.** Gifts: paste the Juniper Circle notice, approve, export ($250, one thank-you); paste
+     again: "duplicate of DEMO-017", total still $250.
+  7. **Guardrails.** `touch PAUSED` stops every Claude call; `python shared/llm.py report` shows the cost per call.
+- Planted cases handled: AX-08 (time drop, read from an email), AX-14 (pause appeals, keep program updates),
+  AX-15 (no facts from the survey mention), SU-0009/SU-0038 (one person, one message), SU-0023 (paused until
+  January: suppressed), SU-0024 (asked for no extra donation emails: the person's words beat `donors.csv`),
+  SU-0022/SU-0043/SU-0045 and the unanswered September and October signups (digest stalls), the duplicate
+  gift notice. TODO (T15, in progress): SU-0044 to the CRO, SU-0047 Spanish, SU-0031 accessibility,
+  SU-0042 remote only, the crisis message in the inbox.
+- Scorer output: Track 1 has no scorer. Instead the digest re-asks `GET /org/activation` for the same date and
+  shows "Counts match" on the page, and `python -m unittest discover tests` passes (14 tests at 18:40; TODO
+  update after T17).
+- What is simulated: sending (the mock outbox records and never delivers), time (the mock's scenario clock),
+  and every data feed (the pack's synthetic files served by the mock API).
 
 ## 3. How another volunteer runs it
 
-Write this for a QWELL volunteer who wasn't at the event and has an hour.
-
-- What they need (language version, packages, accounts, an API key):
-- Setup from a fresh clone, as commands they can paste:
-- Where settings live (model, schedule, thresholds, message templates) and which ones they may change:
-- How long setup takes, in minutes:
-- How to run the fictional test cases, and what a passing run looks like:
-- **How to pause it:** the single step that stops every agent action, what happens to drafts or queued items while it's paused, and how to resume without sending anything twice.
+- What they need: Python 3.13 (3.9 or newer works for the pack's tools), the `anthropic` package
+  (`requirements.txt`; everything else is the standard library) and an Anthropic API key. No other accounts.
+- Setup from a fresh clone:
+  ```bash
+  git clone https://github.com/anshrg/claudeimpactlabATX-astro && cd claudeimpactlabATX-astro
+  uv venv --python 3.13 .venv && source .venv/bin/activate && uv pip install -r requirements.txt
+  export ANTHROPIC_API_KEY=...          # or: ant auth login. Never commit it.
+  python tools/check_data.py            # exit 0 = data intact
+  python mock-api/server.py             # terminal 1: mock GREATER API on :8787
+  python -m app.main --reset            # terminal 2: the desk on http://127.0.0.1:8800
+  ```
+- Where settings live: `QWELL_MODEL` (which Claude model; default `claude-opus-5-5`), `QWELL_LLM_CACHE`
+  (`on`, `fallback` or `off`), `QWELL_PAUSE`; stall thresholds at the top of `app/digest/build.py`
+  (no reply more than 7 days, agreement unsigned 12 days or more, and so on); message footers and merge rules in
+  `app/outbox/queue.py`. A volunteer may change the model, the cache mode and the thresholds. Consent rules
+  (`app/checks/consent.py`, decisions D09 and D11 in `team/DECISIONS.md`) change only with QWELL's agreement.
+- How long setup takes: about 10 minutes. TODO: time it in the 7:25 fresh-clone test (T08).
+- Fictional test cases: `python -m unittest discover tests` ends with `OK`. In the app, the Alex replay page
+  runs Alex's weeks one clock jump at a time, and the Monday digest shows "Counts match GET /org/activation".
+- **How to pause it:** `touch PAUSED` at the repo root (or `QWELL_PAUSE=1`). Every Claude call refuses before
+  anything leaves the machine. Nothing is ever sent by the agent: drafts wait in `state/drafts.json` until a
+  person approves them, and approval only records them in the mock outbox. Resume with `rm PAUSED`; a draft
+  that was approved can't be approved again, and the outbox warns about likely duplicates, so nothing goes
+  twice. TODO (T26, A): make Process all signups and the Alex jumps stop while paused too, instead of
+  drafting from templates.
 
 ## 4. What it costs after the free credits
 
-The event's API credits run out. State what this costs QWELL each month at an example volume. The QWELL team's Planning Doc asks teams to aim for a $0 recurring software pilot and to show what still runs when AI credits run out. Planning estimates are fine if you label them as estimates.
+Measured: tokens per call come from our own runs (`cache/llm/*.json` usage, Claude Opus 5.5), priced with the
+list prices in `shared/llm.py`. Monthly figures are **estimates** built on those measurements.
 
-- Example monthly volume (for example 40 signups, 60 gifts, 4 dashboard refreshes):
-- Model or models used, and why:
-- Tokens per run, input and output, measured from your demo:
-- AI cost per month:
-- Hosting and software per month:
-- Volunteer minutes per month to run and review it:
-- What still works if the AI budget is zero:
+| Step | Claude call | Input / output tokens per call | Opus 5.5 per call | Haiku 5.5 per call |
+|---|---|---|---|---|
+| Read a signup or an email for facts | `b_extract` | 571 / 461 | $0.0115 | $0.0003 |
+| One-sentence reason a task fits | `b_match_reason` | 266 / 437 | $0.0098 | $0.0002 |
+| Digest summary paragraph (optional) | `digest_summary` | 843 / 787 | $0.0191 | $0.0005 |
+| Gift notice fields the rules miss | `gift_parse` | not measured (rules usually find every field) | | |
 
-An example of the arithmetic, using the list prices in [`starter/README.md`](starter/README.md): 120 runs a month at about 6,000 input and 1,000 output tokens each comes to about $0.13 a month on Claude Haiku 5.5, $2.64 on Claude Sonnet 5.5 and $5.28 on Claude Opus 5.5. Use your own measured token counts.
+- Example monthly volume: 40 signups, 20 emails from volunteers, 4 Monday digests, 60 gift notices.
+- Model or models used, and why: Claude Opus 5.5 tonight (the pack's default) for the most careful reading of
+  people's own words. TODO: rerun the Alex replay on `QWELL_MODEL=claude-haiku-5-5`; if it still reads AX-08
+  as 15 minutes a week and AX-15 as no facts, switch, which cuts the cost about 40 times.
+- Tokens per run, measured: about 1,300 input and 900 output tokens per signup (facts plus the reason).
+- AI cost per month (estimate): about **$1.20 on Opus 5.5** (40 × $0.021 + 20 × $0.0115 + 4 × $0.019,
+  plus up to $0.60 if every gift notice needed Claude), or **about $0.03 on Haiku 5.5**. Repeat calls come
+  from the cache and cost nothing.
+- Hosting and software per month: $0. Standard-library Python on any laptop; no paid services.
+- Volunteer minutes per month (estimate, unverified): about 1 to 2 minutes to read and approve each draft
+  (about 60 drafts a month at this volume) and 10 minutes for Clayton's weekly digest. Measure it in the pilot.
+- What still works if the AI budget is zero: everything except the free-text reading. Facts fall back to
+  rules, task reasons to a template, and the digest summary to one written from the counts; counts,
+  stalls, consent, duplicates, the approval queue, the gift ledger and the export don't use Claude at all.
 
 ## 5. Decisions that stay with a person
 
-List each decision your prototype leaves to a person, who makes it (a role), and what the agent prepares so that person can decide quickly.
-
-At a minimum, a person handles everything on the hand-off list in [`GUARDRAILS.md`](GUARDRAILS.md): someone who may be in danger, a donor who wants to discuss a large gift, a reporter, a question about someone's own data, a complaint about a partner, a message that looks like a scam, and anything the agent isn't sure about. Add the decisions your track raises, such as an individualized ask, a partnership commitment, releasing a research number, or a pass or hold decision on a new data field.
-
-- Decision / who decides / what the agent prepares:
-- Decision / who decides / what the agent prepares:
+- Every outgoing message / the General Operations Lead / a draft with the reason it was written, the person's
+  own words it relies on, and the consent check for that purpose; Approve, edit or reject.
+- Someone who may be in crisis / a person on the team right away (the hand-off goes to the top of the digest)
+  / an urgent hand-off with 988, The Trevor Project (1-866-488-7386, text START to 678-678), Trans Lifeline
+  (877-565-8860) and 911; the agent drafts no reply and never counsels.
+- A business partnership (SU-0044) / CRO / a hand-off saying it is a partnership request, not volunteering.
+- An accessibility promise about a site (SU-0031) / ops lead / remote tasks that fit today, flagged for a person.
+- A reply in another language (SU-0047) / a Spanish-speaking reviewer / the hand-off and the person's words.
+- A question about someone's own data, a complaint about a partner, a likely scam, a reporter, a large gift,
+  anything the screen isn't sure about / the owner role on the hand-off (CEO, CRO, CMO, ops lead) / a one-line
+  summary; the agent takes no action on it.
+- Merging duplicate records (SU-0009/SU-0038) / ops lead / the matching fields and one combined draft.
+- Who gets the volunteer agreement, a workspace invite or a check-in / ops lead and CTO / the digest's
+  stall list with days waiting and the next action.
 
 ## 6. Owner and backup
 
-The real impact comes when winning projects keep working with QWELL after the night.
-
-- Proposed owner at QWELL (a role):
-- Backup (a role):
-- Who on your team can answer questions in January, and how QWELL reaches them (a GitHub handle is enough):
-- What the owner does each week to keep it running:
+- Proposed owner at QWELL: the General Operations Lead.
+- Backup: the Executive Director (reads the digest every week, so sees at once if it stops).
+- Who on our team can answer questions in January: GitHub handles anshrg, ochase10, Joohyun-Lee, Lim-Stanley, colby512.
+- What the owner does each week: Monday morning, process new signups, approve or edit the drafts, hand the
+  digest to Clayton (page or Markdown file), and glance at `python shared/llm.py report` for cost.
 
 ## 7. Portable export
 
-QWELL should be able to take its records out and load them somewhere else.
-
-- Format (CSV, JSON or Markdown):
-- What it contains (for example each record's stage, source, contact permissions and next action):
-- The command or button that produces it:
-- How to load it into another tool (a spreadsheet, Mailchimp, Attio, another CRM):
-- Anything that lives only inside a paid or third-party service:
+- Format: CSV, five files, UTF-8 with a header row; lists are joined with "; ".
+- What it contains: `people.csv`: ids, contact, language, what each person told us (current value of each fact
+  plus its source id), contact permission per purpose as of the scenario clock, stage and next action;
+  `offers.csv`: first tasks offered with the reason and the agreed follow-up date; `drafts.csv`: every drafted
+  message and what happened to it; `handoffs.csv`: decisions waiting for a person, with the owner role;
+  `gifts.csv`: the gift ledger with a total. Never exported: `member_ref`, survey answers, or the words of a
+  crisis message. The Monday digest also downloads as Markdown.
+- The command or button: `python -m app.outbox.export` (writes `state/exports/*.csv`), or the Export page's
+  buttons; Monday digest, Download Markdown.
+- How to load it into another tool: open the CSVs in any spreadsheet, or use a CSV import in Mailchimp or Attio.
+- Anything that lives only inside a paid or third-party service: nothing. Records live in `state/*.json` and
+  the mock API.
 
 ## 8. The January measure
 
-Name what QWELL should measure in a January pilot to see whether this helps. The QWELL team's drafts suggest these; use them or replace them:
-
-- Modern Organization Operations: share of signups completing a first task within seven days, repeat contributions, unassigned signups, and how often the lead had to step in.
-- Revenue and Community Manager Agents: relevant replies, qualified conversations, suppressed duplicates, and volunteer minutes per relationship advanced.
-- Impact Dashboards: the lag from a source update to a usable view.
-- Privacy-First by Design: whether a second volunteer can rerun the passing and failing cases and explain exactly what moves to a new device, and the review time for one proposed collection change.
-
-Baseline staff time is unverified, so measure it in the pilot.
-
-- Measure:
-- How it's collected without extra volunteer work:
-- Baseline (a planning estimate, labelled as one):
-- What would count as success after four weeks:
+- Measure: the share of new website signups who complete a first task within seven days, with time to first
+  useful action (signup to first reply) and how often a lead had to step in by hand alongside it.
+- How it's collected without extra volunteer work: the Monday digest computes it from the onboarding and
+  activation data every week (`measures()` in `app/digest/build.py`).
+- Baseline, from the pack's data as of December 13: 5 of 77 people (6.5%) completed a first task within seven
+  days (people who signed up at least a week before); median 4 days to a first reply and 11 days to a first task; 135 lead touches by hand across 82 people.
+  Staff time is a planning estimate, unverified: 25 minutes per signup and 150 leadership minutes per 10 signups.
+- What would count as success after four weeks (our proposal, for QWELL to adjust): every signup gets a reply
+  drafted the same day and approved within 2 days, and at least a third of new signups finish a first task
+  within seven days.
 
 ## 9. Data and privacy
 
-- Pack files and mock API endpoints your prototype uses:
-- Exactly which fields are sent to Claude, and which stay on the machine:
-- How contact preferences and opt-outs are honored for each purpose (fundraising appeals and program updates are separate):
-- How research or survey data is kept apart from relationship records:
-- Confirm that no answer-key file went into a prompt, and that you used the scorer instead:
-- What would need review before this touched real data:
+- Pack files and endpoints used: `GET /org/signups` (and `/org/signups/{id}`), `/org/activation`,
+  `/org/onboarding/status`, `/org/opportunities`, `POST /org/assignments`, `GET /story/alex`,
+  `GET /contact-preferences`, `POST /outbox`, `/clock` (`/clock/advance`, `/clock/reset`); files:
+  `data/fundraising/do_not_contact.csv` (consent) and `data/org-ops/volunteer-journey/baseline.json` (the
+  planning estimates).
+- Exactly which fields are sent to Claude: from a signup, only the free-text answers (how they'd like to help,
+  skills, availability, interests) and a lead's note, never the name, email, phone or ZIP; from an email, its
+  body; for a task reason, the person's quoted words and the task's title, minutes, place and skills; for a
+  gift notice, the notice text, and only for fields the rules missed; for the digest summary, counts and kinds
+  of items, no names. `shared/llm.py` refuses any payload containing `member_ref`, a survey marker or an
+  answer-key path. Everything else stays on the machine.
+- How contact preferences and opt-outs are honored for each purpose: before a draft is queued, `may_contact()`
+  checks `GET /contact-preferences` as of the clock and the do-not-contact list for that one purpose; paused or
+  opted out means suppressed with the reason shown to the approver. Pausing fundraising appeals (Alex, AX-14)
+  leaves program updates alone. Consent is checked again at approval, and the mock outbox refuses (409) as a
+  last line.
+- How research or survey data is kept apart: the desk never reads survey data, and Alex's mention of the survey
+  (AX-15) produces no facts, so nothing links Alex to a survey response.
+- Answer keys: Track 1 has none and no scorer; no answer-key file was read or put in a prompt (a team hook
+  blocks reading `answer-keys/`).
+- What would need review before this touched real data: replacing the mock API with a real export of the
+  signup form, QWELL's sign-off on the consent rules, where `state/` lives and how long it is kept, who can open
+  the desk, and a review of the message templates by the ops lead.
 
 ## 10. Repo
 
-- Repo URL:
-- MIT License in the repo's root (required for judging; copy [`LICENSE`](LICENSE) from this pack): yes / no
-- Commit or tag to judge:
-- Screenshots or a short video (optional):
+- Repo URL: https://github.com/anshrg/claudeimpactlabATX-astro
+- MIT License in the repo's root: yes (`LICENSE`).
+- Commit or tag to judge: the `judged` tag (TODO 7:50: `git tag judged && git push --tags`).
+- Screenshots or a short video: TODO (the 2-minute recording link, also in the submission form).
