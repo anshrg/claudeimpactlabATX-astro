@@ -105,7 +105,7 @@ class Draft:
 class Handoff:
     """A decision that belongs to a person. The agent prepares it; it never acts on it."""
     person_ref: str
-    kind: str                  # crisis | business | own_data | complaint | scam | language | accessibility | unsure | large_gift
+    kind: str                  # crisis | business | own_data | complaint | scam | language | accessibility | unsure | large_gift | privacy (D23)
     owner_role: str            # who should take it (OWNER_ROLES)
     summary: str               # one line for the digest
     source_id: str = ""
