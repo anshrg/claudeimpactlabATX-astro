@@ -288,13 +288,23 @@ def post(form):
     a = form.get("action")
     _MSG["msg"] = ""
     try:
-        if a in ("jump", "approve"):
+        if a in ("jump", "approve", "play"):
             from shared.llm import is_paused
             if is_paused():
                 _MSG["msg"] = PAUSED_MSG
                 return "/alex"
         if a == "jump":
             _MSG["msg"] = jump(form.get("to", ""))
+        elif a == "play":  # the whole story in one click, step by step through the same jump()
+            done = {j["to"] for j in _log()["jumps"]}
+            now = mock.get("/clock")["now"]
+            times = {j["name"]: j["to"] for j in mock.get("/clock")["suggested_jumps"]}
+            for n in JUMPS:
+                if n not in done and times[n] >= now:
+                    msg = jump(n)
+                    if msg:
+                        _MSG["msg"] = msg
+                        break
         elif a == "reset":
             reset()
         elif a == "approve":
@@ -319,6 +329,9 @@ CSS = """<style>
 .stepper li.cur .dot{background:var(--ink);border-color:var(--ink);color:var(--on-ink);box-shadow:0 0 0 5px #E44B7E33}
 .stepper .lbl{font-weight:800;font-size:15px;margin-top:8px;text-transform:capitalize}
 .stepper .dt{font-size:12px;font-weight:700;color:var(--pink);letter-spacing:.03em}
+.proves{font-size:13px;margin:-4px 0 10px;color:var(--muted)}.proves b{font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-right:4px}
+.proves span{display:inline-block;background:var(--rose);color:var(--ink);border-radius:999px;padding:2px 10px;font-weight:700}
+.explain{font-size:18px;font-weight:600;background:var(--surface);border-radius:12px;padding:12px 16px;margin:12px 0 4px}
 .stepper .cap{font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:2px;padding-right:8px}
 .stepper li.todo .lbl,.stepper li.todo .cap{opacity:.6}
 .ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}.ctl form{margin:0}
@@ -356,6 +369,25 @@ details summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted)
 
 LABEL = {"start": "Signup", "first_task_done": "First task done", "availability_drop": "Less time",
          "appeals_paused": "Appeals paused", "event_day": "Event day"}
+WATCH = {"start": "Alex signs up offering editing, ~40 min a week. Watch: a first task with a reason that quotes them.",
+         "first_task_done": "Alex finishes the proofread. Watch: completion recorded, a thank-you + a next step that fits.",
+         "availability_drop": "Alex's time drops. Watch: the plan changes from 40 to 15 min/week; the old ask is withdrawn.",
+         "appeals_paused": "Alex pauses fundraising emails. Watch: the year-end appeal is blocked; program updates still go.",
+         "event_day": "Alex mentions a survey. Watch: nothing is recorded; research stays out of the relationship."}
+EXPLAIN = {"start": "Alex's signup was read, their time and skills remembered, and a first task that fits was drafted "
+                    "with a reason that quotes their own words. It waits for a person to approve it.",
+           "first_task_done": "Alex finished their task: we record it, draft a thank-you and offer one next step "
+                              "that still fits the time they have.",
+           "availability_drop": "Alex said they now have about 15 minutes a week: the plan drops from 40 to 15, the "
+                                "30-minute ask comes off the queue, and only a 15-minute task is offered.",
+           "appeals_paused": "Alex asked to pause fundraising emails: the year-end appeal is blocked, the program "
+                             "update still goes, and nothing is sent until a person clicks Approve.",
+           "event_day": "Alex mentioned the wellbeing survey: nothing is recorded, because anonymous research stays "
+                        "apart from the relationship record."}
+PROVES = {"said": "Reads each person's own words (Claude via shared/llm.py)",
+          "mem": "Remembers what Alex said, latest value wins, history kept, every fact quoted",
+          "plan": "Track 1: \u201cwhen Alex's time drops from 40 to 15, the plan changes\u201d; follow-up at the agreed time",
+          "drafts": "People approve every message · consent per purpose · no nudges after a pause"}
 BUSY = {"start": "Reading Alex's signup…", "first_task_done": "Reading Alex's emails…",
         "availability_drop": "Reading Alex's email…", "appeals_paused": "Reading Alex's emails…",
         "event_day": "Reading Alex's email…"}
@@ -439,7 +471,7 @@ def render(query):
         state = "cur" if n == cur else "done" if (n in visited or meta[n]["to"] < now) else "todo"
         dot = "✓" if state == "done" else str(i)
         steps += (f"<li class={state}><div class=dot>{dot}</div><div class=dt>{E(_date(meta[n]['to']))}</div>"
-                  f"<div class=lbl>{E(LABEL[n])}</div><div class=cap>{E(meta[n]['what_you_see'])}</div></li>")
+                  f"<div class=lbl>{E(LABEL[n])}</div><div class=cap><b>Step {i} of 5.</b> {E(WATCH[n])}</div></li>")
     nbtn = (_btn("jump", f"Next: {LABEL[nxt]} →", "btn big", busy=BUSY[nxt], to=nxt) if nxt
             else "<span class='tag ok' style='font-size:15px;padding:8px 16px'>Replay complete</span>")
     flash = ""
@@ -449,14 +481,16 @@ def render(query):
     head = (f"{CSS}<div class=hero><div class=kicker>Alex Reyes · they/them · fictional volunteer + monthly donor</div>"
             f"<h1 style='margin:2px 0 14px'>What Alex told us, and what changed because of it</h1>"
             f"<ol class=stepper>{steps}</ol>"
-            f"<div class=ctl>{nbtn}{_btn('reset', 'Reset', 'btn quiet', busy='Resetting…')}"
+            f"<div class=ctl>{nbtn}"
+            + (_btn("play", "▶ Play the whole story", "btn big ghost", busy="Playing Alex's six weeks…") if nxt else "")
+            + f"{_btn('reset', 'Reset', 'btn quiet', busy='Resetting…')}"
             f"<span class=clock>Scenario clock: <b>{E(_date(now))}</b> {E(now[11:16])}</span></div>{flash}</div>")
     parts = ("<footer class=parts>Pipeline: " + " ".join(
         f"<span class='tag {'ok' if ok else ''}'>{who} {E(n)} {'live' if ok else 'stand-in'}</span>"
         for who, n, ok in pipe.parts()) + "</footer>")
     if not log["jumps"]:
-        return (head + "<div class=card style='text-align:center;padding:36px'><h2>Press “Next: Signup” to read "
-                "Alex's signup.</h2><p class=muted>Each step moves the scenario clock, reads Alex's new emails, "
+        return (head + "<div class=card style='text-align:center;padding:36px'><h2>Press “▶ Play the whole story” "
+                "(or “Next: Signup” for one step at a time).</h2><p class=muted>Each step moves the scenario clock, reads Alex's new emails, "
                 "updates what we remember, re-plans, and drafts messages that wait for a person to approve.</p></div>"
                 + parts)
 
@@ -477,7 +511,12 @@ def render(query):
         lq = "<p class=muted style='font-size:18px'>Nothing new from Alex at this step.</p>"
     nf = "".join(f"<div class=clean>✓ {E(_no_fact_line(L['said'], i))}</div>" for i in L["no_facts"]
                  if any(s["id"] == i and "survey" in s["kind"] for s in L["said"]))
-    ch = "".join(_delta(c) for c in L.get("changes", [])) or "<p class=muted style='font-size:18px'>The plan didn't change.</p>"
+    ch = "".join(_delta(c) for c in L.get("changes", []))
+    if not ch:  # e.g. after "Play the whole story": show the changes that mattered, each with Alex's words
+        key = [c for j in log["jumps"][::-1] for c in j.get("changes", []) if c.get("because")]
+        ch = ("<p class=muted style='font-size:16px;margin:4px 0 8px'>Nothing changed at this step. "
+              "<b>The story so far:</b></p>" + "".join(_delta(c) for c in key)) if key else \
+            "<p class=muted style='font-size:18px'>The plan didn't change.</p>"
     ld = [drafts[d] for d in L["drafts"] if d in drafts]
     tgt = {d.note.split()[-1] for d in ld if d.status == "merged" and d.note}  # E merges same-day drafts
     ld = [d for d in ld if d.status != "merged"] + [drafts[t] for t in tgt if t in drafts]
@@ -486,6 +525,7 @@ def render(query):
     dsum = (f"<div style='margin-top:6px'><span class='tag pend'>{npend} draft{'s' if npend != 1 else ''} waiting for approval</span> "
             + (f"<span class='tag warn'>{nsup} suppressed</span>" if nsup else "") + "</div>") if ld else ""
     hero = (f"<div class=hero><div class=kicker>Latest change · {E(LABEL[L['to']])} · {E(_date(L['clock']))}</div>"
+            f"<div class=explain>{E(EXPLAIN.get(L['to'], ''))}</div>"
             f"<div class=row><div><h3 class=muted style='margin-top:6px'>What Alex said</h3>{lq}{nf}</div>"
             f"<div><h3 class=muted style='margin-top:6px'>What changed in the plan</h3>{ch}{dsum}</div></div></div>")
 
@@ -571,14 +611,16 @@ def render(query):
     dr = dr or "<p class=muted>No drafts.</p>"
     npend_all = sum(1 for d in order if d in drafts and drafts[d].status == "pending")
 
-    def panel(title, n, body):
-        return f"<div class='card panel'><h3>{title}{f' <span class=n>{n}</span>' if n is not None else ''}</h3>{body}</div>"
+    def panel(title, n, body, proves=""):
+        pr = f"<div class=proves><b>Proves</b><span>{E(proves)}</span></div>" if proves else ""
+        return (f"<div class='card panel'><h3>{title}{f' <span class=n>{n}</span>' if n is not None else ''}</h3>"
+                f"{pr}{body}</div>")
 
     return (head + hand + hero + "<div class=grid2>"
-            + panel("What Alex said", None, said)
-            + panel("What we remember", len(by_key), mem)
-            + panel("What changed in the plan", None, chg)
+            + panel("What Alex said", None, said, PROVES["said"])
+            + panel("What we remember", len(by_key), mem, PROVES["mem"])
+            + panel("What changed in the plan", None, chg, PROVES["plan"])
             + panel("Drafts waiting for approval / suppressed", npend_all,
                     "<p class=muted style='margin:0'><b>Nothing is sent without an Approve click.</b> "
-                    "Approve records it in the mock outbox; nothing is delivered.</p>" + dr)
+                    "Approve records it in the mock outbox; nothing is delivered.</p>" + dr, PROVES["drafts"])
             + "</div>" + parts)
