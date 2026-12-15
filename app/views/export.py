@@ -25,4 +25,4 @@ def render(query):
             "<p>Plain CSV with a header row, so it opens in a spreadsheet and imports into Mailchimp, "
             "Attio or another CRM. Nothing here depends on a paid service. "
             "From a terminal: <code>python -m app.outbox.export</code> writes all five to "
-            "<code>state/exports/</code>.</p><table>{items}</table></div>")
+            f"<code>state/exports/</code>.</p><table>{items}</table></div>")
