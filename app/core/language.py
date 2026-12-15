@@ -84,5 +84,5 @@ def outgoing(d):
         row["note"] = f"sent in {NAMES.get(lang, lang)}; English above is what the coordinator approved"
         _store(key, row)
     except Exception as e:
-        row["note"] = f"translation to {NAMES.get(lang, lang)} failed ({e}); this goes in English unless a person translates it"
+        row["note"] = f"No {NAMES.get(lang, lang)} version yet ({e}); held, not sent in English. Try again, or a person translates it."
     return row
