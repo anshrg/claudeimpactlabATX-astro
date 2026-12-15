@@ -29,6 +29,9 @@ Gibson gets one Monday digest, with counts that match the data, showing exactly 
 - Starting point: mock API restarted (scenario clock at `2026-11-02T09:00-06:00`), `python -m app.main --reset`,
   http://127.0.0.1:8800. Data: `data/org-ops/volunteer-journey/`, `data/story/`, contact preferences and the
   do-not-contact list, all through the mock API.
+- The 2-minute recording follows the app's Judge's tour (Alex's story, Every signup, Approvals, Monday digest,
+  Gift notice, Hand-offs). It replays Claude's answers from `cache/llm/`, saved from live Claude Haiku 5.5 calls
+  with the same prompts, so each step is instant; live, Process all signups takes about a minute.
 - Steps in the demo (script and timings in `team/DEMO.md`):
   1. **Routine case, no director needed.** Alex replay page, `start`: Alex's signup (AX-01) becomes facts
      (editing, about 40 minutes a week, email), an editing task that fits, with the reason in their own words,
@@ -43,8 +46,8 @@ Gibson gets one Monday digest, with counts that match the data, showing exactly 
      approval queue, the SU-0009/SU-0038 duplicate with one reply drafted, SU-0022/SU-0043 placed but never
      followed up, SU-0045's missing workspace invite, Alex's agreement never sent, ten people waiting more
      than a week for any reply, unsigned agreements), next actions by owner role, Download Markdown.
-  6. **Exceptions go to a person.** Hand-offs page: the inbox's crisis message (MSG024) on top with the crisis
-     resources and no agent reply; SU-0044 to the CRO; SU-0031's access need; the inbox's scams and press.
+  6. **Exceptions go to a person.** Hand-offs page, **Screen the inbox**: the crisis message (MSG024) on top with
+     the crisis resources and no agent reply; SU-0044 to the CRO; SU-0031's access need; the inbox's scams and press.
   7. **Minimum demo.** Gifts: paste the Juniper Circle notice, approve, export ($250, one thank-you); paste
      again: "Already recorded", total still $250. Alex's December 1 gift (DEMO-AX-1201), which appears twice
      in the platform export, is flagged as a duplicate with one thank-you.

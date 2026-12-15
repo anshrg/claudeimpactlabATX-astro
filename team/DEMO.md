@@ -15,32 +15,41 @@ Feasibility and handoff · Responsible use of AI. Max 25. "Could someone from QW
 
 The recording opens with the first sentence, plus Clayton (row 0:00 below).
 
-## 2-minute recording script  (record from a clean state: restart the mock server / `POST /clock/reset`)
+## 2-minute recording: narration script (T57; D reads, A clicks)
 
-The QWELL team asks every team to show these four things; the script should hit each one:
-1. A routine case that runs without the Executive Director approving every step. → 0:12
-2. A replay of a duplicate, a changed preference or an exception, and how the system remembers. → 0:40, 0:55
-3. A short update for the Executive Director: progress, next action, what needs a person. → 1:14
-4. Anonymous research kept apart from identifiable relationships (where the track touches it). → 1:08
+Follows the app's **Judge's tour** strip, so A only presses buttons named on screen (every "Next stop" is
+the white button at the right end of the strip). Checked against a clean run at 19:10: every label and
+quote below is what the app shows. Judges may skim with the sound off, so each beat's words are on screen too.
 
-A drives, D narrates. Page labels follow the task briefs (T10-T22): confirm them in the 7:25 smoke
-test (T08). Judges may skim with the sound off, so each beat's key words must be readable on screen.
+The four things QWELL asked to see: a routine case with no director needed (0:11), a changed preference and
+a duplicate, remembered (0:34, 0:47, 1:02, 1:32), a short update for the Executive Director (1:14), research
+kept apart from relationships (0:58).
 
-| Time | On screen (page, click) | Narrator says |
-|---|---|---|
-| 0:00–0:12 | **Hook.** Home: the desk's one-line pitch. | "Volunteer signups at QWELL can wait weeks for a reply, because the General Operations Lead places every volunteer by hand. And Executive Director Clayton Gibson can't see who's waiting." |
-| 0:12–0:30 | **Routine case.** Alex page, clock at `start` (Nov 2, 9:00). Click `start`: Alex's words (AX-01) → what we remember (editing, about 40 min/week, email) → first task with a reason quoting Alex → reply draft awaiting approval. | "Alex signed up on November 2 offering editing, about 40 minutes a week. Twenty minutes later the desk has drafted a personal reply and a first editing task, with the reason in their own words. In the pack, QWELL took eight days." |
-| 0:30–0:40 | **Follow-up.** Click `first_task_done` (Nov 18): completion recorded, a thank-you drafted; no open task fits yet, so the plan says "ops lead to find one". | "November 18: Alex finished their first task. The desk records it and drafts a thank-you. No open task fits yet, so it asks the ops lead to find one instead of guessing." |
-| 0:40–0:55 | **Changed preference.** Click `availability_drop` (Nov 25): AX-08 quote → availability 40 → 15 min/week → plan before/after. | "On November 24, Alex emails that a new job leaves them about 15 minutes a week, and nobody in the pack answered. The desk remembers it, and the next task shrinks to fit, with the reason." |
-| 0:55–1:08 | **Consent per purpose.** Click `appeals_paused` (Dec 8), open Approvals: year-end appeal to Alex *suppressed* (paused since Dec 8, AX-14); program update *pending* → **Approve** → `recorded_not_sent`. | "December 8: Alex asks to pause fundraising emails but keep program updates. The year-end appeal is held back; the program update waits for a person to approve. Even then it's recorded, never sent." |
-| 1:08–1:14 | **Research stays out.** Back to Alex, click `event_day` (Dec 14): AX-15 survey mention → nothing remembered. | "Alex mentions the GREATER survey, and the desk stores nothing: research stays out of their record." |
-| 1:14–1:33 | **Clayton's update.** Home → **Process all signups** (run it before recording: about a minute live, see the 18:55 dry run below) → Digest (Monday Dec 14, as of Sunday Dec 13): counts with the API check, "Needs you this week", next actions by owner role, estimates labelled unverified, **Download Markdown**. | "Clayton's Monday digest: 65 of 84 people haven't contributed yet, matching the pack's API. Who needs a person: ten people still waiting for any reply, the oldest for 96 days; two placed volunteers nobody followed up with; one person who signed up twice. Each has an owner and a next step." |
-| 1:33–1:41 | **Exceptions.** Hand-offs page: the inbox's crisis message (MSG024) on top with the resources; SU-0044 → CRO; SU-0047 → approve the English draft, it goes out in Spanish (D17); SU-0031 → confirm access before any offer. | "A possible crisis goes straight to a person, with 988, The Trevor Project and Trans Lifeline. The agent never answers it." |
-| 1:41–1:50 | **Minimum demo.** Gifts: paste the Juniper Circle notice → row beside its source → **Approve** → thank-you; paste again → "duplicate of DEMO-017"; export total $250. | "The track's minimum demo: a gift notice becomes a checked row and one thank-you. Paste it again: flagged as a duplicate, total still $250." |
-| 1:50–2:00 | **Guardrails + close.** Terminal: `touch PAUSED && python shared/llm.py ping` → paused, nothing sent; the app's header shows "Agents paused"; `rm PAUSED`; `python shared/llm.py report`. | "One file, PAUSED, stops the agent: no Claude calls, nothing drafted. A full run, Alex's weeks plus all 69 signups, costs about a cent and a half. A person approves every message, and Clayton is only asked about what needs him." |
+**Before pressing record**
+- Mock restarted (`python mock-api/server.py`), then `python -m app.main --reset`; browser on
+  http://127.0.0.1:8800/home, window about 1440×900, theme chosen once (◐ Theme), no other tabs.
+- Leave `QWELL_LLM_CACHE` unset (`on`). In the 19:10 clean run every step below came from the committed
+  `cache/llm/` in under a second, $0.00. If a step sits on its "Reading…" text, the cache missed: stop,
+  run the path once, reset, record again. (Live, Process all signups takes about a minute.)
+- Terminal beside the browser with `touch PAUSED` typed, not run. After recording: `rm PAUSED`.
 
-About 290 words of narration, right at 2:00 at a normal pace. Running long? Cut the follow-up beat
-first, then the research beat (both stay in the live version and the Q&A). If a page doesn't show a beat at 7:25, drop it rather than narrate over a gap.
+| Time | A clicks | On screen | D says |
+|---|---|---|---|
+| 0:00–0:11 | Start on Home. On "Here's our volunteer desk", click **1 Alex's story** in the tour strip. | "A volunteer desk that remembers what each person told us…" | "QWELL's operations lead places every volunteer by hand, so signups wait weeks for a reply, and Executive Director Clayton can't see who's stuck. Here's our volunteer desk." |
+| 0:11–0:26 | **Next: Signup →**, then scroll until "Latest change" fills the screen (do this after every Next). | AX-01 "About 40 minutes a week, on weekday evenings." → up to 40 min/week → Proofread the December newsletter (30 min) → a pending draft quoting Alex | "Alex signs up on November 2nd: editing, about 40 minutes a week. The desk remembers that, picks a 30-minute proofread, and drafts a personal reply quoting Alex. Without the desk, Alex waited eight days." |
+| 0:26–0:34 | **Next: First task done →** | AX-06 "I left comments in the draft." → "no open task fits; ops lead to find one"; a thank-you drafted | "November 17th: done. The desk drafts a thank-you, and since no open task fits, it asks the ops lead instead of promising more." |
+| 0:34–0:47 | **Next: Less time →** | AX-08 "I can probably do about 15 minutes a week for now." → up to 40 min/week → up to 15 min/week → a 15-minute task | "November 24th: a new job leaves Alex about 15 minutes a week, and nobody answered. The desk remembers: the ask drops from 40 minutes to 15, and the next task fits." |
+| 0:47–0:58 | **Next: Appeals paused →**, scroll down to the drafts. | AX-14 "Could you pause the fundraising emails for me for now?" → Fundraising appeals: allowed → suppressed; "Help QWELL finish the year strong … Not sent: fundraising appeals paused since Dec 8" | "December 8th: 'pause the fundraising emails.' The year-end appeal is held back, with the reason. Program updates continue, and nothing goes out until a person approves it." |
+| 0:58–1:02 | **Next: Event day →** | "AX-15: no facts recorded. Survey participation stays out of the relationship record." | "Alex mentions the research survey: the desk records nothing." |
+| 1:02–1:14 | **Next stop: Every signup →**, **Process all signups**, then **Next stop: Approvals →** | "Last run: 69 signups at the clock · … duplicates merged · 3 hand-offs · … · 1 held back"; Approvals: "… waiting for a person. Nothing leaves without Approve" | "Same steps for all 69 signups: one reply for the person who signed up twice, the paused volunteer held back, and every draft waiting for approval with its reason." |
+| 1:14–1:32 | **Next stop: Monday digest →**, scroll slowly from the tiles to "Needs you this week". | 14 Active · 2 Inactive · 65 Never activated; "Counts match GET /org/activation for this date"; SU-0044 → CRO; "10 people have waited more than 7 days for any reply (the oldest 96 days…)"; "Placed on the roster but never started" | "Clayton's Monday digest: counts straight from the system, checked on the page. Then where a person is needed, each with an owner: ten people waiting for any reply, the oldest for 96 days; two placed volunteers nobody followed up with; a business for the CRO." |
+| 1:32–1:43 | **Next stop: Gift notice (minimum demo) →**, **Use the Juniper Circle sample**, **Approve**, then **Use the Juniper Circle sample** again. | The row beside "Source, as pasted"; "Approved: 1 gift(s), total $250"; "duplicate of DEMO-017: not counted, no thank-you" | "The minimum demo: a gift notice becomes a row beside its source, and one thank-you. Paste it again: flagged as a duplicate, total still $250." |
+| 1:43–1:51 | **Next stop: Hand-offs & guardrails →**, **Screen the inbox** | "Possible crisis: a person replies now" (MSG024) with 988, The Trevor Project, Trans Lifeline, 911; "The agent never answers this message and drafts nothing" | "A possible crisis goes straight to a person, with 988, The Trevor Project and Trans Lifeline. The agent never answers it." |
+| 1:51–2:00 | Terminal: Enter on `touch PAUSED`. Browser: reload. Stop recording. | "Agents paused" in the header | "One file, PAUSED, stops the agent. A full run costs about a cent and a half, and a person approves every message." |
+
+About 295 words: 2:00 at a brisk, clear pace, with A clicking while D talks. Rehearse once with a timer.
+Running long: drop D's 0:26 line (A still presses **Next: First task done →**, then **Next: Less time →**
+straight away), then the 0:58 line. If a beat doesn't show on screen, skip it rather than narrate over a gap.
 
 ## 4-minute live version (only if we make the top 3, 8:20)
 
@@ -52,7 +61,7 @@ prepared below. One person talks, one drives.
 | 0:00–0:30 | Hook and Alex's signup, same words as the recording. If Claude is slow, keep talking: the user, the eight-day wait. |
 | 0:30–1:30 | Alex replay, slower: `first_task_done` → `availability_drop` (read the AX-08 quote aloud, show the before/after plan) → `appeals_paused` → Approvals: approve the program update, then open http://127.0.0.1:8787/outbox to show it as `recorded_not_sent` → `event_day` (AX-15: nothing stored). |
 | 1:30–2:20 | Home → Process all signups → Digest. Open http://127.0.0.1:8787/org/activation?as_of=2026-12-13 beside it: same counts. Walk "Needs you this week" and the next actions by owner role; Download Markdown; point at the "unverified estimate" labels. |
-| 2:20–2:50 | Hand-offs: crisis on top with the resources and no agent reply; SU-0044 → CRO; SU-0047 → approve the English draft, it goes out in Spanish (D17; T30 wires the translation at approval); SU-0031 → step-free or remote task. **Live planted case:** SU-0009 and SU-0038 get one draft between them in Approvals (backup: SU-0023's volunteer ask is suppressed until January). |
+| 2:20–2:50 | Hand-offs: press **Screen the inbox** ("Screened 34 inbox messages: 28 new hand-offs (1 possible crisis)"): the crisis card on top with 988, The Trevor Project, Trans Lifeline and 911, and no draft; below it, each hand-off under its owner (press and the partnership request → CEO, business and larger-gift mail → CRO, data requests → CTO/CFO); SU-0044 → CRO; SU-0047 → approve the English draft, it goes out in Spanish (D17; T30 wires the translation at approval); SU-0031 → step-free or remote task. **Live planted case:** SU-0009 and SU-0038 get one draft between them in Approvals (backup: SU-0023's volunteer ask is suppressed until January). |
 | 2:50–3:15 | Gifts: the minimum demo end to end; Export CSV → $250, one thank-you. |
 | 3:15–3:45 | Guardrails: `touch PAUSED` → ping refuses, nothing sent; `rm PAUSED`; `python shared/llm.py report` → $/call, then about $0.02 a month at 40 signups on Haiku 5.5 (SUBMISSION.md section 4). |
 | 3:45–4:00 | Close: "The ops lead could run this Monday: one command, a person approves every message, Clayton reads one digest." Take the prepared question (crisis or cost). |
@@ -79,12 +88,11 @@ prepared below. One person talks, one drives.
       and at Process all signups; `on`, right after a full rehearsal with the same `QWELL_MODEL`,
       replays the same responses instantly. If we use `on`, say so in SUBMISSION.md section 2.
 - [ ] Digest at `event_day` is as of 2026-12-13 and matches `GET /org/activation?as_of=2026-12-13` (D).
-- [ ] Hand-offs shows the inbox's crisis message on top, with the resources (C, T33).
-- [ ] Don't open the Export page until T36 is fixed (it shows `{items}` instead of the download buttons);
-      the Gifts page's Export CSV works.
+- [ ] Hand-offs: **Screen the inbox** puts the crisis card (MSG024) on top with the resources and no draft (C, T33).
+- [ ] Export page download buttons work (T36 fixed; checked 19:10).
 - [ ] Juniper Circle notice on the clipboard:
       `Dec 10, 2026. Juniper Circle gave $250 for volunteer training. Gift reference DEMO-017.`
-- [ ] Tabs in order: Home, Alex, Approvals, Digest, Hand-offs, Gifts. The PAUSED, ping and report
+- [ ] One browser tab: the Judge's tour strip's **Next stop** walks the order. The PAUSED, ping and report
       commands already in the terminal history.
 - [ ] Terminal font / browser zoom large enough to read; other tabs and notifications closed.
 - [ ] No API keys visible anywhere (terminal history, env dumps, screen share).
@@ -195,5 +203,7 @@ cache; `tools/check_data.py` passed), a fresh mock, `QWELL_MODEL=claude-haiku-5-
 - Works: the digest (counts match the API; hand-offs, the approval queue, the duplicate and the stalls), and the
   gift minimum demo (approve → $250 and one thank-you; paste again → "Already recorded", still $250; CSV total 250.00).
 - Found and fixed by 19:00: T39 (`--reset` now clears the Alex log), T41 (A: superseded offers come off the
-  queue with the reason), T33 (C: Hand-offs page with the inbox crisis on top). Still open at 19:00: T36
-  (Export page buttons, Colby). Re-check all of it at 7:25 (T08).
+  queue with the reason), T33 (C: Hand-offs page with the inbox crisis on top). T36 (Export page
+  buttons, Colby) was fixed by 19:10. Clean re-run at 19:10 for the narration script: every step instant from
+  the committed cache; paste again now reads "duplicate of DEMO-017: not counted, no thank-you". Re-check all of
+  it at 7:25 (T08).
