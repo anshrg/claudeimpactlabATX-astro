@@ -37,7 +37,7 @@ CSS = """<style>
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 0}
 .stat{background:var(--surface);border-radius:12px;padding:10px 16px;min-width:110px}
 .stat b{display:block;font-size:26px;font-weight:800;line-height:1.1}.stat span{font-size:13px;color:var(--muted);font-weight:700}
-.tourbtn{font-size:22px;padding:18px 34px;margin-top:18px}
+.tourbtn{display:inline-block;font-size:22px;padding:18px 34px;margin-top:18px}
 .check td{font-size:15px}.check td:first-child{font-weight:700;width:34%}
 .check td.ok{background:none;font-size:20px;color:#2E7D4F;font-weight:800;width:40px;text-align:center}
 .check tr.sec td{background:var(--surface);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}

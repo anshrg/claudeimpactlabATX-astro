@@ -87,7 +87,7 @@ footer.page{margin-top:28px;padding-top:14px;border-top:1px solid var(--line)}
  background:#ffffff26;margin-right:6px;font-size:12px}
 .tour a:hover{opacity:1}.tour a.on{opacity:1;background:var(--pink);color:#fff}.tour a.on .n{background:#ffffff40}
 .tour a.next{margin-left:auto;background:#fff;color:#24212B;opacity:1;padding:6px 16px;font-weight:800}
-[data-theme=dark] .tour{background:#000}
+[data-theme=dark] .tour{background:#000}[data-theme=dark] .tour a:not(.next){color:#EEEAF3}
 .guide{background:var(--card);border:2px solid var(--pink);border-radius:16px;margin:0 0 18px;box-shadow:0 6px 20px #E44B7E1a}
 .guide summary{cursor:pointer;padding:12px 20px;font-weight:800;font-size:17px;list-style:none;display:flex;gap:10px;align-items:center}
 .guide summary::-webkit-details-marker{display:none}
