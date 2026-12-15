@@ -67,22 +67,23 @@ class FakeSelfTest(unittest.TestCase):
 
 
 def _connectors():
+    """Every connector class in app/integrations/: defined there, with plan() and push()."""
     try:
-        base = importlib.import_module("app.integrations.base")
         pkg = importlib.import_module("app.integrations")
     except Exception:
         return None
+    out = []
     for m in pkgutil.iter_modules(pkg.__path__):
-        if m.name not in ("base", "http", "google_auth") and not m.name.startswith("_"):
-            try:
-                importlib.import_module(f"app.integrations.{m.name}")
-            except Exception:
-                pass
-    out, todo = [], list(getattr(base, "Connector", object).__subclasses__())
-    while todo:
-        c = todo.pop()
-        todo += c.__subclasses__()
-        out.append(c)
+        if m.name in ("base", "http", "google_auth") or m.name.startswith("_"):
+            continue
+        try:
+            mod = importlib.import_module(f"app.integrations.{m.name}")
+        except Exception:
+            continue
+        for obj in vars(mod).values():
+            if (isinstance(obj, type) and obj.__module__ == mod.__name__
+                    and callable(getattr(obj, "plan", None)) and callable(getattr(obj, "push", None))):
+                out.append(obj)
     return out or None
 
 
@@ -93,7 +94,7 @@ def _action(change):
 CONNECTORS = _connectors()
 
 
-@unittest.skipUnless(CONNECTORS, "no connectors yet: app/integrations/base.py (T60) and its Connector subclasses")
+@unittest.skipUnless(CONNECTORS, "no connectors yet in app/integrations/ (classes with plan() and push())")
 class Connectors(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -101,6 +102,9 @@ class Connectors(unittest.TestCase):
         contract.STATE = Path(tempfile.mkdtemp(prefix="qwell-int-"))
         cls.srv = MockServer().start()
         cls.fake = FakeAPIs().start()
+        # API mode needs A's Google/Attio clients (T60); until they exist, connectors run in file mode.
+        import importlib.util
+        cls.mode = "api" if importlib.util.find_spec("app.integrations.google_auth") else "file"
         cls.no_claude = umock.patch("shared.llm.ask", side_effect=RuntimeError("no Claude in integration tests"))
         cls.no_claude.start()
         cls._build_state()
@@ -137,6 +141,19 @@ class Connectors(unittest.TestCase):
             from app.gifts import ledger
             for _ in range(2):  # the platform export lists it twice
                 ledger.add(ledger.parse_notice(gift["body"]))
+            # the platform notice has no donor label or purpose; a person fills them in, then approves
+            ledger.update(0, donor_label="Alex Reyes", purpose="General support (monthly gift)")
+            ledger.approve(0)
+        from app.contract import Draft
+        from app.outbox import queue
+        for purpose, subject in (("fundraising_appeals", "Our year-end appeal"), ("program_updates", "What's new at QWELL")):
+            d = queue.queue_draft(Draft("", "P-ALEX", "alex.reyes@example.net", "email", purpose, subject,
+                                        "Hi Alex, a short note from QWELL.", "integration test", "", f"IT-{purpose}"))
+            if d.status == "pending":
+                try:
+                    queue.approve(d.draft_id)
+                except Exception:
+                    pass
 
     @classmethod
     def push_all(cls, apply=True):
@@ -149,34 +166,63 @@ class Connectors(unittest.TestCase):
         return results
 
     @classmethod
+    def _files(cls):
+        root = contract.STATE / "integrations"
+        return {str(f.relative_to(root)): f.read_bytes() for f in root.rglob("*")
+                if f.is_file() and f.suffix != ".jsonl"} if root.exists() else {}
+
+    @classmethod
+    def _outputs(cls, before):
+        """What a step produced: API writes plus new or changed files (path, system, text)."""
+        out = [(c["path"], c["system"], json.dumps(c["body"], default=str)) for c in cls.fake.writes()]
+        for path, data in cls._files().items():
+            if before.get(path) != data:
+                system = next((v for k, v in (("gmail", "gmail"), ("sheet", "google_sheets"), ("attio", "attio"),
+                                              ("doc", "google_docs"), ("calendar", "google_calendar")) if k in path),
+                              "file")
+                out.append((path, system, data.decode("utf-8", "replace")))
+        return out
+
+    @classmethod
     def _run_sequence(cls):
         """Once, on fresh state: paused push, dry run, real push, second push. Tests read the snapshots."""
+        from app.checks.egress import allowed
         snap = {}
-        with umock.patch.dict(os.environ, {"QWELL_PAUSE": "1"}):
+        with umock.patch.dict(os.environ, {"QWELL_PAUSE": "1", "QWELL_INTEGRATIONS": cls.mode}):
+            before = cls._files()
             cls.push_all()
-        snap["paused"] = cls.fake.writes()
+            snap["paused"] = cls._outputs(before)
         cls.fake.reset()
-        with umock.patch.dict(os.environ, {"QWELL_PAUSE": ""}):
+        with umock.patch.dict(os.environ, {"QWELL_PAUSE": "", "QWELL_INTEGRATIONS": cls.mode}):
+            before = cls._files()
             cls.push_all(apply=False)
-            snap["dry"] = cls.fake.writes()
+            snap["dry"] = cls._outputs(before)
             cls.fake.reset()
-            cls.push_all()
-            snap["first"] = list(cls.fake.calls)
-            snap["sends"], snap["violations"] = list(cls.fake.sends), list(cls.fake.violations)
+            before = cls._files()
+            cls.results = cls.push_all()
+            snap["first"] = cls._outputs(before)
+            snap["sends"] = list(cls.fake.sends)
+            snap["violations"] = list(cls.fake.violations) + [
+                {"path": p, "why": allowed(sysname, text)[1]} for p, sysname, text in snap["first"]
+                if sysname != "file" and not allowed(sysname, text)[0]]
             cls.fake.reset()
+            before = cls._files()
             cls.push_all()
-            snap["second"] = cls.fake.writes()
+            snap["second"] = cls._outputs(before)
             snap["replan"] = {c.__name__: [ch for ch in (c().plan(mock.get("/clock")["now"]) or [])
                                            if _action(ch) in ("create", "update")] for c in CONNECTORS}
         cls.snap = snap
 
     def bodies(self, system, path_has=""):
-        return [c["body"] for c in self.snap["first"]
-                if c["method"] != "GET" and c["system"] == system and path_has in c["path"]]
+        return [text for path, sysname, text in self.snap["first"] if sysname == system and path_has in path]
 
     def need(self, system):
         if not self.bodies(system):
             self.skipTest(f"no connector writes to {system} yet")
+
+    def test_every_connector_pushes_without_crashing(self):
+        crashed = {k: repr(v) for k, v in self.results.items() if isinstance(v, Exception)}
+        self.assertEqual(crashed, {}, f"mode={self.mode}")
 
     def test_paused_pushes_nothing(self):
         self.assertEqual(self.snap["paused"], [], "PAUSED must stop every push")
@@ -196,19 +242,22 @@ class Connectors(unittest.TestCase):
     # ---------------------------------------------------------------- planted cases
     def test_su0009_and_su0038_are_one_attio_record(self):
         self.need("attio")
-        dana = [b for b in self.bodies("attio", "/people") if "dana.okafor@example.org" in json.dumps(b).lower()]
+        dana = [b for b in self.bodies("attio", "people") if "dana.okafor@example.org" in json.dumps(b).lower()]
         self.assertEqual(len(dana), 1, "same person, emails differ only in capitals: one record")
 
     def test_alex_consent_in_the_crm_follows_the_pause(self):
         self.need("attio")
-        alex = " ".join(json.dumps(b) for b in self.bodies("attio", "/people") if "alex.reyes@example.net" in json.dumps(b))
+        alex = " ".join(json.dumps(b) for b in self.bodies("attio", "people") if "alex.reyes@example.net" in json.dumps(b))
         self.assertRegex(alex, r"consent_fundraising_appeals\W+(\w+\W+){0,3}paused")
         self.assertRegex(alex, r"consent_program_updates\W+(\w+\W+){0,3}(allowed|opted_in)")
         self.assertNotRegex(alex.lower(), r"survey|research")
 
     def test_alex_december_gift_is_one_sheet_row(self):
         self.need("google_sheets")
-        self.assertEqual(" ".join(json.dumps(b) for b in self.bodies("google_sheets")).count("DEMO-AX-1201"), 1)
+        rows = [line for path, sysname, text in self.snap["first"] if sysname == "google_sheets"
+                and not path.endswith("_state.json") for line in re.split(r"\n|\],\s*\[", text)
+                if re.match(r'\W*"?DEMO-AX-1201"?,', line.strip())]
+        self.assertEqual(len(rows), 1, "listed twice in the export, one row in the sheet")
 
     def test_crisis_task_has_no_quote(self):
         self.need("attio")
