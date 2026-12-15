@@ -8,7 +8,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 ## Board
 
 - [open] T01 | - | Confirm the track (tentatively 1) after the briefing | whole team
-- [done] T02 | anshrg | Owners A-E set in team/TEAM.md (E = 5th person, name TBD) | 
+- [done] T02 | anshrg | Owners A-E set in team/TEAM.md (E = Colby) | 
 - [done] T03 | anshrg | app/contract.py + fixtures/ + app/main.py page shell | 
 - [done] T04 | anshrg | Track 1 tasks + briefs below | 
 - [done] T05 | anshrg | ping OK on Opus 5.5 with anshrg's credentials | 

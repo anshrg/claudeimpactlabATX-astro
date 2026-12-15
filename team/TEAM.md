@@ -55,7 +55,7 @@ Each person also owns their own page file(s) in `app/views/`.
 | B | ochase10 | Core agent: memory + matching | `app/core/` (extract, memory, match, plan) |
 | C | Joohyun-Lee | Guardrails + planted cases + 6:50 audit | `app/checks/`, `tests/`, `app/views/handoffs.py` |
 | D | Lim-Stanley | Digest + demo + submission | `app/digest/`, `app/views/digest.py`, `team/DEMO.md`, `SUBMISSION.md` |
-| E | TBD (5th person) | Minimum demo + outbox + exports | `app/gifts/`, `app/outbox/`, `app/views/gifts.py`, `app/views/approvals.py` |
+| E | Colby (colby512) | Minimum demo + outbox + exports | `app/gifts/`, `app/outbox/`, `app/views/gifts.py`, `app/views/approvals.py` |
 | all | - | shared | `shared/`, `app/contract.py`, `fixtures/`, `requirements.txt`: change only with team agreement |
 
 ## Contracts  (first 15 minutes, before parallel work starts)
