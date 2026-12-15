@@ -63,7 +63,10 @@ class Egress(unittest.TestCase):
 
     def test_research_stays_out_of_the_relationship_record(self):
         ax15 = "No action needed. I just wanted to say I filled out the GREATER wellbeing survey."
-        self.no("attio", {"note": ax15}, "research stays out")
+        self.no("attio", {"note": ax15}, "relationship record")
+        ok, why = allowed("attio", {"email": "su0056@example.org", "skills": ["research", "fact-checking"],
+                                    "notes": [{"source_id": "SU-0056", "quote": "Research and fact-checking."}]})
+        self.assertTrue(ok, f"research as a skill is fine (T81): {why}")
         self.assertTrue(allowed("google_docs", {"digest": "Wellbeing research program: no change"})[0])
 
     def test_crisis_stays_with_a_person(self):

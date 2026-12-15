@@ -13,9 +13,9 @@ Refused, for every system:
   - an inbox sender's address (hand-offs use the message id), unless that address is a known person
   - a do-not-contact person's address
   - an address that isn't fake (example.com/.org/.net or *.example) or listed in QWELL_SANDBOX_EMAILS
-Refused for person records (attio, gmail, google_calendar, google_sheets): any mention of a survey
-or research. Research stays out of the relationship record (Alex's AX-15). The digest doc may name the
-research program.
+Refused for person records (attio, gmail, google_calendar, google_sheets): taking part in a survey or
+research study (B's app.core.privacy.participation, D23), e.g. Alex's AX-15. Research as a *skill*
+("Research and fact-checking", SU-0011/0016/0056) is fine (T81). The digest doc may name the program.
 
 Standard library only; no network. Data files are read once and stay on this machine.
 """
@@ -121,6 +121,15 @@ def _walk(x, keys, strings, dicts):
         _walk(asdict(x), keys, strings, dicts)
 
 
+def _participation(text):
+    """B's local participation rule (D23); if it can't load, fall back to the stricter word check."""
+    try:
+        from app.core.privacy import participation
+        return participation(text)
+    except Exception:
+        return bool(RESEARCH.search(text))
+
+
 def _sandbox():
     return {e.strip().lower() for e in os.environ.get("QWELL_SANDBOX_EMAILS", "").split(",") if e.strip()}
 
@@ -154,8 +163,8 @@ def allowed(system, payload):
         return False, "contains a member_ref (identifying; aggregate it on this machine instead)"
     if any(t in low for t in _survey_texts()):
         return False, "contains a survey answer's text; survey answers are never linked to a person"
-    if system in PERSON_SYSTEMS and RESEARCH.search(blob):
-        return False, "mentions a survey or research; research stays out of the relationship record"
+    if system in PERSON_SYSTEMS and _participation(blob):
+        return False, "mentions taking part in a survey or research; that stays out of the relationship record"
 
     for d in dicts:
         if "kind" in d and "owner_role" in d and (d.get("quote") or "").strip():
