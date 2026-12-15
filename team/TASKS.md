@@ -19,7 +19,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [done] T10 | Colby | MINIMUM DEMO: gift notice -> editable row -> approve -> CSV + thank-you; duplicate flagged | app/gifts/ledger.py + app/views/gifts.py (/gifts page); tested: paste, approve, re-paste flagged duplicate, CSV totals $250, one thank-you
 - [claimed] T11 | Colby | Approval queue + outbox: queue_draft / approve -> POST /outbox; merge same-day drafts | E
 - [done] T12 | ochase10 | Extract facts from messages (Claude): availability, skills, language, remote, pause | app/core/extract.py: rules first, then Claude; quotes verified; survey/platform -> []
-- [claimed] T13 | ochase10 | Memory + first-task matching with a stated reason (Alex: 40 min, editing) | B
+- [done] T13 | ochase10 | Memory + first-task matching with a stated reason (Alex: 40 min, editing) | app/core/memory.py + match.py: offer_for (pure) + record() -> /org/assignments
 - [claimed] T14 | ochase10 | Plan change on AX-08 (15 min/week) + follow-up at the agreed date + next step | B
 - [open] T15 | - | screen(): crisis / business / own-data / complaint / scam / Spanish / unsure -> Handoff | C
 - [done] T16 | Joohyun | may_contact(): per-purpose consent via /contact-preferences + DNC; SU-0023 pause | app/checks/consent.py may_contact()+check(); 14 tests in tests/test_consent.py (python -m unittest tests.test_consent); D09
