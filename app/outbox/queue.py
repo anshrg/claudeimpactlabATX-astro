@@ -314,6 +314,40 @@ def edit(draft_id: str, subject: str | None = None, body: str | None = None, to:
     return d
 
 
+def needs_attention(d: Draft, drafts=None) -> str:
+    """Why a pending draft should be read on its own before approving ("" = clean, safe to batch)."""
+    note = (d.note or "").lower()
+    if not d.to.strip():
+        return "no address yet"
+    if note.startswith("removed since queued"):
+        return "changed since it was queued"
+    if note.startswith("outbox") or "not reachable" in note or "not recorded" in note:
+        return "last approval failed"
+    if "warning" in note or "no consent" in note:
+        return "no consent on record"
+    if parts(d, drafts):
+        return "one message for several drafts"
+    if d.purpose == "fundraising_appeals":
+        return "fundraising appeal"
+    return ""
+
+
+def approve_many(draft_ids) -> dict:
+    """Bulk approve, one message at a time, each with its own consent re-check.
+    Only clean pending drafts are taken; anything else is skipped and left for a person."""
+    drafts = _all()
+    out = {"approved": [], "suppressed": [], "back_for_review": [], "skipped": []}
+    for did in draft_ids:
+        d = next((x for x in drafts if x.draft_id == did), None)
+        if d is None or d.status not in OPEN or needs_attention(d, drafts):
+            out["skipped"].append(did)
+            continue
+        r = approve(did)
+        key = {"approved": "approved", "suppressed": "suppressed"}.get(r.status, "back_for_review")
+        out[key].append(did)
+    return out
+
+
 def pending():
     return [d for d in _all() if d.status in OPEN]
 
