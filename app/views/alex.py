@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import html
 import json
+import sys
 from dataclasses import asdict
 
 from app import contract
@@ -42,7 +43,7 @@ def _fd(f):
 def plan_now(log):
     p = pipe.person(pipe.ALEX)
     mins = p.current("availability_minutes_per_week")
-    offer = next((o for o in contract.load("offers") if o.person_ref == pipe.ALEX and o.status == "proposed"), None)
+    offer = next((o for o in contract.load("offers") if o.person_ref == pipe.ALEX and o.status in ("proposed", "offered")), None)
     appeals = pipe.may_contact(p, "fundraising_appeals")
     updates = pipe.may_contact(p, "program_updates")
     return {
@@ -57,8 +58,48 @@ def plan_now(log):
 
 # ------------------------------------------------------------------ one jump
 
+def _draft_from(p, m, related_id=None):
+    """A Draft from one of B's plan messages (purpose/subject/body/why/related_id)."""
+    return pipe.queue_draft(pipe.make_draft(p, m["purpose"], m["subject"], m["body"], m["why"],
+                                            related_id or m.get("related_id", "")))
+
+
+def _replan_b(fn, p, log, new_facts):
+    """T24: B's plan.replan decides; this page records the offer and drafts the message."""
+    offers = [o for o in contract.load("offers") if o.person_ref == pipe.ALEX]
+    current = next((o for o in offers if o.status in ("proposed", "offered")), None)
+    r = fn(p, new_facts, tuple(log["done_opps"]), current)
+    if r.get("retire"):
+        contract.upsert("offers", r["retire"], "person_ref")
+    cause, o, drafts = r.get("cause"), r.get("offer"), []
+    mins = p.current("availability_minutes_per_week")
+    if o:
+        o.status = "proposed"
+        contract.upsert("offers", o, "person_ref")
+        intro = "Thank you for telling us your time has changed." if offers else "Thank you for signing up to help QWELL."
+        drafts.append(pipe.queue_draft(pipe.make_draft(
+            p, "volunteer_asks", f"A {o.minutes}-minute task, if you'd like it",
+            f"Hi Alex,\n\n{intro} {o.reason}\n\nWould you like it? Reply yes and we'll send it over. "
+            f"We'll check in on {o.follow_up_on}.",
+            f"{cause['source_id'] if cause else 'plan'}: {r.get('before')} -> {r.get('after')}; offer {o.opp_id} "
+            f"({o.minutes} min)", cause["source_id"] if cause else "")))
+    elif cause and cause["key"] == "availability_minutes_per_week":
+        drafts.append(pipe.queue_draft(pipe.make_draft(
+            p, "direct_reply", "Thanks for letting us know",
+            f"Hi Alex,\n\nThank you for telling us, and congratulations on the new job. We've updated your record: "
+            f"we'll only send you short jobs that fit about {mins} minutes a week, and nothing bigger. No need to reply.",
+            f"{cause['source_id']}: time now {mins} min/week; nothing open fits, so no new ask", cause["source_id"])))
+    return drafts
+
+
 def _replan(p, log, jump, ev_by_id, new_facts):
     """Re-offer if availability or skills changed, or a task was finished. Returns drafts created."""
+    fn = pipe._real("app.core.plan", "replan")
+    if fn:
+        try:
+            return _replan_b(fn, p, log, new_facts)
+        except Exception as e:
+            print(f"[alex] B replan raised {e!r}; using stand-in", file=sys.stderr)
     drafts = []
     offers = [o for o in contract.load("offers") if o.person_ref == pipe.ALEX]
     current = next((o for o in offers if o.status == "proposed"), None)
@@ -151,11 +192,13 @@ def jump(to):
         if ev["kind"] == "task_done":
             entry["finished"] = True
             for o in contract.load("offers"):
-                if o.person_ref == pipe.ALEX and o.status == "proposed":
+                if o.person_ref == pipe.ALEX and o.status in ("proposed", "offered"):
                     o.status = "done"
                     log["done_opps"].append(o.opp_id)
                     contract.upsert("offers", o, "person_ref")
+                    entry.setdefault("completed", []).append((asdict(o), ev["event_id"]))
     p = pipe.person(pipe.ALEX)
+    entry["drafts"] += [d.draft_id for d in _follow_ups(p, log, entry)]
     entry["drafts"] += [d.draft_id for d in _replan(p, log, entry, {}, entry["facts"])]
     pause = next((f for f in entry["facts"] if f["key"] == "contact_pause"), None)
     if pause:
@@ -173,6 +216,33 @@ def jump(to):
     log["jumps"].append(entry)
     _save(log)
     return ""
+
+
+def _follow_ups(p, log, entry):
+    """T24: thank-you + next step when a task is done; a check-in when the agreed date arrives (B's plan)."""
+    msg = pipe._real("app.core.plan", "follow_up_message")
+    due = pipe._real("app.core.plan", "follow_ups_due")
+    if not msg:
+        return []
+    drafts, seen = [], set(log.setdefault("followed_up", []))
+    try:
+        for od, ev_id in entry.get("completed", []):
+            m = msg(p, contract.Offer(**od), True, entry["clock"])
+            drafts.append(_draft_from(p, m, ev_id))
+            if m.get("next_offer"):
+                nxt = m["next_offer"]
+                nxt.status = "proposed"
+                contract.upsert("offers", nxt, "person_ref")
+        if due:
+            for o in due(entry["clock"]):
+                if o.person_ref != pipe.ALEX or o.opp_id in seen:
+                    continue
+                seen.add(o.opp_id)
+                log["followed_up"].append(o.opp_id)
+                drafts.append(_draft_from(p, msg(p, o, False, entry["clock"])))
+    except Exception as e:
+        print(f"[alex] B follow-ups raised {e!r}", file=sys.stderr)
+    return drafts
 
 
 def _because(k, facts):
