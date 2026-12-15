@@ -54,6 +54,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [open] T45 | - | T41 overlap: A already fixed superseded Alex offer drafts on the page side | for E (Colby): alex._supersede (commit 'T20: ... T41') marks pending Alex offer drafts rejected with a 'superseded: ...' note when plan.replan retires an offer or a task is done. Verified on a clean run. Only add a queue-side change if you need it for other people; please don't double-mark.
 - [open] T46 | - | Rules-only offer fallback gives everyone OPP-504 | for B: with Claude paused/cache-miss every signup gets 'Proofread the legal-help page'; diversify the rules match (skills/remote_ok/minutes) so SU-0042/SU-0031 still get distinct fitting tasks; done when paused process_signups yields >1 distinct opp_id
 - [open] T47 | - | Demo runs on QWELL_LLM_CACHE=fallback after a warm full pass | for A: from a fresh clone run Process all signups + Alex replay once, confirm all cache hits in llm.py report, record with fallback mode
+- [open] T48 | - | SUBMISSION.md: clear stale TODOs | for D: team name; line 17 (crisis/scam inbox now in app via Hand-offs > Screen the inbox); line 59 test count 49; line 90 T26 done; line 116 model = Haiku 5.5 per D14; recording link; judged tag at 7:50
 
 ## Briefs
 
