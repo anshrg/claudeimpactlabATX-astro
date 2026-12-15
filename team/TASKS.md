@@ -45,6 +45,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [open] T36 | - | Export page shows a literal {items}: no CSV download buttons | for E: app/views/export.py line 28, the last string in render()'s return is missing its f prefix: '<code>state/exports/</code>.</p><table>{items}</table></div>' -> add f. Found in D's fresh-clone dry run at 19:00. SUBMISSION.md section 7 points at these buttons.
 - [open] T37 | - | Import platform gift export into ledger; DEMO-AX-1201 flagged duplicate, one thank-you via approval queue | E: app/gifts/, app/views/gifts.py
 - [open] T38 | - | Large/unusual gifts raise a large_gift Handoff to a person (CFO/CEO), not just a thank-you | E: app/gifts/
+- [open] T39 | - | app.main --reset leaves state/_a_alex.json: Alex page shows stale history after a clean start | for A: contract.reset() only clears the contract kinds, so after 'python -m app.main --reset' + a fresh mock, the Alex page still shows the previous run's jumps (AX-06 changes at clock Nov 2) and makes no new drafts until its own Reset is clicked. Suggest main --reset also unlinks state/_a_*.json (or calls alex.reset()). DEMO.md checklist now says to click the Alex page's Reset as a workaround.
 
 ## Briefs
 
