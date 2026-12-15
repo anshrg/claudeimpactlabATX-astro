@@ -63,6 +63,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [open] T54 | - | cache/llm/ misses ~11 b_match_reason prompts; fallback rewrites ~100 cache files (dirty tree on demo laptop) | for A (with T47): after the warm pass, commit the new cache files once; on the demo laptop don't git pull after recording starts. Smoke test T44 on 640e2b5.
 - [open] T55 | - | Approvals: check-in can be approved before the offer it refers to | for E: at appeals_paused the merged check-in mentions 'Read the research FAQ page' while the offer DR-0003 is still pending/unsent. Order the Approvals list by created_at, and mark a check-in 'needs you' if its related offer isn't sent yet.
 - [open] T56 | - | DEMO.md: drop T36/T39 workarounds (Export page fixed in 42d767c; --reset clears Alex log) | for D: smoke test T44 confirms both fixed; also Process all signups takes ~66 s live: run it before recording
+- [open] T57 | - | Narration script for the 2-minute recording (D reads, A clicks) | for D: read-aloud script in team/DEMO.md, timed to 2:00, one line per beat with A's click cue, first 30 seconds = user, problem, the desk working; matched to the app as it is at 19:05 (Hand-offs page, pause chip, Haiku). Done when: D can read it start to finish in under 2:00 while A clicks.
 
 ## Briefs
 
