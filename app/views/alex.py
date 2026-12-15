@@ -373,7 +373,7 @@ WATCH = {"start": "Alex signs up offering editing, ~40 min a week. Watch: a firs
          "first_task_done": "Alex finishes the proofread. Watch: completion recorded, a thank-you + a next step that fits.",
          "availability_drop": "Alex's time drops. Watch: the plan changes from 40 to 15 min/week; the old ask is withdrawn.",
          "appeals_paused": "Alex pauses fundraising emails. Watch: the year-end appeal is blocked; program updates still go.",
-         "event_day": "Alex mentions a survey. Watch: nothing is recorded; research stays out of the relationship."}
+         "event_day": "Alex mentions the anonymous survey. Watch: we save nothing. Taking part in research is never tied to a person's record."}
 EXPLAIN = {"start": "Alex's signup was read, their time and skills remembered, and a first task that fits was drafted "
                     "with a reason that quotes their own words. It waits for a person to approve it.",
            "first_task_done": "Alex finished their task: we record it, draft a thank-you and offer one next step "

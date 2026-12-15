@@ -7,6 +7,7 @@ Pages are discovered from app/views/*.py (see app/contract.py for the interface)
 page never edits this file. Each view's render() returns an HTML fragment; post() handles forms.
 """
 import html
+import json
 import importlib
 import os
 import pkgutil
@@ -23,6 +24,14 @@ os.environ.setdefault("QWELL_MODEL", "claude-haiku-5-5")
 
 PORT = 8800
 CSS = """
+/* single "do this now" bar + the one button to press (pulses) */
+.donow{display:flex;gap:14px;align-items:center;background:var(--card);border:3px solid var(--pink);border-radius:16px;
+ padding:12px 20px;margin:0 0 18px;box-shadow:0 6px 20px #E44B7E22}
+.donow .step{background:var(--pink);color:#fff;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:800;white-space:nowrap}
+.donow .hand{font-size:28px}.donow .act{font-size:20px;font-weight:800;line-height:1.3}.donow .read{font-size:15px;color:var(--muted);margin-top:2px}
+@keyframes qpulse{0%{box-shadow:0 0 0 0 #E44B7Ecc}70%{box-shadow:0 0 0 14px #E44B7E00}100%{box-shadow:0 0 0 0 #E44B7E00}}
+.do-this{animation:qpulse 1.4s infinite;outline:3px solid #E44B7E;outline-offset:3px;position:relative}
+
 :root{--ink:#24212B;--muted:#24212Bb8;--pink:#E44B7E;--surface:#F5F1EC;--line:#E6E0D9;
  --lav:#D1C4EB;--rose:#E7C2D8;--blush:#FABFC5;--peach:#FFD6B6;--butter:#FFEFC2;
  --card:#fff;--bg:#F5F1EC;--head:#fffffff0;--on-ink:#fff;--crisis-bg:#FFF5F8;--crisis-ink:#9C1046;
@@ -186,17 +195,72 @@ def tour_strip(active):
     return f'<nav class=tour><span class=lbl>Judge\'s tour</span>{steps}{nxt_html}</nav>'
 
 
+def _alex_done():
+    try:
+        import json as _j
+        log = _j.loads((contract.STATE / "_a_alex.json").read_text())
+        return any(j.get("to") == "event_day" for j in log.get("jumps", []))
+    except Exception:
+        return False
+
+
+def _has_signup_drafts():
+    try:
+        return any(d.person_ref.startswith("SU-") for d in contract.load("drafts"))
+    except Exception:
+        return False
+
+
+NEXT = "Next stop"
+
+
+def do_now(active):
+    """ONE thing to do on this page: (step label, button text to press or None, instruction, what to read)."""
+    alex_done, batch_done = _alex_done(), _has_signup_drafts()
+    if active == "home":
+        if not alex_done:
+            return ("Start here", "Start the 60-second tour", "Click <b>▶ Start the 60-second tour</b>.", "")
+        if not batch_done:
+            return ("Stop 2 of 6", "Process all signups", "Click <b>Process all signups</b> (takes a few seconds).",
+                    "It runs every signup through the same steps as Alex.")
+        return ("Stop 2 of 6", NEXT, "Click <b>Next stop: Approvals →</b> (top right).",
+                "Read the summary line: drafts made, duplicates merged, hand-offs to a person.")
+    if active == "alex":
+        if not alex_done:
+            return ("Stop 1 of 6", "Play the whole story", "Click <b>▶ Play the whole story</b>.",
+                    "Then read the pink box: Alex's own words, and how the plan changed.")
+        return ("Stop 1 of 6", NEXT, "Read the pink box, then click <b>Next stop: Every signup →</b> (top right).",
+                "<b>40 → 15 min/week</b> because Alex said so · the year-end appeal is <b>blocked</b> · nothing is sent without Approve.")
+    if active == "approvals":
+        if not batch_done:
+            return ("Stop 3 of 6", NEXT, "Nothing here yet. Click <b>Every signup</b> in the tour bar, then <b>Process all signups</b>.", "")
+        return ("Stop 3 of 6", "Approve", "Click <b>Approve</b> on any draft.",
+                "Its status becomes <b>recorded, not sent</b>. Suppressed drafts say why (paused, opted out).")
+    if active == "digest":
+        return ("Stop 4 of 6", NEXT, "Just read, then click <b>Next stop →</b>.",
+                "<b>Needs you this week</b>: the only things Clayton has to handle. Counts come from the API, not from Claude.")
+    if active == "gifts":
+        return ("Stop 5 of 6", "Use the Juniper Circle sample", "Click <b>Use the Juniper Circle sample</b>, then <b>Read the notice</b>, then <b>Approve</b>.",
+                "Do it twice: the second one is flagged <b>duplicate</b> and the total stays <b>$250</b>.")
+    if active == "handoffs":
+        return ("Stop 6 of 6", "Screen the inbox", "Click <b>Screen the inbox</b>.",
+                "A crisis message goes to a person with 988 / Trevor / Trans Lifeline. The agent never replies to it.")
+    if active == "export":
+        return ("Extra", "people.csv", "Click any <b>.csv</b> to download.", "Plain CSV: opens in a spreadsheet, Mailchimp or Attio.")
+    return None
+
+
 def guide(active):
-    g = GUIDE.get(active)
+    g = do_now(active)
     if not g:
         return ""
-    step, see, click, proves = g
-    chips = "".join(f'<span class="chip {c}">{html.escape(t)}</span>' for c, t in proves)
-    return (f'<details class=guide open><summary><span class=step>{step}</span>What you\'re looking at'
-            f'<span class=hint>click to hide</span></summary><div class=rows>'
-            f'<div class=k>What you see</div><div>{see}</div>'
-            f'<div class=k>Click this</div><div>{click}</div>'
-            f'<div class=k>Proves</div><div>{chips}</div></div></details>')
+    step, target, click, read = g
+    js = ("<script>addEventListener('DOMContentLoaded',()=>{const t=%s;if(!t)return;"
+          "const el=[...document.querySelectorAll('main button,main a.btn,main input[type=submit],nav.tour a.next')]"
+          ".find(b=>(b.textContent||b.value||'').includes(t)&&!b.disabled);if(el)el.classList.add('do-this');});</script>"
+          % json.dumps(target or ""))
+    return (f'<div class=donow><span class=step>{step}</span><span class=hand>👉</span>'
+            f'<div><div class=act>{click}</div>' + (f'<div class=read>{read}</div>' if read else "") + f"</div></div>{js}")
 
 
 def shell(active, body):

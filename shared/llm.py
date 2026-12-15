@@ -229,7 +229,11 @@ if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "report"
     if cmd == "ping":
         os.environ["QWELL_LLM_CACHE"] = "off"  # a ping must prove the credentials, never hit the cache
-        text, usage = ask("Reply with the single word: ready", tag="ping", max_tokens=1000, return_usage=True)
+        try:
+            text, usage = ask("Reply with the single word: ready", tag="ping", max_tokens=1000, return_usage=True)
+        except Paused as e:  # T53: on camera, say it plainly; no traceback
+            print(f"PAUSED: {e}")
+            sys.exit(1)
         print(text, usage)
     elif cmd == "report":
         report()
