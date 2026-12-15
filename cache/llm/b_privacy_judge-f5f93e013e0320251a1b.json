@@ -1,0 +1,14 @@
+{
+ "text": "{\"label\": \"participation\"}",
+ "usage": {
+  "ts": "2026-12-14T19:21:08",
+  "who": "ochase10",
+  "tag": "b_privacy_judge",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 183,
+  "output_tokens": 11,
+  "cost_usd": 2.4e-05,
+  "seconds": 0.46,
+  "stop_reason": "end_turn"
+ }
+}
