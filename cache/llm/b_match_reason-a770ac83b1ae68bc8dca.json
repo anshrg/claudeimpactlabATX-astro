@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Nov 24 that you \"have a truck and can haul tables and supplies,\" which makes setting up the welcome table on Sat Dec 19 a natural fit for you.",
+ "usage": {
+  "ts": "2026-12-14T19:20:19",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 275,
+  "output_tokens": 59,
+  "cost_usd": 5.7e-05,
+  "seconds": 0.57,
+  "stop_reason": "end_turn"
+ }
+}

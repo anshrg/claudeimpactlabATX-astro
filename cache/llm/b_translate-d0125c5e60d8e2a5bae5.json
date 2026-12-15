@@ -1,0 +1,14 @@
+{
+ "text": "{\"subject\": \"Una primera tarea que encaja: traducir el folleto de la reuni\u00f3n de enero al espa\u00f1ol\", \"body\": \"Hola Marisol,\\n\\nGracias otra vez por inscribirte como voluntaria en QWELL. Todav\u00eda no te hemos encontrado una primera tarea, as\u00ed que aqu\u00ed tienes una. El 8 de noviembre nos dijiste: \\\"Puedo traducir folletos y ayudar en eventos,\\\" as\u00ed que traducir al espa\u00f1ol el folleto de la reuni\u00f3n de enero, desde casa y en unos 30 minutos, encaja bien.\\n\\n\u00bfTe gustar\u00eda? Solo responde s\u00ed y te enviamos los detalles. Te escribiremos de nuevo el 2026-12-21.\\n\\nDe QWELL. Responde STOP para dejar de recibir solicitudes de voluntariado.\"}",
+ "usage": {
+  "ts": "2026-12-14T19:20:26",
+  "who": "anshrg",
+  "tag": "b_translate",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 433,
+  "output_tokens": 982,
+  "cost_usd": 0.000534,
+  "seconds": 4.35,
+  "stop_reason": "end_turn"
+ }
+}

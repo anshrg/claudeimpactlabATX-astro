@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Dec 9 \"Tabling at events and talking to strangers,\" and this sign-in table at the East Austin meetup on Wed Dec 16 is exactly that, with a chance to greet people as they arrive.",
+ "usage": {
+  "ts": "2026-12-14T19:20:21",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 273,
+  "output_tokens": 73,
+  "cost_usd": 6.4e-05,
+  "seconds": 0.74,
+  "stop_reason": "end_turn"
+ }
+}
