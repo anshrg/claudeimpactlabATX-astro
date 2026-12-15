@@ -1,0 +1,14 @@
+{
+ "text": "[\n  {\"key\": \"skills\", \"value\": [\"event setup\", \"greeting people\"], \"quote\": \"Event setup and greeting people.\"},\n  {\"key\": \"interest\", \"value\": \"volunteer days and meetups\", \"quote\": \"Volunteer days and meetups.\"},\n  {\"key\": \"paused_until\", \"value\": \"2027-01-01\", \"quote\": \"Asked us to wait until January\"},\n  {\"key\": \"contact_pause\", \"value\": \"volunteer_asks\", \"quote\": \"not to send volunteer asks before then\"}\n]",
+ "usage": {
+  "ts": "2026-12-14T18:43:59",
+  "who": "Stanley",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 603,
+  "output_tokens": 661,
+  "cost_usd": 0.000391,
+  "seconds": 3.02,
+  "stop_reason": "end_turn"
+ }
+}

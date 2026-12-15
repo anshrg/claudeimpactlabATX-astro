@@ -87,24 +87,33 @@ Gibson gets one Monday digest, with counts that match the data, showing exactly 
 
 ## 4. What it costs after the free credits
 
-Measured: tokens per call come from our own runs (`cache/llm/*.json` usage, Claude Opus 5.5), priced with the
-list prices in `shared/llm.py`. Monthly figures are **estimates** built on those measurements.
+Measured: tokens per call come from our own runs (the usage logged by `shared/llm.py` and kept with each
+cached response), priced with the list prices in `shared/llm.py`. At 18:44 we ran the same 16 messages
+(9 of Alex's, 7 planted signups), 3 task reasons and the digest summary on both models. Monthly figures
+are **estimates** built on those measurements.
 
-| Step | Claude call | Input / output tokens per call | Opus 5.5 per call | Haiku 5.5 per call |
-|---|---|---|---|---|
-| Read a signup or an email for facts | `b_extract` | 571 / 461 | $0.0115 | $0.0003 |
-| One-sentence reason a task fits | `b_match_reason` | 266 / 437 | $0.0098 | $0.0002 |
-| Digest summary paragraph (optional) | `digest_summary` | 843 / 787 | $0.0191 | $0.0005 |
-| Gift notice fields the rules miss | `gift_parse` | not measured (rules usually find every field) | | |
+| Step | Claude call | Opus 5.5: tokens in / out, cost per call | Haiku 5.5: tokens in / out, cost per call |
+|---|---|---|---|
+| Read a signup or an email for facts | `b_extract` | 571 / 461, $0.0115 | 567 / 400, $0.00026 |
+| One-sentence reason a task fits | `b_match_reason` | 255–266 / 234–437, $0.006–0.010 | 257 / 64, $0.00006 |
+| Digest summary paragraph (optional) | `digest_summary` | 843 / 787, $0.019 | 757 / 1,165, $0.0007 |
+| Gift notice fields the rules miss | `gift_parse` | not measured (the rules usually find every field) | not measured |
 
 - Example monthly volume: 40 signups, 20 emails from volunteers, 4 Monday digests, 60 gift notices.
-- Model or models used, and why: Claude Opus 5.5 tonight (the pack's default) for the most careful reading of
-  people's own words. TODO: rerun the Alex replay on `QWELL_MODEL=claude-haiku-5-5`; if it still reads AX-08
-  as 15 minutes a week and AX-15 as no facts, switch, which cuts the cost about 40 times.
-- Tokens per run, measured: about 1,300 input and 900 output tokens per signup (facts plus the reason).
-- AI cost per month (estimate): about **$1.20 on Opus 5.5** (40 × $0.021 + 20 × $0.0115 + 4 × $0.019,
-  plus up to $0.60 if every gift notice needed Claude), or **about $0.03 on Haiku 5.5**. Repeat calls come
-  from the cache and cost nothing.
+- Model or models used, and why: **Claude Haiku 5.5** (`QWELL_MODEL=claude-haiku-5-5`) is our recommendation.
+  In the side-by-side test it found every planted fact Opus 5.5 found: Alex's 40 minutes and then 15 minutes a
+  week (AX-01, AX-08, AX-19), the fundraising pause that keeps program updates (AX-14), nothing from the survey
+  mention (AX-15), SU-0023's pause until January, SU-0024's "no extra donation emails", SU-0031's access need,
+  SU-0042's remote-only, SU-0047's Spanish. All its task reasons passed the number-and-quote check, and its
+  digest summary passed the number check. The differences were in how it worded interests, and it read
+  SU-0001's "Small things online when I have time" as remote-only. It was also about twice as fast (2 seconds
+  per message instead of 5). Rules, not the model, handle availability, fundraising pauses and the survey skip.
+  TODO (team): confirm the model for the recorded demo; Opus 5.5 is `shared/llm.py`'s default.
+- Tokens per run, measured: per signup (facts plus a task reason) about 820 input and 460 output tokens on
+  Haiku 5.5, about 830 input and 700 to 900 output on Opus 5.5.
+- AI cost per month (estimate): **about $0.02 on Haiku 5.5** (40 × $0.0003 + 20 × $0.00026 + 4 × $0.0007),
+  under $0.05 even if every gift notice needed Claude. On Opus 5.5 it would be about $1.15 (under $1.90 with
+  every gift notice). Repeat calls come from the cache and cost nothing.
 - Hosting and software per month: $0. Standard-library Python on any laptop; no paid services.
 - Volunteer minutes per month (estimate, unverified): about 1 to 2 minutes to read and approve each draft
   (about 60 drafts a month at this volume) and 10 minutes for Clayton's weekly digest. Measure it in the pilot.

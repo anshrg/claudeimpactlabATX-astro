@@ -1,0 +1,14 @@
+{
+ "text": "14 people are active and 65 have not started. Last week, 5 people signed up on the website, 7 signed volunteer agreements, and 2 first tasks were offered, but none were completed and no one contributed. Needs a person this week: a duplicate and several stalls, mostly with the ops lead, none urgent.",
+ "usage": {
+  "ts": "2026-12-14T18:44:19",
+  "who": "Stanley",
+  "tag": "digest_summary",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 757,
+  "output_tokens": 1165,
+  "cost_usd": 0.000658,
+  "seconds": 5.21,
+  "stop_reason": "end_turn"
+ }
+}

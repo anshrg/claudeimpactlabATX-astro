@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Oct 19 you're up for \"Data entry and phone calls\", so entering November reward stock counts from partner emails is a great fit, and you can do it from home in about 20 minutes.",
+ "usage": {
+  "ts": "2026-12-14T18:44:02",
+  "who": "Stanley",
+  "tag": "b_match_reason",
+  "model": "claude-opus-5-5",
+  "input_tokens": 247,
+  "output_tokens": 234,
+  "cost_usd": 0.005668,
+  "seconds": 2.45,
+  "stop_reason": "end_turn"
+ }
+}

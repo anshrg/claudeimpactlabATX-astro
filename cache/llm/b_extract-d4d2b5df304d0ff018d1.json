@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"contact_pause\", \"value\": \"fundraising_appeals\", \"quote\": \"pause the fundraising emails for me for now\"},\n  {\"key\": \"giving_interest\", \"value\": \"wants to give more later if able\", \"quote\": \"I'll reach out if I can do more\"},\n  {\"key\": \"interest\", \"value\": \"program updates and newsletter\", \"quote\": \"I'd still really like to get the program updates and the newsletter\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:43:51",
+  "who": "Stanley",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 563,
+  "output_tokens": 554,
+  "cost_usd": 0.000333,
+  "seconds": 2.62,
+  "stop_reason": "end_turn"
+ }
+}

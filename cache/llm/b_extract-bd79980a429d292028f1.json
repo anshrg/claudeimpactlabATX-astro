@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"skills\", \"value\": [\"bilingual\", \"translation\"], \"quote\": \"Bilingual, English and Spanish. I translate for my job.\"},\n  {\"key\": \"remote_only\", \"value\": true, \"quote\": \"Small things online when I have time.\"},\n  {\"key\": \"interest\", \"value\": \"Spanish-language outreach\", \"quote\": \"Spanish-language outreach.\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:43:56",
+  "who": "Stanley",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 548,
+  "output_tokens": 480,
+  "cost_usd": 0.000295,
+  "seconds": 2.23,
+  "stop_reason": "end_turn"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"skills\", \"value\": [\"editing\"], \"quote\": \"I left comments in the draft\"},\n  {\"key\": \"interest\", \"value\": \"more draft editing and proofreading\", \"quote\": \"Happy to do more like it.\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:43:45",
+  "who": "Stanley",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 580,
+  "output_tokens": 285,
+  "cost_usd": 0.0002,
+  "seconds": 1.84,
+  "stop_reason": "end_turn"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "text": "[]",
+ "usage": {
+  "ts": "2026-12-14T18:43:54",
+  "who": "Stanley",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 541,
+  "output_tokens": 35,
+  "cost_usd": 7.2e-05,
+  "seconds": 0.62,
+  "stop_reason": "end_turn"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Nov 24 that \"Short editing jobs are still perfect,\" and this proofreading task takes about 15 minutes from home, so it fits the time you have.",
+ "usage": {
+  "ts": "2026-12-14T18:44:12",
+  "who": "Stanley",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 262,
+  "output_tokens": 55,
+  "cost_usd": 5.4e-05,
+  "seconds": 0.61,
+  "stop_reason": "end_turn"
+ }
+}

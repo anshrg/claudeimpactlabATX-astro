@@ -1,0 +1,14 @@
+{
+ "text": "[{\"key\": \"giving_interest\", \"value\": \"may give more at the end of the year, not now\", \"quote\": \"I might be able to give more at the end of the year\"}]",
+ "usage": {
+  "ts": "2026-12-14T18:43:49",
+  "who": "Stanley",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 526,
+  "output_tokens": 284,
+  "cost_usd": 0.000195,
+  "seconds": 1.78,
+  "stop_reason": "end_turn"
+ }
+}

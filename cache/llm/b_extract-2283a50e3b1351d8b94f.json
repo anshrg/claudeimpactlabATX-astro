@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"skills\", \"value\": [\"flutter\", \"social media\"], \"quote\": \"I can help with Flutter apps, social media.\"},\n  {\"key\": \"interest\", \"value\": \"events\", \"quote\": \"Anything with events.\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:44:08",
+  "who": "Stanley",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 538,
+  "output_tokens": 273,
+  "cost_usd": 0.00019,
+  "seconds": 1.48,
+  "stop_reason": "end_turn"
+ }
+}

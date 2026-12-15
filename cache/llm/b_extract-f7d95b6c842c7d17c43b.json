@@ -1,0 +1,14 @@
+{
+ "text": "[\n  {\"key\": \"skills\", \"value\": [\"editing\"], \"quote\": \"Editing.\"},\n  {\"key\": \"availability_minutes_per_week\", \"value\": 40, \"quote\": \"About 40 minutes a week\"},\n  {\"key\": \"interest\", \"value\": \"newsletter or grant writing editing\", \"quote\": \"the newsletter or grant writing would be a great fit\"}\n]",
+ "usage": {
+  "ts": "2026-12-14T18:43:43",
+  "who": "Stanley",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 615,
+  "output_tokens": 395,
+  "cost_usd": 0.000259,
+  "seconds": 1.95,
+  "stop_reason": "end_turn"
+ }
+}

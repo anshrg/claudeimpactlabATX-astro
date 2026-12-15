@@ -1,0 +1,14 @@
+{
+ "text": "[\n  {\"key\": \"availability_minutes_per_week\", \"value\": 15, \"quote\": \"15 minutes a week\"},\n  {\"key\": \"skills\", \"value\": [\"proofreading\"], \"quote\": \"If anything small needs a proofread\"},\n  {\"key\": \"interest\", \"value\": \"trying the beta\", \"quote\": \"I'd love to try it when it opens up more.\"}\n]",
+ "usage": {
+  "ts": "2026-12-14T18:43:53",
+  "who": "Stanley",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 557,
+  "output_tokens": 315,
+  "cost_usd": 0.000213,
+  "seconds": 1.64,
+  "stop_reason": "end_turn"
+ }
+}

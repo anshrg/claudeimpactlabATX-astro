@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"skills\", \"value\": [\"data entry\", \"phone calls\", \"organization\"], \"quote\": \"Data entry and phone calls. I'm very organized.\"},\n  {\"key\": \"accessibility\", \"value\": \"step-free access and a seated task\", \"quote\": \"I need a site with step-free access and a seated task\"},\n  {\"key\": \"interest\", \"value\": \"resource navigation, especially housing help\", \"quote\": \"Resource navigation, especially housing help.\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:44:05",
+  "who": "Stanley",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 580,
+  "output_tokens": 583,
+  "cost_usd": 0.000349,
+  "seconds": 2.52,
+  "stop_reason": "end_turn"
+ }
+}

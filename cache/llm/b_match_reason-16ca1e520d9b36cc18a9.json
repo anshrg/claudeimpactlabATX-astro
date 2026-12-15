@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Oct 30 that you like \"Proofreading and spreadsheets,\" and this sign-up sheet for January volunteer day is a quick remote job from home that puts your spreadsheet skills to work.",
+ "usage": {
+  "ts": "2026-12-14T18:44:13",
+  "who": "Stanley",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 256,
+  "output_tokens": 69,
+  "cost_usd": 6e-05,
+  "seconds": 0.71,
+  "stop_reason": "end_turn"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "text": "[\n  {\"key\": \"skills\", \"value\": [\"proofreading\", \"spreadsheets\"], \"quote\": \"Proofreading and spreadsheets.\"},\n  {\"key\": \"remote_only\", \"value\": true, \"quote\": \"I can only do small one-off tasks online\"},\n  {\"key\": \"interest\", \"value\": \"whatever QWELL needs most\", \"quote\": \"Whatever you need most.\"}\n]",
+ "usage": {
+  "ts": "2026-12-14T18:44:07",
+  "who": "Stanley",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 614,
+  "output_tokens": 379,
+  "cost_usd": 0.000251,
+  "seconds": 1.79,
+  "stop_reason": "end_turn"
+ }
+}
