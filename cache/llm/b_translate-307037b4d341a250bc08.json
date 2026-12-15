@@ -1,0 +1,14 @@
+{
+ "text": "{\"subject\": \"Una primera tarea a tu medida: traducir el folleto del evento\", \"body\": \"Hola, Luc\u00eda:\\n\\nGracias por inscribirte para hacer voluntariado con QWELL. Traducir el folleto del evento del December 16 te tomar\u00e1 unos 30 minutos, desde casa.\\n\\n\u00bfTe gustar\u00eda hacerlo? Solo responde s\u00ed. Nos pondremos en contacto contigo el 2026-11-27.\\n\\nDe parte de QWELL. Responde STOP para dejar de recibir solicitudes de voluntariado.\"}",
+ "usage": {
+  "ts": "2026-12-14T18:48:04",
+  "who": "ochase10",
+  "tag": "b_translate",
+  "model": "claude-opus-5-5",
+  "input_tokens": 335,
+  "output_tokens": 850,
+  "cost_usd": 0.01834,
+  "seconds": 7.87,
+  "stop_reason": "end_turn"
+ }
+}
