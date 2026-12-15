@@ -335,6 +335,10 @@ def localized(d: Draft):
     """The subject/body to record, or None (the draft stays pending with a note) when the person
     reads another language and no translation could be made: never send them untranslated English."""
     m = outgoing(d)
+    if m.get("lang", "en") == "en" and reader_language(d) != "en":
+        # B's memory has no language fact yet, but the signup is in another language (T90): hold.
+        m = dict(m, lang=reader_language(d), translated=False,
+                 note="no language fact in memory yet, so no translation was made")
     if m.get("lang", "en") == "en" or m.get("translated"):
         return m
     name = language_name(m.get("lang"))
@@ -370,8 +374,71 @@ def edit(draft_id: str, subject: str | None = None, body: str | None = None, to:
     return d
 
 
+_SIGNUP_LANG = {}
+
+
+def reader_language(d: Draft) -> str:
+    """The language this person reads, with no Claude call: B's remembered language fact, else the
+    local Spanish rule run on their signup's own words (the fact only exists after extraction ran)."""
+    try:
+        from app.core.language import language_for
+        lang = language_for(d.person_ref)
+    except Exception:
+        lang = "en"
+    if lang != "en":
+        return lang
+    ref = d.person_ref or ""
+    if ref not in _SIGNUP_LANG:
+        guess = "en"
+        if ref.startswith("SU-"):
+            try:
+                from app.core.extract import _rule_spanish
+                s = mock.get(f"/org/signups/{ref}")
+                text = "\n".join(str(s.get(k) or "") for k in (
+                    "skills_free_text", "availability_free_text", "interests_free_text"))
+                guess = "es" if _rule_spanish(text) else "en"
+            except Exception:
+                return "en"  # not cached: try again next time
+        _SIGNUP_LANG[ref] = guess
+    return _SIGNUP_LANG[ref]
+
+
+def _cached_translation(d: Draft, lang: str) -> bool:
+    """True if B's translation cache already holds this exact text (read only, never calls Claude)."""
+    try:
+        import hashlib
+        from app.core.language import _load
+        key = hashlib.sha1(f"{lang}\n{d.subject}\n{d.body}".encode()).hexdigest()[:16]
+        return bool((_load().get(key) or {}).get("translated"))
+    except Exception:
+        return False
+
+
+def _is_offer(d: Draft) -> bool:
+    return "offer " in (d.why or "").lower() or (d.subject or "").lower().startswith("a first task")
+
+
+def _is_followup(d: Draft) -> bool:
+    text = f"{d.why} {d.subject}".lower()
+    return not _is_offer(d) and any(w in text for w in ("check-in", "check in", "follow-up", "follow up"))
+
+
+def offer_first_reason(d: Draft, drafts=None) -> str:
+    """T55: a check-in shouldn't go before the offer it checks in on, while that offer is still
+    waiting. "" = no hold. One rule for the Approvals page, needs_attention and approve_many."""
+    if not _is_followup(d):
+        return ""
+    for o in (drafts if drafts is not None else _all()):
+        if o.status not in OPEN or o.draft_id == d.draft_id or o.person_ref != d.person_ref or not _is_offer(o):
+            continue
+        if (d.related_id and o.related_id == d.related_id) or (o.created_at or "") <= (d.created_at or ""):
+            return f"Approve the offer first: {o.subject}"
+    return ""
+
+
 def needs_attention(d: Draft, drafts=None) -> str:
-    """Why a pending draft should be read on its own before approving ("" = clean, safe to batch)."""
+    """Why a pending draft should be read on its own before approving ("" = clean, safe to batch).
+    Needs you means a person looks first; a single approve() still works (except T51 holds)."""
     note = (d.note or "").lower()
     if not d.to.strip():
         return "no address yet"
@@ -380,16 +447,18 @@ def needs_attention(d: Draft, drafts=None) -> str:
     if note.startswith("outbox") or "not reachable" in note or "not recorded" in note:
         return "last approval failed"
     if "warning" in note or "no consent" in note:
-        return "no consent on record"
+        return f"no consent on record for {d.purpose}: a person decides"
+    held = offer_first_reason(d, drafts)
+    if held:
+        return held
     if parts(d, drafts):
         return "one message for several drafts"
-    try:
-        from app.core.language import language_for
-        lang = language_for(d.person_ref)
-    except Exception:
-        lang = "en"
+    lang = reader_language(d)
     if lang != "en":  # a person reads the translation before it goes; never bulk-approved
-        return f"goes out in {language_name(lang)}"
+        name = language_name(lang)
+        if not _cached_translation(d, lang):
+            return f"goes out in {name}: no translation yet, check before approving"
+        return f"goes out in {name}: check the translation"
     if d.purpose == "fundraising_appeals":
         return "fundraising appeal"
     return ""
@@ -402,6 +471,9 @@ def approve_many(draft_ids) -> dict:
     out = {"approved": [], "suppressed": [], "back_for_review": [], "skipped": []}
     for did in draft_ids:
         d = next((x for x in drafts if x.draft_id == did), None)
+        if d is not None and d.status in OPEN and offer_first_reason(d, drafts):
+            out["back_for_review"].append(did)  # T55: its offer hasn't been approved yet
+            continue
         if d is None or d.status not in OPEN or needs_attention(d, drafts):
             out["skipped"].append(did)
             continue

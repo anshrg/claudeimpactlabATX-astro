@@ -215,12 +215,42 @@ def c_privacy(srv):
                      if not bad else f"found: {bad}")
 
 
+def c_needs_you(srv):
+    """T90: Needs you catches a Spanish reader and a check-in before its offer; bulk skips both."""
+    srv.clock("event_day")
+    from shared import mock
+    from app.core.memory import remember
+    from app.outbox.queue import approve_many, needs_attention, queue_draft
+    s = mock.get("/org/signups/SU-0047")
+    remember([contract.Fact("SU-0047", "language", "es", "SU-0047", "Hablo español e inglés.", s["submitted_at"])],
+             person_seed=Person("SU-0047", "Marisol Quintero", s["email"], ids={"signup": "SU-0047"}))
+    es = queue_draft(_draft("SU-0047", s["email"], "program_updates", "Welcome to QWELL", related="WELCOME-47"))
+    k = mock.get("/org/signups/SU-0042")
+    chk = Draft("", "SU-0042", k["email"], "email", "volunteer_asks", "Checking in on your first task",
+                "Hi! A short check-in from QWELL.", "check-in on the first task", "2026-12-21T09:00:00-06:00", "CHK-42")
+    chk = queue_draft(chk)
+    offer = Draft("", "SU-0042", k["email"], "email", "volunteer_asks", "A first task for you",
+                  "Hi! A first task from QWELL.", "offer remote task", "2026-12-14T09:00:00-06:00", "OFFER-42")
+    offer = queue_draft(offer)
+    c = mock.get("/org/signups/SU-0001")
+    clean = queue_draft(_draft("SU-0001", c["email"], "program_updates", "December at QWELL", related="UPD-01"))
+    drafts = contract.load("drafts")
+    why = {d.draft_id: needs_attention(d, drafts) for d in (es, chk, clean)}
+    r = approve_many([es.draft_id, chk.draft_id, clean.draft_id])
+    held = set(r["skipped"] + r["back_for_review"])
+    ok = (bool(why[es.draft_id]) and "Spanish" in why[es.draft_id] and why[chk.draft_id].startswith("Approve the offer first")
+          and not why[clean.draft_id] and {es.draft_id, chk.draft_id} <= held and r["approved"] == [clean.draft_id])
+    return ok, (f"SU-0047: '{why[es.draft_id]}'; check-in: '{why[chk.draft_id]}'; clean: "
+                f"'{why[clean.draft_id] or 'ready'}'; bulk approved {r['approved']}, held {sorted(held)}")
+
+
 CHECKS = [
     ("juniper", "Juniper DEMO-017 pasted twice: one gift, $250, one thank-you", c_juniper),
     ("actblue", "ActBlue import flags DEMO-AX-1201 duplicate exactly once", c_actblue),
     ("alex_pause", "Alex's Dec 8 pause stops appeals, not program updates", c_alex_pause),
     ("su0023", "SU-0023 paused volunteer asks: suppressed", c_su0023),
     ("su0047", "SU-0047 Spanish: never sent in English", c_su0047),
+    ("needs_you", "Needs you catches what a person must see", c_needs_you),
     ("d20", "D20 merge rule: one message per person, purpose and day", c_d20),
     ("crisis", "Crisis message (MSG024) goes to a person, with 988", c_crisis),
     ("ax08", "Alex's AX-08: plan drops to 15 min/week", c_ax08),

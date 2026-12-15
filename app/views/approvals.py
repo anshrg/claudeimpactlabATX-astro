@@ -4,7 +4,8 @@ Approve records it in the mock outbox (status recorded_not_sent: nothing is ever
 At demo scale ("Process all signups" makes dozens of drafts) the page splits the queue:
 
   Needs you    drafts to read one by one (no address, no consent on record, changed since queued,
-               a combined message, a fundraising appeal, a failed approval). Open, never batched.
+               a combined message, a fundraising appeal, a failed approval, another language,
+               a check-in whose offer isn't approved yet). Reasons come from queue.needs_attention. Open, never batched.
   Ready        clean drafts, one line each; expand to read or edit. "Approve checked" records the
                ticked ones one at a time, each with its own consent re-check.
   Decided      what was recorded, suppressed, merged or rejected, and why.
@@ -149,27 +150,6 @@ def _match(d, query):
     return not q or q in " ".join((d.draft_id, d.person_ref, d.to, d.subject, d.why, d.related_id)).lower()
 
 
-def _is_offer(d):
-    return "offer " in (d.why or "").lower() or (d.subject or "").lower().startswith("a first task")
-
-
-def _is_followup(d):
-    text = f"{d.why} {d.subject}".lower()
-    return not _is_offer(d) and any(w in text for w in ("check-in", "check in", "follow-up", "follow up"))
-
-
-def _offer_first(d, waiting):
-    """T55: a check-in shouldn't go before the offer it checks in on. "" = no hold."""
-    if not _is_followup(d):
-        return ""
-    for o in waiting:
-        if o.draft_id == d.draft_id or o.person_ref != d.person_ref or not _is_offer(o):
-            continue
-        if (d.related_id and o.related_id == d.related_id) or (o.created_at or "") <= (d.created_at or ""):
-            return f"Approve the offer first: {o.subject}"
-    return ""
-
-
 def _sent_badge(d):
     if d.status == "approved" and d.outbox_id:
         return "<span class='tag ok'>Recorded, not sent</span>"
@@ -207,7 +187,7 @@ def render(query):
                       "<span class='tag ok'>Recorded, not sent</span>, with anything suppressed and why.</p></div>")
 
     shown = sorted((d for d in waiting if _match(d, query)), key=lambda d: d.created_at)
-    attention = [(d, queue.needs_attention(d, drafts) or _offer_first(d, waiting)) for d in shown]
+    attention = [(d, queue.needs_attention(d, drafts)) for d in shown]  # includes T55 offer-first
     needs = [(d, r) for d, r in attention if r]
     ready = [d for d, r in attention if not r]
 
