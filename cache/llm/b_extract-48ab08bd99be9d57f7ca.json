@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"availability_minutes_per_week\", \"value\": 60, \"quote\": \"About an hour a week\"},\n  {\"key\": \"skills\", \"value\": [\"research\", \"fact-checking\"], \"quote\": \"Research and fact-checking.\"},\n  {\"key\": \"remote_only\", \"value\": true, \"quote\": \"from home\"},\n  {\"key\": \"interest\", \"value\": \"partner businesses and the app\", \"quote\": \"Partner businesses and the app.\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T19:21:13",
+  "who": "ochase10",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 538,
+  "output_tokens": 328,
+  "cost_usd": 0.000218,
+  "seconds": 1.43,
+  "stop_reason": "end_turn"
+ }
+}

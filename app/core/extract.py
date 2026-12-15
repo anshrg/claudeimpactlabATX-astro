@@ -234,7 +234,7 @@ def _coerce(key, val, quote, body, at):
 
 
 def _claude(person_ref, message, body):
-    from shared.llm import ask_json
+    from app.core.llmjson import ask_json
     at = _when(message)
     prompt = f"Message date: {at[:10] or 'unknown'}\nMessage:\n{body}"
     rows = ask_json(prompt, SYSTEM, tag="b_extract", max_tokens=800)

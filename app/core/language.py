@@ -54,7 +54,8 @@ def language_for(person_ref):
 
 
 def _translate(subject, body, lang):
-    from shared.llm import ask_json, unverified_numbers
+    from shared.llm import unverified_numbers
+    from app.core.llmjson import ask_json
     out = ask_json(json.dumps({"subject": subject, "body": body}, ensure_ascii=False),
                    SYSTEM.format(lang=NAMES.get(lang, lang)), tag="b_translate", max_tokens=1500)
     t_subject, t_body = str(out.get("subject") or "").strip(), str(out.get("body") or "").strip()

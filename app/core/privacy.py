@@ -52,7 +52,7 @@ def redact(text):
 
 def judge(snippet):
     """'participation' | 'other' | 'unsure' for an already-redacted snippet."""
-    from shared.llm import ask_json
+    from app.core.llmjson import ask_json
     out = ask_json(f"Sentences:\n{snippet}", JUDGE_SYSTEM, tag="b_privacy_judge", max_tokens=200)
     label = str(out.get("label", "")).lower() if isinstance(out, dict) else ""
     return label if label in ("participation", "other", "unsure") else "unsure"

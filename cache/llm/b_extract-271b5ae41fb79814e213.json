@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"skills\", \"value\": [\"research\", \"fact-checking\"], \"quote\": \"Research and fact-checking.\"},\n  {\"key\": \"interest\", \"value\": \"The GREATER app and partner businesses in my neighborhood\", \"quote\": \"The GREATER app and partner businesses in my neighborhood.\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T19:21:11",
+  "who": "ochase10",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 537,
+  "output_tokens": 249,
+  "cost_usd": 0.000178,
+  "seconds": 1.13,
+  "stop_reason": "end_turn"
+ }
+}

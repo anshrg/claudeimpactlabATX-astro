@@ -1,0 +1,14 @@
+{
+ "text": "[\n  {\"key\": \"skills\", \"value\": [\"research\", \"fact-checking\"], \"quote\": \"Research and fact-checking.\"},\n  {\"key\": \"interest\", \"value\": \"photography at events\", \"quote\": \"Photography at events.\"}\n]",
+ "usage": {
+  "ts": "2026-12-14T19:21:10",
+  "who": "ochase10",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 527,
+  "output_tokens": 191,
+  "cost_usd": 0.000148,
+  "seconds": 1.12,
+  "stop_reason": "end_turn"
+ }
+}
