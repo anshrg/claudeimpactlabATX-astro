@@ -62,6 +62,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [open] T53 | - | llm.py ping prints a raw traceback when PAUSED (on camera at the 1:50 beat) | for A (shared/): in the __main__ ping branch catch Paused and print the message, exit 0 or 1 without traceback. shared/llm.py:232 -> :117. DEMO.md 1:50 runs 'touch PAUSED && python shared/llm.py ping'.
 - [open] T54 | - | cache/llm/ misses ~11 b_match_reason prompts; fallback rewrites ~100 cache files (dirty tree on demo laptop) | for A (with T47): after the warm pass, commit the new cache files once; on the demo laptop don't git pull after recording starts. Smoke test T44 on 640e2b5.
 - [open] T55 | - | Approvals: check-in can be approved before the offer it refers to | for E: at appeals_paused the merged check-in mentions 'Read the research FAQ page' while the offer DR-0003 is still pending/unsent. Order the Approvals list by created_at, and mark a check-in 'needs you' if its related offer isn't sent yet.
+- [open] T56 | - | DEMO.md: drop T36/T39 workarounds (Export page fixed in 42d767c; --reset clears Alex log) | for D: smoke test T44 confirms both fixed; also Process all signups takes ~66 s live: run it before recording
 
 ## Briefs
 
