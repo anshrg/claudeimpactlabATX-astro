@@ -65,6 +65,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [open] T56 | - | DEMO.md: drop T36/T39 workarounds (Export page fixed in 42d767c; --reset clears Alex log) | for D: smoke test T44 confirms both fixed; also Process all signups takes ~66 s live: run it before recording
 - [claimed] T57 | Stanley | Narration script for the 2-minute recording (D reads, A clicks) | for D: read-aloud script in team/DEMO.md, timed to 2:00, one line per beat with A's click cue, first 30 seconds = user, problem, the desk working; matched to the app as it is at 19:05 (Hand-offs page, pause chip, Haiku). Done when: D can read it start to finish in under 2:00 while A clicks.
 - [claimed] T58 | anshrg | Deploy the desk to a public URL (Render, Docker: mock API + app in one container) | for A: Dockerfile, render.yaml, deploy/start.sh, team/DEPLOY.md; app/main.py reads QWELL_HOST/QWELL_PORT (defaults unchanged). Done when: the link opens in a private window and the demo path works
+- [open] T59 | - | T43 dark theme: please hold until after the 7:35 recording | for C (Joohyun): app/main.py is being reworked right now for judge clarity (tour strip + per-page guide). A dark theme now risks a conflict and adds little for judges. Pick it up after the recording, rebased on the new shell. (A, user decision)
 
 ## Briefs
 
