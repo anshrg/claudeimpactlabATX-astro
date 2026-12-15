@@ -13,6 +13,11 @@ Files (UTF-8, header row, one record per row, lists joined with "; "):
   handoffs.csv  decisions waiting for a person, with the owner role
   gifts.csv     the gift ledger (approved rows + TOTAL), same as the Gifts page export
 
+Import presets (T69), built from the files above with a CRM's own column names:
+  attio_people.csv   Attio People CSV import: Name, Email addresses, Phone numbers, Description, plus
+                     custom attributes. People on data/fundraising/do_not_contact.csv get blank contact
+                     fields and consent_* = "do_not_contact".
+
 Never exported: member_ref, survey answers (neither is in the contract), and the quoted words of a
 crisis hand-off (the summary and owner are enough for whoever picks it up).
 """
@@ -29,6 +34,12 @@ from app.contract import PURPOSES, STATE, Person
 
 EXPORT_DIR = STATE / "exports"
 KINDS = ("people", "offers", "drafts", "handoffs", "gifts")
+PRESETS = ("attio_people",)
+DNC_FILE = contract.ROOT / "data" / "fundraising" / "do_not_contact.csv"
+ATTIO_PEOPLE = ["Name", "Email addresses", "Phone numbers", "Description", "language",
+                "availability_minutes_per_week", "skills", "remote_only", "stage", "next_action",
+                "consent_fundraising_appeals", "consent_program_updates", "consent_volunteer_asks",
+                "consent_event_invites"]
 FACT_KEYS = ("availability_minutes_per_week", "skills", "interest", "remote_only",
              "accessibility", "paused_until", "contact_pause", "giving_interest")
 
@@ -146,7 +157,46 @@ def rows(kind):
         head = ["person_ref", "kind", "owner_role", "summary", "source_id", "quote", "urgent", "status"]
         return head, [[_flat("" if (h.kind == "crisis" and c == "quote") else getattr(h, c)) for c in head]
                       for h in sorted(handoffs, key=lambda h: (not h.urgent, h.status != "open"))]
-    raise ValueError(f"unknown export {kind!r}; use one of {KINDS}")
+    if kind == "attio_people":
+        return ATTIO_PEOPLE, _attio_people()
+    raise ValueError(f"unknown export {kind!r}; use one of {KINDS + PRESETS}")
+
+
+def _dnc():
+    """(emails, entity ids) on the do-not-contact list."""
+    emails, ids = set(), set()
+    try:
+        with open(DNC_FILE, newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                emails.add((r.get("email") or "").strip().lower())
+                ids.add((r.get("entity_id") or "").strip())
+    except OSError:
+        pass
+    return emails - {""}, ids - {""}
+
+
+def _attio_people():
+    """Attio People rows from the people export (same data, Attio's column names)."""
+    head, body = rows("people")
+    emails, ids = _dnc()
+    out = []
+    for r in body:
+        p = dict(zip(head, r))
+        dnc = (p["email"].strip().lower() in emails
+               or any(p[k] in ids for k in ("person_ref", "signup_id", "volunteer_id", "donor_id") if p[k]))
+        ref_ids = ", ".join(f"{k.removesuffix('_id')} {p[k]}" for k in ("signup_id", "volunteer_id", "donor_id")
+                            if p[k])
+        desc = f"QWELL {p['person_ref']}" + (f" ({ref_ids})" if ref_ids else "")
+        if dnc:
+            desc += "; on the do-not-contact list"
+        consent = {x: ("do_not_contact" if dnc else p[f"ok_{x}"]) for x in
+                   ("fundraising_appeals", "program_updates", "volunteer_asks", "event_invites")}
+        out.append([p["name"] or p["person_ref"], "" if dnc else p["email"], "" if dnc else p["phone"], desc, p["language"],
+                    p["availability_minutes_per_week"], p["skills"], p["remote_only"], p["stage"],
+                    p["next_action"]] + [consent[x] for x in
+                                         ("fundraising_appeals", "program_updates", "volunteer_asks",
+                                          "event_invites")])
+    return out
 
 
 def csv_text(kind) -> str:
@@ -163,7 +213,7 @@ def export_all(directory=EXPORT_DIR) -> dict:
     d = Path(directory)
     d.mkdir(parents=True, exist_ok=True)
     counts = {}
-    for kind in KINDS:
+    for kind in KINDS + PRESETS:
         text = csv_text(kind)
         (d / f"{kind}.csv").write_text(text, encoding="utf-8")
         counts[kind] = max(text.count("\n") - 1, 0)
