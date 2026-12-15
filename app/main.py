@@ -284,8 +284,11 @@ def main():
         for f in contract.STATE.glob("_a_*.json"):  # T39: the Alex replay log too
             f.unlink()
         print("state/ cleared.")
-    print(f"QWELL volunteer desk on http://127.0.0.1:{PORT}  (mock API expected on :8787)")
-    ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+    # T58: deploy/start.sh sets these for the public deploy; local runs keep 127.0.0.1:8800.
+    host = os.environ.get("QWELL_HOST", "127.0.0.1")
+    port = int(os.environ.get("QWELL_PORT", PORT))
+    print(f"QWELL volunteer desk on http://{host}:{port}  (mock API expected on :8787)")
+    ThreadingHTTPServer((host, port), Handler).serve_forever()
 
 
 if __name__ == "__main__":

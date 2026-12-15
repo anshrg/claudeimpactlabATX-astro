@@ -1,0 +1,17 @@
+# T58: Render Blueprint for the public demo link. Steps: team/DEPLOY.md.
+services:
+  - type: web
+    name: qwell-volunteer-desk
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    autoDeploy: true          # turn off in the dashboard once the link is submitted (each deploy resets the demo)
+    healthCheckPath: /
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false           # Render asks for it on first setup; never committed
+      - key: QWELL_LLM_CACHE
+        value: "on"           # cached replies first (free, instant), live Claude only for new prompts
+      - key: QWELL_MODEL
+        value: claude-haiku-5-5
