@@ -85,6 +85,8 @@ def is_paused(p: Person, today: dt.date) -> bool:
 # ------------------------------------------------------------------ choose
 
 def _candidates(p: Person, opps, today):
+    """Open tasks that fit, best first: most skill overlap, then minutes closest to their availability
+    (shortest if unknown), then soonest due. Without skills, tasks needing none come first."""
     mins = p.current(AVAIL)
     mins = int(mins) if mins not in (None, "") else None
     must_remote = _truthy(p.current("remote_only")) or _truthy(p.current("accessibility"))
@@ -107,7 +109,8 @@ def _candidates(p: Person, opps, today):
         if mine and theirs and not hit:
             continue  # don't ask for a skill they didn't mention
         fit = abs(mins - need) if mins is not None else need
-        out.append(((-hit, not remote, fit, due or dt.date.max, o["opp_id"]), o))
+        general = 0 if mine or not theirs else 1  # no skills on record: tasks that need none come first
+        out.append(((-hit, general, fit, due or dt.date.max, not remote, o["opp_id"]), o))
     return [o for _, o in sorted(out, key=lambda x: x[0])]
 
 
