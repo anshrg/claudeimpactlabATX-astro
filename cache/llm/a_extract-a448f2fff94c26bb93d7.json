@@ -1,0 +1,14 @@
+{
+ "text": "[\n  {\n    \"key\": \"contact_pause\",\n    \"value\": \"fundraising_appeals\",\n    \"quote\": \"Could you pause the fundraising emails for me for now?\"\n  },\n  {\n    \"key\": \"giving_interest\",\n    \"value\": \"continuing monthly giving; will reach out themselves if able to give more\",\n    \"quote\": \"I'm still giving monthly, and I'll reach out if I can do more.\"\n  }\n]",
+ "usage": {
+  "ts": "2026-12-14T18:18:06",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 358,
+  "output_tokens": 284,
+  "cost_usd": 0.007112,
+  "seconds": 2.56,
+  "stop_reason": "end_turn"
+ }
+}

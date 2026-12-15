@@ -1,0 +1,14 @@
+{
+ "text": "[\n  {\"key\": \"skills\", \"value\": [\"editing\", \"proofreading\"], \"quote\": \"Editing. I'm good at catching typos and tightening copy\"},\n  {\"key\": \"interest\", \"value\": \"newsletter or grant writing\", \"quote\": \"the newsletter or grant writing would be a great fit\"},\n  {\"key\": \"availability_minutes_per_week\", \"value\": 40, \"quote\": \"About 40 minutes a week, on weekday evenings.\"}\n]",
+ "usage": {
+  "ts": "2026-12-14T18:17:53",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 410,
+  "output_tokens": 365,
+  "cost_usd": 0.00894,
+  "seconds": 3.43,
+  "stop_reason": "end_turn"
+ }
+}

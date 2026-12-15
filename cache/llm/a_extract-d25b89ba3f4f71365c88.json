@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\n    \"key\": \"skills\",\n    \"value\": [\"proofreading\", \"editing\", \"fact-checking\"],\n    \"quote\": \"a few typos, two sentences I tightened, and one date that didn't match\"\n  },\n  {\n    \"key\": \"interest\",\n    \"value\": \"more proofreading and editing tasks like this draft review\",\n    \"quote\": \"Happy to do more like it.\"\n  }\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:17:57",
+  "who": "anshrg",
+  "tag": "a_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 375,
+  "output_tokens": 336,
+  "cost_usd": 0.00822,
+  "seconds": 2.81,
+  "stop_reason": "end_turn"
+ }
+}
