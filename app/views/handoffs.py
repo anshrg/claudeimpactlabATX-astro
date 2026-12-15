@@ -15,10 +15,10 @@ ORDER = 45
 E = html.escape
 ROLE_NAMES = {"ops_lead": "General Operations Lead", "CEO": "Executive Director (CEO)", "CRO": "Chief Revenue Officer",
               "CTO": "Chief Technology Officer", "CFO": "Chief Financial Officer", "CMO": "Chief Marketing Officer"}
-KIND_NAMES = {"crisis": "possible crisis", "scam": "scam", "language": "language", "accessibility": "accessibility",
+KIND_NAMES = {"crisis": "possible crisis", "privacy": "privacy breach", "scam": "scam", "language": "language", "accessibility": "accessibility",
               "business": "business", "large_gift": "larger gift", "complaint": "complaint",
               "own_data": "their own data", "unsure": "a person decides"}
-KIND_TAG = {"crisis": "warn", "scam": "warn", "language": "ok", "accessibility": "ok", "business": "pend",
+KIND_TAG = {"crisis": "warn", "privacy": "warn", "scam": "warn", "language": "ok", "accessibility": "ok", "business": "pend",
             "large_gift": "pend", "complaint": "peach", "own_data": "", "unsure": ""}
 _LAST = {"msg": ""}
 
@@ -57,6 +57,19 @@ def _buttons(h):
     return " ".join(f"<form method=post><input type=hidden name=source_id value='{E(h.source_id)}'>"
                     f"<input type=hidden name=kind value='{E(h.kind)}'>"
                     f"<button class='btn quiet' name=action value={a}>{label}</button></form>" for a, label in nxt)
+
+
+def _protocol(h):
+    """B's breach protocol under a privacy hand-off (D23); the person's details never appear here."""
+    if h.kind != "privacy":
+        return ""
+    try:
+        from app.core.privacy_sweep import PROTOCOL
+    except Exception:
+        return ""
+    head, *steps = PROTOCOL.strip().splitlines()
+    items = "".join(f"<li>{E(st.split('. ', 1)[-1])}</li>" for st in steps)
+    return f"<details><summary class='muted'>{E(head)}</summary><ol style='margin:6px 0 0 18px'>{items}</ol></details>"
 
 
 def _crisis_card(h, inbox):
@@ -98,7 +111,7 @@ def render(query):
             f"<tr class='{'done' if h.status == 'resolved' else ''}'>"
             f"<td><span class='tag {KIND_TAG.get(h.kind, '')}'>{E(KIND_NAMES.get(h.kind, h.kind))}</span></td>"
             f"<td><b>{_who(h, inbox)}</b><br>{E(h.summary)}"
-            f"{'<br><span class=q>“' + E(h.quote) + '”</span>' if h.quote else ''}</td>"
+            f"{'<br><span class=q>“' + E(h.quote) + '”</span>' if h.quote else ''}{_protocol(h)}</td>"
             f"<td style='white-space:nowrap'><span class='tag'>{E(h.status)}</span><br>{_buttons(h)}</td></tr>"
             for h in hs)
         groups.append(f"<div class='card'><h2 style='margin:0 0 6px'>{E(ROLE_NAMES.get(role, role))} "

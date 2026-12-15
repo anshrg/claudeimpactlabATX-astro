@@ -19,7 +19,7 @@ from app.contract import ROOT
 
 INBOX = ROOT / "data" / "org-ops" / "inbox.jsonl"
 ROLE_ORDER = {"ops_lead": 0, "CEO": 1, "CRO": 2, "CTO": 3, "CFO": 4, "CMO": 5}
-KIND_ORDER = {"crisis": 0, "scam": 1, "language": 2, "accessibility": 3, "business": 4, "large_gift": 5,
+KIND_ORDER = {"crisis": 0, "privacy": 1, "scam": 1, "language": 2, "accessibility": 3, "business": 4, "large_gift": 5,
               "complaint": 6, "own_data": 7, "unsure": 8}
 
 
