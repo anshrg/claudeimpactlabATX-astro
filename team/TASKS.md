@@ -20,7 +20,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [open] T11 | - | Approval queue + outbox: queue_draft / approve -> POST /outbox; merge same-day drafts | E
 - [claimed] T12 | ochase10 | Extract facts from messages (Claude): availability, skills, language, remote, pause | B
 - [claimed] T13 | ochase10 | Memory + first-task matching with a stated reason (Alex: 40 min, editing) | B
-- [open] T14 | - | Plan change on AX-08 (15 min/week) + follow-up at the agreed date + next step | B
+- [claimed] T14 | ochase10 | Plan change on AX-08 (15 min/week) + follow-up at the agreed date + next step | B
 - [open] T15 | - | screen(): crisis / business / own-data / complaint / scam / Spanish / unsure -> Handoff | C
 - [open] T16 | - | may_contact(): per-purpose consent via /contact-preferences + DNC; SU-0023 pause | C
 - [open] T17 | - | Planted-case tests: one test per case in tests/, runnable with one command | C
