@@ -1,0 +1,14 @@
+{
+ "text": "\n\n[cut off at max_tokens]",
+ "usage": {
+  "ts": "2026-12-14T18:23:05",
+  "who": "ochase10",
+  "tag": "b_match_reason",
+  "model": "claude-opus-5-5",
+  "input_tokens": 276,
+  "output_tokens": 300,
+  "cost_usd": 0.007104,
+  "seconds": 4.0,
+  "stop_reason": "max_tokens"
+ }
+}

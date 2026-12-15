@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\n    \"key\": \"giving_interest\",\n    \"value\": \"not able to give more right now; may be able to give more at the end of the year once settled in new job, will reach out\",\n    \"quote\": \"I might be able to give more at the end of the year\"\n  }\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:22:47",
+  "who": "ochase10",
+  "tag": "b_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 526,
+  "output_tokens": 366,
+  "cost_usd": 0.009424,
+  "seconds": 3.96,
+  "stop_reason": "end_turn"
+ }
+}

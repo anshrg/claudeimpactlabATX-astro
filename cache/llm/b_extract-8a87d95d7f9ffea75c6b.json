@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"skills\", \"value\": [\"proofreading\", \"spreadsheets\"], \"quote\": \"Proofreading and spreadsheets\"},\n  {\"key\": \"remote_only\", \"value\": true, \"quote\": \"I can only do small one-off tasks online\"},\n  {\"key\": \"interest\", \"value\": \"small one-off online tasks of 15-30 minutes, nothing on a fixed schedule\", \"quote\": \"small one-off tasks online, 15 to 30 minutes at a time, nothing on a fixed schedule\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:23:09",
+  "who": "ochase10",
+  "tag": "b_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 614,
+  "output_tokens": 676,
+  "cost_usd": 0.015976,
+  "seconds": 6.15,
+  "stop_reason": "end_turn"
+ }
+}

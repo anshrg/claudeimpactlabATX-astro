@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\n    \"key\": \"contact_pause\",\n    \"value\": \"fundraising_appeals\",\n    \"quote\": \"pause the fundraising emails\"\n  },\n  {\n    \"key\": \"giving_interest\",\n    \"value\": \"will reach out themselves if able to give more\",\n    \"quote\": \"I'll reach out if I can do more\"\n  },\n  {\n    \"key\": \"interest\",\n    \"value\": \"program updates and newsletter\",\n    \"quote\": \"program updates and the newsletter\"\n  }\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:22:51",
+  "who": "ochase10",
+  "tag": "b_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 563,
+  "output_tokens": 507,
+  "cost_usd": 0.012392,
+  "seconds": 4.94,
+  "stop_reason": "end_turn"
+ }
+}

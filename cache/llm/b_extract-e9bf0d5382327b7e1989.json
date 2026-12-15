@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"language\", \"value\": \"es\", \"quote\": \"Hablo espa\u00f1ol\"},\n  {\"key\": \"skills\", \"value\": [\"translation\", \"events\"], \"quote\": \"Puedo traducir folletos y ayudar en eventos\"},\n  {\"key\": \"interest\", \"value\": \"volunteering and joining the mailing list\", \"quote\": \"Volunteer;Join the mailing list\"},\n  {\"key\": \"interest\", \"value\": \"health and housing resources for Spanish-speaking families\", \"quote\": \"Recursos de salud y vivienda para familias que hablan espa\u00f1ol\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:23:03",
+  "who": "ochase10",
+  "tag": "b_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 603,
+  "output_tokens": 631,
+  "cost_usd": 0.015032,
+  "seconds": 5.78,
+  "stop_reason": "end_turn"
+ }
+}

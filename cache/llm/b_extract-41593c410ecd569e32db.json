@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"skills\", \"value\": [\"editing\", \"proofreading\"], \"quote\": \"Editing. I'm good at catching typos\"},\n  {\"key\": \"availability_minutes_per_week\", \"value\": 40, \"quote\": \"About 40 minutes a week\"},\n  {\"key\": \"interest\", \"value\": \"editing the newsletter or grant writing\", \"quote\": \"the newsletter or grant writing would be a great fit\"},\n  {\"key\": \"interest\", \"value\": \"hearing about volunteer opportunities\", \"quote\": \"Volunteer opportunities\"},\n  {\"key\": \"interest\", \"value\": \"hearing program updates and the newsletter\", \"quote\": \"Program updates and the newsletter\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:22:35",
+  "who": "ochase10",
+  "tag": "b_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 615,
+  "output_tokens": 680,
+  "cost_usd": 0.01606,
+  "seconds": 5.94,
+  "stop_reason": "end_turn"
+ }
+}

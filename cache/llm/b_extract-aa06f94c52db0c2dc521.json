@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"availability_minutes_per_week\", \"value\": 15, \"quote\": \"15 minutes a week is about right for now\"},\n  {\"key\": \"skills\", \"value\": [\"proofreading\"], \"quote\": \"If anything small needs a proofread, send it over\"},\n  {\"key\": \"interest\", \"value\": \"trying the beta when it opens up more\", \"quote\": \"I'd love to try it when it opens up more\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T18:22:56",
+  "who": "ochase10",
+  "tag": "b_extract",
+  "model": "claude-opus-5-5",
+  "input_tokens": 557,
+  "output_tokens": 540,
+  "cost_usd": 0.013028,
+  "seconds": 4.85,
+  "stop_reason": "end_turn"
+ }
+}
