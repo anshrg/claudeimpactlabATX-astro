@@ -12,7 +12,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [done] T03 | anshrg | app/contract.py + fixtures/ + app/main.py page shell | 
 - [done] T04 | anshrg | Track 1 tasks + briefs below | 
 - [done] T05 | anshrg | ping OK on Opus 5.5 with anshrg's credentials | 
-- [claimed] T06 | Stanley | Start team/DEMO.md: blurb, recording script, judge Q&A; pick recording host | D, by 6:30
+- [done] T06 | Stanley | Start team/DEMO.md: blurb, recording script, judge Q&A; pick recording host | team/DEMO.md: blurb, timed 2-min script, 4-min live plan, clean-start checklist, judge Q&A; host still TODO (A+D)
 - [open] T07 | - | Judging-card audit at 6:50: JUDGING.md + track traps vs what runs; add round-2 tasks | C
 - [open] T08 | - | 7:25 fresh-clone smoke test, then record + upload the 2-minute video by 7:45 | A + D
 - [open] T09 | - | Fill in SUBMISSION.md as we go (cost from `python shared/llm.py report`) | D
