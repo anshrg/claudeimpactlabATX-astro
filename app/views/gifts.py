@@ -1,0 +1,124 @@
+"""Gifts page (T10 minimum demo, owner: E).
+
+Paste a gift notice -> an editable row beside its source -> approve -> CSV with a thank-you draft.
+Pasting the same notice again is flagged as a duplicate and never counts or gets thanked twice.
+"""
+import html
+
+from app.gifts import ledger
+
+TITLE = "Gifts"
+ORDER = 30
+
+SAMPLE = "Dec 10, 2026. Juniper Circle gave $250 for volunteer training. Gift reference DEMO-017."
+_flash = {"msg": "", "kind": "ok"}
+
+
+def _e(x):
+    return html.escape(str(x), quote=True)
+
+
+def _status_tag(r):
+    if r.status == "duplicate":
+        return f'<span class="tag warn">duplicate of {_e(r.duplicate_of)}: not counted, no thank-you</span>'
+    if r.status == "approved":
+        return '<span class="tag ok">approved</span>'
+    if r.status == "rejected":
+        return '<span class="tag">rejected</span>'
+    return '<span class="tag">waiting for approval</span>'
+
+
+def _row_card(i, r):
+    src = f'<div style="flex:1;min-width:260px"><b>Source, as pasted</b><p class=quote>{_e(r.source_text)}</p></div>'
+    if r.status in ("duplicate", "rejected"):
+        body = (f"<p>{_e(r.gift_ref)} · {_e(r.date)} · {_e(r.donor_label)} · "
+                f"{_e(ledger.money(r.amount_usd))} · {_e(r.purpose)}</p>")
+        return f'<div class=card>{_status_tag(r)}<div style="display:flex;gap:24px;flex-wrap:wrap">{src}<div style="flex:1">{body}</div></div></div>'
+
+    locked = r.status == "approved"
+    dis = " readonly" if locked else ""
+    gaps = ledger.missing_fields(r)
+    gap_note = (f'<p class="tag warn">Check by hand: {_e(", ".join(gaps))} not found in the notice</p>'
+                if gaps and not locked else "")
+
+    def field(name, label, value, width="100%"):
+        return (f'<label style="display:block;margin:4px 0"><small>{label}</small><br>'
+                f'<input name="{name}" value="{_e(value)}" style="width:{width}"{dis}></label>')
+
+    amount = f"{r.amount_usd:.2f}" if r.amount_usd else ""
+    form = (f'<form method=post style="flex:1.4;min-width:320px">'
+            f'<input type=hidden name=idx value="{i}">'
+            f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px">'
+            f'{field("date", "Date", r.date)}{field("gift_ref", "Gift reference", r.gift_ref)}'
+            f'{field("donor_label", "Donor", r.donor_label)}{field("amount_usd", "Amount (USD)", amount)}'
+            f'</div>{field("purpose", "Donor’s stated purpose (kept word for word)", r.purpose)}'
+            f'<label><small>Thank-you draft (edit freely; nothing is sent)</small><br>'
+            f'<textarea name="thank_you" rows=8 style="width:100%"{dis}>{_e(r.thank_you)}</textarea></label>'
+            f"{gap_note}")
+    if not locked:
+        form += ('<p><button class=btn name=action value=approve>Approve</button> '
+                 '<button class="btn ghost" name=action value=save>Save edits</button> '
+                 '<button class="btn ghost" name=action value=reject>Reject</button></p>')
+    form += "</form>"
+    return f'<div class=card>{_status_tag(r)}<div style="display:flex;gap:24px;flex-wrap:wrap">{src}{form}</div></div>'
+
+
+def render(query):
+    if query.get("download") == "csv":
+        return ("text/csv; charset=utf-8", ledger.csv_text().encode())
+
+    items = ledger.rows()
+    appr = ledger.approved()
+    dups = sum(1 for r in items if r.status == "duplicate")
+    flash = ""
+    if _flash["msg"]:
+        flash = f'<div class="card {_flash["kind"]}">{_e(_flash["msg"])}</div>'
+        _flash["msg"] = ""
+
+    paste = f"""<div class=card><h2>Record a gift</h2>
+<p>Paste a gift notice. We pull out the date, donor, amount, purpose and reference, and show them
+beside the notice so you can check and edit before anything is approved.</p>
+<form method=post><input type=hidden name=action value=paste>
+<textarea name=notice rows=3 style="width:100%" placeholder="{_e(SAMPLE)}"></textarea>
+<p><button class=btn>Read the notice</button>
+<button class="btn ghost" name=sample value=1>Use the Juniper Circle sample</button></p></form></div>"""
+
+    summary = (f"""<div class=card><b>Approved:</b> {len(appr)} gift(s), total {_e(ledger.money(ledger.total(appr)))}
+ · <b>thank-you drafts:</b> {sum(1 for r in appr if r.thank_you)} · <b>duplicates caught:</b> {dups}
+ · <a class=btn href="/gifts?download=csv" download="qwell_gifts.csv">Export CSV</a></div>""")
+
+    cards = "".join(_row_card(i, r) for i, r in reversed(list(enumerate(items))))
+    return flash + paste + summary + (cards or '<div class=card class=quote>No gifts yet.</div>')
+
+
+def post(form):
+    action = form.get("action", "")
+    try:
+        if action == "paste":
+            text = SAMPLE if form.get("sample") else (form.get("notice") or "").strip()
+            if not text:
+                _flash.update(msg="Paste a notice first.", kind="warn")
+                return "/gifts"
+            row = ledger.add(ledger.parse_notice(text))
+            if row.status == "duplicate":
+                _flash.update(msg=f"Already recorded: this is {row.duplicate_of} again. "
+                                  "It's flagged, not counted, and gets no second thank-you.", kind="warn")
+            else:
+                _flash.update(msg=f"Read {row.gift_ref or 'the notice'}. Check the row, then approve.", kind="ok")
+            return "/gifts"
+
+        idx = int(form["idx"])
+        if action == "reject":
+            ledger.reject(idx)
+            _flash.update(msg="Rejected. It won't be exported.", kind="ok")
+            return "/gifts"
+        edits = {k: form.get(k, "") for k in ("date", "gift_ref", "donor_label", "amount_usd", "purpose", "thank_you")}
+        ledger.update(idx, **edits)
+        if action == "approve":
+            r = ledger.approve(idx)
+            _flash.update(msg=f"Approved {r.gift_ref}. It's in the CSV export with its thank-you draft.", kind="ok")
+        else:
+            _flash.update(msg="Saved.", kind="ok")
+    except (ValueError, KeyError, IndexError) as e:
+        _flash.update(msg=str(e), kind="warn")
+    return "/gifts"
