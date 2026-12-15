@@ -117,7 +117,7 @@ def _consent(d):
                 return fn(p, d.purpose)
             except Exception as e:
                 print(f"[outbox] {mod}.may_contact raised {e!r}", file=sys.stderr)
-    return True, "warning: consent not checked here; the mock outbox will still refuse opt-outs"
+    return False, "consent check unavailable: held for a person (fails closed)"
 
 
 # ------------------------------------------------------------------ message text
@@ -436,12 +436,58 @@ def offer_first_reason(d: Draft, drafts=None) -> str:
     return ""
 
 
+# ------------------------------------------------------------------ never batch a person who may need a person
+# A second net under C's screen(): if a signup's own words carry distress, or the person has an open
+# hand-off, no draft for them is ever bulk-approved. Local regex only, no Claude call, no data leaves.
+DISTRESS = re.compile(
+    r"suicid|kill (my)?self|\bkms\b|end (my life|it all|things)|not (be )?around|wasn'?t around|"
+    r"disappear|never wake up|hurt (my)?self|self[- ]harm|overdose|pills|point of (anything|living|life)|"
+    r"giv(e|ing) (my|away) (stuff|things)|no reason to live|can'?t go on|threw me out|kicked me out|"
+    r"sleeping in (my )?car|nowhere to (sleep|stay|go)|homeless|unsafe at home|afraid to go home|"
+    r"hits? me|abus|crisis|emergency|"
+    r"quitarme la vida|suicid|matarme|no quiero vivir|me pega|miedo de volver|d[oó]nde dormir|"
+    r"no tengo (casa|d[oó]nde)", re.I)
+_SIGNUP_TEXT: dict = {}
+
+
+def _signup_text(ref: str) -> str:
+    if not ref.startswith("SU-"):
+        return ""
+    if ref not in _SIGNUP_TEXT:
+        try:
+            s = mock.get(f"/org/signups/{ref}")
+            _SIGNUP_TEXT[ref] = "\n".join(str(v or "") for k, v in s.items() if k.endswith("free_text"))
+        except Exception:
+            return ""  # not cached: try again next time
+    return _SIGNUP_TEXT[ref]
+
+
+def person_flag(d: Draft) -> str:
+    """Why this person must be read by a person before any batch approval ("" = none)."""
+    ref = d.person_ref or ""
+    try:
+        open_ = [h for h in contract.load("handoffs")
+                 if h.person_ref == ref and h.status != "resolved"]
+    except Exception:
+        open_ = []
+    if any(h.kind == "crisis" or h.urgent for h in open_):
+        return "possible crisis: a person reads this first; never batch"
+    if open_:
+        return f"open hand-off ({open_[0].kind}): read it before approving"
+    if DISTRESS.search(_signup_text(ref)):
+        return "their signup may mention distress: a person reads it first"
+    return ""
+
+
 def needs_attention(d: Draft, drafts=None) -> str:
     """Why a pending draft should be read on its own before approving ("" = clean, safe to batch).
     Needs you means a person looks first; a single approve() still works (except T51 holds)."""
     note = (d.note or "").lower()
     if not d.to.strip():
         return "no address yet"
+    flag = person_flag(d)
+    if flag:
+        return flag
     if note.startswith("removed since queued"):
         return "changed since it was queued"
     if note.startswith("outbox") or "not reachable" in note or "not recorded" in note:
