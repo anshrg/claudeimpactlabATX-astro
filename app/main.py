@@ -22,6 +22,7 @@ from app import contract, views
 # Override with QWELL_MODEL=... in the environment.
 os.environ.setdefault("QWELL_MODEL", "claude-haiku-5-5")
 
+ROOT_DIR = __import__('pathlib').Path(__file__).resolve().parent.parent
 PORT = 8800
 CSS = """
 /* single "do this now" bar + the one button to press (pulses) */
@@ -296,7 +297,7 @@ def static(name):
 class Handler(BaseHTTPRequestHandler):
     def _page(self, name):
         pages = dict(discover())
-        if name in ("", "intro"):  # the judge's first screen: the problem in 20 seconds
+        if name == "intro":  # the problem in 20 seconds (after the animated story at /)
             name = "_a_intro"
         if not pages:
             return None, "No views yet. Add app/views/<name>.py with TITLE, ORDER and render(query)."
@@ -315,6 +316,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         u = urlparse(self.path)
+        if u.path in ("/", "/story"):  # the live site opens on E's animated story (T87), which hands off to /intro
+            story = ROOT_DIR / "app" / "views" / "_a_story.html"
+            if story.exists():
+                return self._send(200, story.read_bytes())
         if u.path.startswith("/static/"):
             data = static(u.path[len("/static/"):])
             if data is None:
