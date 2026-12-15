@@ -209,20 +209,25 @@ class Signups(Planted):
         self.assertLessEqual(o.minutes, 30)
         self.assertIn(opp(o.opp_id).get("remote_ok"), (True, "True", "true", 1))
 
-    def test_su0024_volunteer_and_donor_gets_one_message_and_no_appeals(self):
+    def test_su0024_volunteer_and_donor_gets_no_duplicates_and_no_appeals(self):
+        # D20: at most one message per person, purpose and day; each purpose keeps its own consent.
         SRV.clock("event_day")
         from app.core.memory import remember
         from app.outbox.queue import queue_draft
         ana = Person("SU-0024", "Ana Adams", "ana.adams@example.org", ids={"signup": "SU-0024", "donor": "D0076"})
         remember([], person_seed=ana)
         appeal = queue_draft(draft("SU-0024", ana.email, "fundraising_appeals", "Year-end appeal"))
-        self.assertEqual(appeal.status, "suppressed")
-        a = queue_draft(draft("SU-0024", ana.email, "volunteer_asks", "A photo task downtown", related="OPP-A"))
-        b = queue_draft(draft("SU-0024", ana.email, "program_updates", "December update", related="UPD-B"))
-        open_ = [d for d in contract.load("drafts") if d.person_ref == "SU-0024" and d.status == "pending"]
-        self.assertEqual(len(open_), 1, "a volunteer who also gives gets one message a day")
-        stored = {d.draft_id: d.status for d in contract.load("drafts")}
-        self.assertEqual({stored[a.draft_id], stored[b.draft_id]}, {"merged"})
+        self.assertEqual(appeal.status, "suppressed", "she asked for no extra donation emails")
+        u1 = queue_draft(draft("SU-0024", ana.email, "program_updates", "December update", related="UPD-1"))
+        u2 = queue_draft(draft("SU-0024", ana.email, "program_updates", "Volunteer news", related="UPD-2"))
+        ask = queue_draft(draft("SU-0024", ana.email, "volunteer_asks", "A photo task downtown", related="OPP-A"))
+        stored = {d.draft_id: d for d in contract.load("drafts")}
+        self.assertEqual({stored[u1.draft_id].status, stored[u2.draft_id].status}, {"merged"},
+                         "two program updates the same day become one message")
+        pending = [d for d in stored.values() if d.person_ref == "SU-0024" and d.status == "pending"]
+        by_purpose = sorted(d.purpose for d in pending)
+        self.assertEqual(by_purpose, ["program_updates", "volunteer_asks"], "one per purpose, never a duplicate")
+        self.assertEqual(stored[ask.draft_id].status, "pending")
 
     def test_one_off_helpers_and_counts_match_the_api(self):
         SRV.clock("event_day")
