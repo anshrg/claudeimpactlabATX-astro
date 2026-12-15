@@ -31,7 +31,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [done] T22 | Colby | Portable export: people/offers/drafts/hand-offs to CSV (SUBMISSION section 7) | app/outbox/export.py (python -m app.outbox.export -> state/exports/*.csv) + Export page app/views/export.py
 - [done] T23 | ochase10 | B: app/core/extract.facts_from_message, memory.remember/person, match.offer_for are imported by app/views/_a_pipeline.py | verified: A's pipeline parts() shows B's extract/remember/offer_for real; Alex replay runs on them
 - [done] T24 | anshrg | Alex page: call app/core/plan.py for replan + follow-ups at the agreed date | alex._replan -> plan.replan; follow_up_message on task_done + follow_ups_due at clock; drafts via queue_draft
-- [open] T25 | - | Fill SUBMISSION.md section 7 (portable export) | for D: Format CSV (5 files: people, offers, drafts, handoffs, gifts). People row = ids, contact, facts + source ids, permission per purpose as of clock, stage, next action. Command: python -m app.outbox.export -> state/exports/, or Export page buttons. Loads into any spreadsheet / Mailchimp / Attio CSV import. Nothing lives only in a paid service (state/*.json + mock API).
+- [claimed] T25 | Stanley | Fill SUBMISSION.md section 7 (portable export) | for D: Format CSV (5 files: people, offers, drafts, handoffs, gifts). People row = ids, contact, facts + source ids, permission per purpose as of clock, stage, next action. Command: python -m app.outbox.export -> state/exports/, or Export page buttons. Loads into any spreadsheet / Mailchimp / Attio CSV import. Nothing lives only in a paid service (state/*.json + mock API).
 
 ## Briefs
 
