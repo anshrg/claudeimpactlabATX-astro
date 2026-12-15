@@ -79,6 +79,26 @@ textarea,input,select{font:inherit;border:1px solid var(--line);border-radius:8p
  box-shadow:0 10px 30px #24212B0d;margin:14px 0}
 footer.page{margin-top:28px;padding-top:14px;border-top:1px solid var(--line)}
 .busy{opacity:.6;pointer-events:none}
+/* Judge's tour strip + per-page guide (shell) */
+.tour{background:var(--ink);color:var(--on-ink);padding:8px 28px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px}
+.tour .lbl{font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--pink);margin-right:6px}
+.tour a{color:var(--on-ink);text-decoration:none;font-weight:700;padding:4px 10px;border-radius:999px;opacity:.7;white-space:nowrap}
+.tour a .n{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;
+ background:#ffffff26;margin-right:6px;font-size:12px}
+.tour a:hover{opacity:1}.tour a.on{opacity:1;background:var(--pink);color:#fff}.tour a.on .n{background:#ffffff40}
+.tour a.next{margin-left:auto;background:#fff;color:#24212B;opacity:1;padding:6px 16px;font-weight:800}
+[data-theme=dark] .tour{background:#000}
+.guide{background:var(--card);border:2px solid var(--pink);border-radius:16px;margin:0 0 18px;box-shadow:0 6px 20px #E44B7E1a}
+.guide summary{cursor:pointer;padding:12px 20px;font-weight:800;font-size:17px;list-style:none;display:flex;gap:10px;align-items:center}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary .step{background:var(--pink);color:#fff;border-radius:999px;padding:2px 12px;font-size:13px}
+.guide summary .hint{margin-left:auto;font-size:12px;font-weight:700;color:var(--muted)}
+.guide .rows{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;padding:0 20px 14px;font-size:16px}
+.guide .k{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding-top:3px}
+.chip{display:inline-block;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;margin:0 6px 4px 0;
+ background:var(--lav);color:var(--ink)}
+.chip.x2{background:var(--pink);color:#fff}.chip.tech{background:var(--peach)}.chip.feas{background:var(--butter)}.chip.rai{background:var(--rose)}
+.proves{font-size:13px;margin:-2px 0 10px}.proves b{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-right:6px}
 """
 
 
@@ -118,6 +138,67 @@ document.addEventListener('submit',function(e){var f=e.target,b=f.querySelector(
 </script>"""
 
 
+# The judge's tour: same order on every page, so a tired judge can just press "Next stop".
+TOUR = [("alex", "/alex", "Alex's story"), ("home", "/home#signups", "Every signup"),
+        ("approvals", "/approvals", "Approvals"), ("digest", "/digest", "Monday digest"),
+        ("gifts", "/gifts", "Gift notice (minimum demo)"), ("handoffs", "/handoffs", "Hand-offs & guardrails")]
+
+# chip classes: x2 = day-one impact (double weight), tech, feas, rai
+GUIDE = {
+    "home": ("Start here", "The whole project on one page: what it does, the rubric checklist with links, and the signup batch.",
+             "Press <b>▶ Start the 60-second tour</b>. Later, press <b>Process all signups</b> to fill the queue with every planted case.",
+             [("x2", "Day-one impact ×2: replaces the ops lead's hand work"), ("feas", "Feasibility: one command, PAUSED, cost"),
+              ("tech", "Technical: planted cases listed + linked")]),
+    "alex": ("Stop 1 of 6", "One volunteer, Alex, over six weeks. The agent reads each email, remembers what Alex said, and changes the plan.",
+             "Press <b>▶ Play the whole story</b> (or <b>Next</b> one step at a time). Watch the pink banner: 40 → 15 min/week, then the appeal blocked.",
+             [("x2", "Day-one impact ×2: personal reply + first task with a reason"), ("tech", "Technical: plan changes 40 → 15 (AX-08)"),
+              ("rai", "Responsible AI: appeal paused, survey kept out, nothing sent without Approve")]),
+    "approvals": ("Stop 3 of 6", "Every message the agent drafted, waiting for a person. Suppressed ones show why (paused, opted out, not ticked).",
+                  "Read a draft's <b>why</b>, edit it if you like, press <b>Approve</b>. It lands in the mock outbox: recorded, never sent.",
+                  [("rai", "Responsible AI: a person approves every message"), ("tech", "Technical: consent per purpose, duplicates merged"),
+                   ("x2", "Day-one impact ×2: one click instead of writing each reply")]),
+    "digest": ("Stop 4 of 6", "Clayton's Monday digest: who is active, inactive or never activated, and exactly where a person must step in.",
+               "Just read it. Counts come straight from the API (<code>/org/activation</code>), never from Claude.",
+               [("x2", "Day-one impact ×2: one short Monday update for the ED"), ("tech", "Technical: counts equal the API; stalls listed"),
+                ("rai", "Responsible AI: numbers checked")]),
+    "gifts": ("Stop 5 of 6", "The minimum demo: a pasted gift notice becomes an editable row beside its source, then a thank-you and a CSV.",
+              "Press <b>Use the Juniper Circle sample</b> → <b>Read the notice</b> → <b>Approve</b>. Paste it again: flagged <b>duplicate</b>, total stays $250.",
+              [("tech", "Technical: minimum demo end to end"), ("rai", "Responsible AI: amounts checked against the source"),
+               ("feas", "Feasibility: CSV export")]),
+    "handoffs": ("Stop 6 of 6", "What the agent must NOT handle: crisis, business deals, other languages, data requests. Each goes to a named person.",
+                 "Press <b>Screen the inbox</b>. A crisis message gets 988 / Trevor / Trans Lifeline and a person, never an automatic reply.",
+                 [("rai", "Responsible AI: crisis → a person, no auto-reply"), ("tech", "Technical: SU-0044 → CRO, SU-0047 Spanish"),
+                  ("x2", "Day-one impact ×2: Clayton only sees what needs him")]),
+    "export": ("Extra", "Everything the desk knows, as plain CSV files: people, offers, drafts, hand-offs, gifts.",
+               "Press a download button. Opens in any spreadsheet, Mailchimp or Attio import.",
+               [("feas", "Feasibility: portable export, no paid tool lock-in")]),
+}
+
+
+def tour_strip(active):
+    names = [t[0] for t in TOUR]
+    i = names.index(active) if active in names else -1
+    steps = "".join(f'<a class="{"on" if n == active else ""}" href="{href}"><span class=n>{k + 1}</span>{html.escape(label)}</a>'
+                    for k, (n, href, label) in enumerate(TOUR))
+    nxt = TOUR[i + 1] if 0 <= i < len(TOUR) - 1 else (TOUR[0] if i == -1 else None)
+    nxt_html = (f'<a class=next href="{nxt[1]}">Next stop: {html.escape(nxt[2])} →</a>' if nxt
+                else '<a class=next href="/home">Tour done: back to the checklist ✓</a>')
+    return f'<nav class=tour><span class=lbl>Judge\'s tour</span>{steps}{nxt_html}</nav>'
+
+
+def guide(active):
+    g = GUIDE.get(active)
+    if not g:
+        return ""
+    step, see, click, proves = g
+    chips = "".join(f'<span class="chip {c}">{html.escape(t)}</span>' for c, t in proves)
+    return (f'<details class=guide open><summary><span class=step>{step}</span>What you\'re looking at'
+            f'<span class=hint>click to hide</span></summary><div class=rows>'
+            f'<div class=k>What you see</div><div>{see}</div>'
+            f'<div class=k>Click this</div><div>{click}</div>'
+            f'<div class=k>Proves</div><div>{chips}</div></div></details>')
+
+
 def shell(active, body):
     nav = "".join(
         f'<a class="{"on" if n == active else ""}" href="/{n}">{html.escape(getattr(m, "TITLE", n))}</a>'
@@ -129,7 +210,8 @@ def shell(active, body):
             "<link href='https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap' rel=stylesheet>"
             f"<style>{CSS}</style>{THEME_JS}"
             f'<header><a class=home href="/home"><img class=logo src="/static/qwell-logo.png" alt=""><span class=brand>QWELL<small>volunteer desk</small></span></a>'
-            f"{nav}<button class=theme type=button onclick='qwellTheme()' title='Light or dark'>◐ Theme</button>{paused}</header><main>{body}"
+            f"{nav}<button class=theme type=button onclick='qwellTheme()' title='Light or dark'>◐ Theme</button>{paused}</header>"
+            f"{tour_strip(active)}<main>{guide(active)}{body}"
             f'<footer class=page><p class="fiction">All people and numbers are fictional (QWELL Impact Lab pack). '
             f"Nothing is sent: messages go to the mock outbox after a person approves them.</p></footer></main>{JS}")
 
