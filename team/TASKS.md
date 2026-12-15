@@ -106,6 +106,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [done] T97 | Joohyun-for-A | Alex replay changed with effort-first matching: first_task_done now offers a 30-min open-door task; intro line wrong | C did A's part (f1fa409): alex._intro() thanks Alex for what happened: first offer = signup thanks; time change; skills; finished task ('Thank you for finishing "..."'); else 'Here's another task that fits.' D's part (DEMO.md 0:30 beat) moved to a new task.
 - [done] T98 | Stanley | Remove the pink 'Do this now' bar at the top of every tour page (D: UI too cluttered) | app/main.py:280: shell() no longer renders guide(); function kept, restore {guide(active)} to bring it back. A: FYI, done by D at the user's request
 - [open] T99 | - | DEMO.md 0:30 beat no longer matches the Alex replay (from T97) | for D: at first_task_done Alex now gets a thank-you plus a next task (effort-first matching), not 'No open task fits yet, ops lead to find one'. Update the 0:30 line to the new offer; repro: Alex page start -> first_task_done.
+- [open] T100 | - | Intro page: readable step numbers in dark mode; drop the Meet Alex card, keep the See it work button (D) | for A (FYI, done by D at the user's request): app/views/_a_intro.py .box .n used color:#fff on var(--ink) = 1.19:1 in dark mode; now var(--on-ink) per D18 (15.4:1 dark, 15.8:1 light), 18px. Meet Alex card + its CSS removed; the ▶ See it work: Alex's story button stays.
 
 ## Briefs
 
