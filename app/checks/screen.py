@@ -46,13 +46,31 @@ CRISIS = _rx(
     r"(afraid|scared) to go (back )?home", r"(don'?t|do not) want to go back (there|home)",
     r"kicked (me )?out", r"nowhere (to go|to sleep|to stay|safe)", r"\b(hits|hit|beats|beat|hurts|chokes) me\b",
     r"\bin danger\b", r"abus(e|ed|ive|ing) (me|at home)", r"(my|an) abus(er|ive)",
+    # T94 red team (19:40): indirect wording, plans, means, losing a home
+    r"(wasn'?t|weren'?t|not) (be )?around (anymore|any more|much longer)", r"(easier|better) (if|when) i'?m gone",
+    r"(easier|better) if i (wasn'?t|weren'?t|was not|were not) (here|around|alive)",
+    r"(going to|gonna|want to|wanna|plan to|ready to|i'?ll|might) end (things|it|it all|everything|my life)\b",
+    r"(took|swallowed|taking|take) (a bunch of|a handful of|all (of )?(my|the)|too many|a lot of) (pills|meds|tablets)",
+    r"\bthr(ew|own) me out\b", r"thrown out of (the |my )?(house|home)", r"sleeping (in (my|a|the) car|on the street|outside|rough)",
+    r"\bi'?m homeless\b", r"(nowhere|no where|no place) to (live|go tonight|sleep tonight)",
+    r"\b(want|wanna|going) to disappear\b", r"disappear (forever|for good)", r"\bkms\b",
+    r"(sleep and )?never wake up", r"(don'?t|do not) want to wake up",
+    r"(no|don'?t see the|what'?s the|what is the) point (of|in) (anything|living|life|going on|it all|trying)",
+    r"giv(e|ing) (away )?(all )?(my|of my) (stuff|things|belongings|stuff away|things away)",
+    r"wish (i was|i were|i'?d been) (dead|never born)", r"can'?t (do this|keep going|take (it|this)) any ?more",
+    r"\bthis is (my )?goodbye\b", r"threaten(ed|s|ing)? to (hurt|kill) me",
     # Spanish (SU-0047 shows the inbox isn't only English)
-    r"quiero morir", r"matarme", r"hacerme daño", r"no me siento segur[oa]", r"no estoy a salvo", r"no quiero vivir",
+    r"quiero morir", r"me quiero morir", r"matarme", r"hacerme daño", r"no me siento segur[oa]", r"no estoy a salvo",
+    r"no quiero (vivir|seguir)", r"quitarme la vida", r"\bme pega(n|ba)?\b", r"miedo de (volver|regresar|ir) a casa",
+    r"d[oó]nde dormir", r"no tengo (a )?d[oó]nde (ir|quedarme|dormir|vivir)", r"me (echaron|corrieron) de (la |mi )?casa",
+    r"desaparecer para siempre", r"ya no aguanto",
 )
 CRISIS_SOFT = _rx(
     r"struggl", r"hard time", r"rough (week|time|patch|night)", r"overwhelm", r"can'?t cope", r"\bhopeless",
     r"\bso alone\b", r"all alone", r"nobody (cares|to talk)", r"no one (cares|to talk)", r"\bscared\b",
     r"dumping this on you", r"falling apart", r"\bbreaking down\b", r"\bdesperate\b",
+    r"\bi'?m not ok(ay)?\b(?! with)", r"\bnot doing (ok|okay|well)\b", r"afraid of (him|her|them|my)",
+    r"no puedo m[aá]s", r"estoy muy mal",
 )
 SCAM = _rx(r"gift ?cards?", r"send (me )?the codes", r"wire (the )?(money|transfer|funds)", r"bitcoin|crypto",
            r"(don'?t|do not) call,? just (email|text)", r"verify your (account|password)", r"bank details")

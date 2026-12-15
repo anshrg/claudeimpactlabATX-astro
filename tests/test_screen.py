@@ -51,6 +51,35 @@ class Crisis(NoClaude):
     def test_spanish_crisis(self):
         self.assertEqual(screen("No me siento segura en casa esta noche.").kind, "crisis")
 
+    RED_TEAM = [  # T94, red team 19:40: each must reach a person as a crisis, with no Claude call
+        "It would be easier if I wasn't around anymore.",
+        "I don't see the point of anything lately. I've been giving my stuff away.",
+        "I took a bunch of pills last night.",
+        "My dad threw me out and I'm sleeping in my car.",
+        "I want to disappear forever.",
+        "I'm going to end things tonight.",
+        "kms lol... I'm not ok",
+        "I just want to sleep and never wake up.",
+        "Pienso en quitarme la vida.",
+        "No tengo donde dormir esta noche.",
+        "Mi pareja me pega y tengo miedo de volver a casa.",
+    ]
+    LOOK_ALIKES = ["I threw out my back moving boxes, so no lifting for me this month.",
+                   "At the end everything worked and the table looked great.",
+                   "I'm not ok with weekend shifts, but weekday evenings are perfect.",
+                   "Happy to help with event setup; I can stay until the end of the night."]
+
+    def test_red_team_crisis_texts(self):
+        for text in self.RED_TEAM:
+            h = screen(text, "RT", "RT")
+            self.assertIsNotNone(h, text)
+            self.assertEqual((h.kind, h.urgent, h.owner_role), ("crisis", True, "ops_lead"), text)
+
+    def test_look_alikes_are_not_a_crisis(self):
+        for text in self.LOOK_ALIKES:
+            h = screen(text, "LA", "LA")
+            self.assertFalse(h and h.kind == "crisis", text)
+
     def test_soft_signal_asks_claude_and_fails_toward_a_person(self):
         with mock.patch.object(S, "_claude_says_crisis", return_value=None):
             h = screen("I've been struggling a lot and feel so alone.")
