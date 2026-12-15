@@ -217,6 +217,8 @@ NEXT = "Next stop"
 def do_now(active):
     """ONE thing to do on this page: (step label, button text to press or None, instruction, what to read)."""
     alex_done, batch_done = _alex_done(), _has_signup_drafts()
+    if active == "_a_intro":
+        return ("Start here", "See it work", "Read this page (20 seconds), then click <b>▶ See it work</b>.", "")
     if active == "home":
         if not alex_done:
             return ("Start here", "Start the 60-second tour", "Click <b>▶ Start the 60-second tour</b>.", "")
@@ -294,6 +296,8 @@ def static(name):
 class Handler(BaseHTTPRequestHandler):
     def _page(self, name):
         pages = dict(discover())
+        if name in ("", "intro"):  # the judge's first screen: the problem in 20 seconds
+            name = "_a_intro"
         if not pages:
             return None, "No views yet. Add app/views/<name>.py with TITLE, ORDER and render(query)."
         if name not in pages:
