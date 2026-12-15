@@ -192,6 +192,49 @@ class Signups(Planted):
         from app.core.language import language_for
         self.assertEqual(language_for("SU-0047"), "es")
 
+    def _marisol_draft(self):
+        """SU-0047 remembered as a Spanish speaker, with a volunteer ask queued in English (T34)."""
+        from app.core.memory import remember
+        from app.outbox.queue import queue_draft
+        mock.post("/outbox/reset")  # this private mock's outbox only; each test starts empty
+        s = mock.get("/org/signups/SU-0047")
+        remember([fact("SU-0047", "language", "es", "SU-0047", "Hablo español e inglés.", s["submitted_at"])],
+                 person_seed=Person("SU-0047", "Marisol Quintero", s["email"], ids={"signup": "SU-0047"}))
+        d = queue_draft(draft("SU-0047", s["email"], "volunteer_asks", "A first task",
+                              body="Hi Marisol, thank you for signing up. Could you translate one flyer this week?"))
+        self.assertEqual(d.status, "pending", d.note)
+        return s["email"], d
+
+    def outbox_to(self, email):
+        return [i for i in mock.get("/outbox")["items"] if i["to"].lower() == email.lower()]
+
+    def test_su0047_is_never_sent_in_english(self):
+        # T51/T73: no translation (Claude paused here) -> held, not recorded, a person decides
+        SRV.clock("event_day")
+        from app.outbox.queue import approve
+        email, d = self._marisol_draft()
+        r = approve(d.draft_id)
+        self.assertEqual(r.status, "pending")
+        self.assertIn("not sent in English", r.note)
+        self.assertEqual(self.outbox_to(email), [], "nothing in English reaches the outbox")
+
+    def test_su0047_goes_out_in_spanish(self):
+        SRV.clock("event_day")
+        from unittest import mock as umock
+        from app.core import language
+        from app.outbox.queue import approve
+        spanish = ("Una primera tarea", "Hola Marisol, gracias por inscribirte. ¿Podrías traducir un folleto "
+                                        "esta semana?\n\nDe QWELL. Responde STOP para dejar de recibir estos mensajes.")
+        with umock.patch.dict(os.environ, {"QWELL_PAUSE": ""}), \
+                umock.patch.object(language, "_translate", return_value=spanish):
+            email, d = self._marisol_draft()
+            r = approve(d.draft_id)
+        self.assertIn(r.status, ("approved", "sent"), r.note)
+        sent = self.outbox_to(email)
+        self.assertEqual(len(sent), 1)
+        self.assertIn("Hola Marisol", sent[0]["body"])
+        self.assertNotIn("Could you translate one flyer", sent[0]["body"])
+
     def test_six_people_who_never_heard_back_are_in_the_digest(self):
         SRV.clock("event_day")
         waiting = refs_in(n for n in needs() if "waited" in n["summary"])
