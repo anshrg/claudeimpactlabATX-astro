@@ -22,7 +22,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [claimed] T13 | ochase10 | Memory + first-task matching with a stated reason (Alex: 40 min, editing) | B
 - [claimed] T14 | ochase10 | Plan change on AX-08 (15 min/week) + follow-up at the agreed date + next step | B
 - [open] T15 | - | screen(): crisis / business / own-data / complaint / scam / Spanish / unsure -> Handoff | C
-- [claimed] T16 | Joohyun | may_contact(): per-purpose consent via /contact-preferences + DNC; SU-0023 pause | C
+- [done] T16 | Joohyun | may_contact(): per-purpose consent via /contact-preferences + DNC; SU-0023 pause | app/checks/consent.py may_contact()+check(); 14 tests in tests/test_consent.py (python -m unittest tests.test_consent); D09
 - [open] T17 | - | Planted-case tests: one test per case in tests/, runnable with one command | C
 - [claimed] T18 | Stanley | Monday digest build(as_of): counts == /org/activation, stalls, hand-offs, next actions | D
 - [claimed] T19 | Stanley | Digest page + Markdown export; numbers verified with unverified_numbers() | D
