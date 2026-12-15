@@ -8,6 +8,7 @@ page never edits this file. Each view's render() returns an HTML fragment; post(
 """
 import html
 import importlib
+import os
 import pkgutil
 import sys
 import traceback
@@ -15,6 +16,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 from app import contract, views
+
+# D14: the demo runs on Haiku 5.5 (D's T28 check: same planted facts as Opus, ~40x cheaper).
+# Override with QWELL_MODEL=... in the environment.
+os.environ.setdefault("QWELL_MODEL", "claude-haiku-5-5")
 
 PORT = 8800
 CSS = """
