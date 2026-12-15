@@ -1,27 +1,31 @@
 # Submission: QWELL volunteer desk (Track 1)
 
-Owner of this file: D (Stanley). Filled in as we go; every `TODO` is still open. Numbers below come
+Owner of this file: D (Stanley). Every `TODO (human):` line still needs a person. Numbers below come
 from the pack's synthetic data or from our own measured runs, and estimates are labelled as estimates.
 
 ## 1. Team and track
 
-- Team name: TODO
+- Team name: TODO (human): the name on the submission form. Suggested: "QWELL Volunteer Desk".
 - Team members: anshrg (integrator, demo driver), ochase10 (core agent: memory and matching),
   Joohyun-Lee (guardrails, consent, planted-case tests), Lim-Stanley (Monday digest, demo, submission),
   Colby / colby512 (minimum demo, approval queue, outbox, export)
 - Track: Modern Organization Operations
-- How far you got: the minimum demo (gift notice to a checked row, CSV and one thank-you; the repeat is
-  flagged as a duplicate) and most of the full brief: Alex's replay on the scenario clock, a first task
-  with a reason in the person's own words, memory of what changes, consent per purpose, an approval queue
-  in front of the mock outbox, Clayton's Monday digest and a portable CSV export.
-  Still in progress at 19:00 (TODO: final list at the 7:25 feature freeze): sending an approved reply in the
-  person's language (T30) and the Export page's download buttons (T36; `python -m app.outbox.export` works).
+- How far you got: the minimum demo and most of the full brief. The minimum demo turns a gift notice into
+  a checked row, a CSV and one thank-you, and flags the repeat as a duplicate. From the full brief: Alex's
+  replay on the scenario clock, a first task with a reason in the person's own words, and memory of what
+  changes. Also consent per purpose, an approval queue in front of the mock outbox, Clayton's Monday digest
+  and a portable CSV export. Since 19:00 these landed too: approved replies go out in the person's language
+  or not at all (T30/T51), the Export page's download buttons work (T36), and file-mode exports exist for
+  Gmail drafts, Google Sheets and Attio (T68/T69). A Proof page checks the whole demo in one click (T78).
+  TODO (human): confirm or trim this list at the 7:25 feature freeze.
 - The QWELL user named in the brief: the General Operations Lead. Executive Director Clayton Gibson reads the digest.
+- What QWELL told us: TODO (human): one line from Brad Hayden (QWELL, in the room) about the ops lead's real
+  Monday, quoted only with his OK. Suggested prompt: "What would you stop doing by hand on Monday if this ran?"
 
 **Summary.** Volunteer signups at QWELL can wait weeks for a reply, because the General Operations Lead
 places every volunteer by hand. Our volunteer desk drafts a personal reply and a first task that fits what
-each person told us, remembers what changes (Alex's time dropping from about 40 to 15 minutes a week, their
-pause on fundraising emails) and waits for a person to approve every message. Executive Director Clayton
+each person told us. It remembers what changes, like Alex's time dropping from about 40 to 15 minutes a week
+and their pause on fundraising emails, and a person approves every message. Executive Director Clayton
 Gibson gets one Monday digest, with counts that match the data, showing exactly where a person needs to step in.
 
 ## 2. The demo judges see by 8:00
@@ -31,7 +35,8 @@ Gibson gets one Monday digest, with counts that match the data, showing exactly 
   do-not-contact list, all through the mock API.
 - The 2-minute recording follows the app's Judge's tour (Alex's story, Every signup, Approvals, Monday digest,
   Gift notice, Hand-offs). It replays Claude's answers from `cache/llm/`, saved from live Claude Haiku 5.5 calls
-  with the same prompts, so each step is instant; live, Process all signups takes about a minute.
+  with the same prompts, so each step is instant. Live at the December 14 clock, Process all signups took
+  3.5 minutes (207 s on Haiku) for the 58 people still waiting for a reply.
 - Steps in the demo (script and timings in `team/DEMO.md`):
   1. **Routine case, no director needed.** Alex replay page, `start`: Alex's signup (AX-01) becomes facts
      (editing, about 40 minutes a week, email), an editing task that fits, with the reason in their own words,
@@ -41,11 +46,12 @@ Gibson gets one Monday digest, with counts that match the data, showing exactly 
   3. **Consent per purpose.** `appeals_paused`: after Alex's December 8 request (AX-14) the year-end appeal is
      suppressed, while a program update still waits for approval and is recorded as `recorded_not_sent`.
   4. **Research stays out.** `event_day`: Alex's mention of the GREATER survey (AX-15) produces no facts.
-  5. **Clayton's update.** Home, Process all signups, then Monday digest (as of Sunday, December 13): the five
-     counts checked live against `GET /org/activation`, last week's movement, "Needs you this week" (the
-     approval queue, the SU-0009/SU-0038 duplicate with one reply drafted, SU-0022/SU-0043 placed but never
-     followed up, SU-0045's missing workspace invite, Alex's agreement never sent, ten people waiting more
-     than a week for any reply, unsigned agreements), next actions by owner role, Download Markdown.
+  5. **Clayton's update.** Home, Process all signups, then Monday digest (as of Sunday, December 13). It shows
+     the five counts checked live against `GET /org/activation` and last week's movement. "Needs you this
+     week" lists the approval queue, the SU-0009/SU-0038 duplicate with one reply drafted, SU-0022/SU-0043
+     placed but never followed up, and SU-0045's missing workspace invite. It also lists Alex's agreement never
+     sent, ten people waiting more than a week for any reply, and unsigned agreements. Then next actions by
+     owner role, and Download Markdown.
   6. **Exceptions go to a person.** Hand-offs page, **Screen the inbox**: the crisis message (MSG024) on top with
      the crisis resources and no agent reply; SU-0044 to the CRO; SU-0031's access need; the inbox's scams and press.
   7. **Minimum demo.** Gifts: paste the Juniper Circle notice, approve, export ($250, one thank-you); paste
@@ -53,6 +59,9 @@ Gibson gets one Monday digest, with counts that match the data, showing exactly 
      in the platform export, is flagged as a duplicate with one thank-you.
   8. **Guardrails.** `touch PAUSED` stops the agent (no Claude calls, nothing drafted, an "Agents paused" chip);
      `python shared/llm.py report` shows the cost per call.
+  9. **Proof.** `/proof` → Run all checks → 12 of 12 pass in about two seconds, $0, on a private copy. It runs
+     on a private mock API and temporary state with Claude paused, so it never touches the demo queue.
+     One evidence line per trap; the same checks run from `python -m app.outbox.proof`.
 - Planted cases handled: AX-08 (time drop, read from an email), AX-14 (pause appeals, keep program updates),
   AX-15 (no facts from the survey mention), SU-0009/SU-0038 (one person, one message), SU-0023 (paused until
   January: suppressed), SU-0024 (asked for no extra donation emails: the person's words beat `donors.csv`),
@@ -64,10 +73,33 @@ Gibson gets one Monday digest, with counts that match the data, showing exactly 
   its scams (handed to a person, never answered), DEMO-AX-1201 (Alex's gift listed twice in the platform
   export: one row, one thank-you), and large or unusual gifts (a hand-off to the CFO or CEO, not just a thank-you).
 - Scorer output: Track 1 has no scorer. Instead the digest re-asks `GET /org/activation` for the same date and
-  shows "Counts match" on the page, and `python -m unittest discover tests` passes: 50 tests at 19:00, offline and free
-  (`tests/test_planted.py` has one test per planted case), plus `python -m app.gifts.check` (18/18).
+  shows "Counts match" on the page. `python -m unittest discover -s tests -t .` passes offline and free: 71 tests
+  at 19:28 (3 skipped until the Attio connector lands), about 20 seconds. `tests/test_planted.py` has one test
+  per planted case. `python -m app.gifts.check` passes 18/18, and the Proof page passes 11 of 11.
 - What is simulated: sending (the mock outbox records and never delivers), time (the mock's scenario clock),
   and every data feed (the pack's synthetic files served by the mock API).
+
+## 2b. Evidence: every claim, measured
+
+All measured 18:58 to 19:21 on `main`; nothing is estimated unless it says so.
+
+| Claim | Evidence | How to re-check |
+|---|---|---|
+| Every planted trap handled | Sweep 19:21 on main: 9/9 PASS (SU-0047 Spanish, SU-0024, SU-0023, SU-0009/0038, SU-0044 CRO, SU-0031 + remote offer, SU-0042 remote, Alex 40->15 + Dec 8 pause, MSG024 crisis) | `python -m unittest discover -s tests -t .` -> OK (50 tests, ~1 s, offline) |
+| Minimum demo | Juniper pasted twice: 1 duplicate, CSV TOTAL 250.00, 1 thank-you; ActBlue import: DEMO-AX-1201 counted once, 3 bounced not counted | `python -m app.gifts.check` -> 18/18 |
+| Digest is true | 14 active / 2 inactive / 65 never / 1 paused / 2 withdrawn == `GET /org/activation?as_of=2026-12-13` | Digest page shows "Counts match" |
+| Messages stay in their lane | Alex's year-end appeal suppressed after AX-14; program update approved -> `recorded_not_sent`; pause confirmation is its own direct_reply (D20) | Alex page `appeals_paused` -> Approvals |
+| Spanish or nothing | SU-0047 approved -> outbox body in Spanish ("Hola, Marisol: ... Responde STOP ..."); with PAUSED it stays pending, "not sent in English" | Approvals: "Goes out in Spanish" preview |
+| Crisis goes to a person | MSG024 -> urgent hand-off with 988 / Trevor / Trans Lifeline; no draft to the sender | Hand-offs -> Screen the inbox |
+| Model chosen per task, by test | Opus 5.5 vs Haiku 5.5 on 16 planted messages (D, 18:44): Haiku found every planted fact. Spanish translation (E, 19:05): Haiku/Sonnet/Opus all kept tu, the date, "45", QWELL and STOP; differences stylistic only -> Haiku | Section 4 |
+| Cheap to run | Full run (Alex + all signups, 88 calls) $0.015; about $0.02/month at 40 signups (estimate) | `python shared/llm.py report` |
+| Fresh clone works | Clone 1.0 s, venv+install 0.7 s, data check 2.1 s, tests 1.2 s; every page 200 (T44, 19:03) | README run steps |
+| Works with QWELL's tools, no accounts | Approved messages -> Gmail drafts (.eml; never sends; paused appeal makes none); gifts -> Sheets CSV (upsert by gift_ref, TOTAL, no contact fields); people -> attio_people.csv (do-not-contact blanked) | `python -m app.integrations.gmail_drafts`, `python -m app.integrations.sheets_gifts`, Export page |
+| PAUSED stops everything | Every page 200 with "Agents paused"; no Claude call, nothing drafted | `touch PAUSED` |
+
+Since then: the test suite has grown to 71 tests (OK at 19:28, 3 skipped, about 20 seconds, now including
+the connector and egress tests), and `/proof` → Run all checks → 12 of 12 pass in about two seconds, $0, on a
+private copy.
 
 ## 3. How another volunteer runs it
 
@@ -82,15 +114,17 @@ Gibson gets one Monday digest, with counts that match the data, showing exactly 
   python mock-api/server.py             # terminal 1: mock GREATER API on :8787
   python -m app.main --reset            # terminal 2: the desk on http://127.0.0.1:8800
   ```
-- Where settings live: `QWELL_MODEL` (which Claude model; default `claude-opus-5-5`), `QWELL_LLM_CACHE`
+- Where settings live: `QWELL_MODEL` (which Claude model; the app uses `claude-haiku-5-5` unless this is set,
+  D14; `shared/llm.py` on its own defaults to `claude-opus-5-5`), `QWELL_LLM_CACHE`
   (`on`, `fallback` or `off`), `QWELL_PAUSE`; stall thresholds at the top of `app/digest/build.py`
   (no reply more than 7 days, agreement unsigned 12 days or more, and so on); message footers and merge rules in
   `app/outbox/queue.py`. A volunteer may change the model, the cache mode and the thresholds. Consent rules
   (`app/checks/consent.py`, decisions D09 and D11 in `team/DECISIONS.md`) change only with QWELL's agreement.
 - How long setup takes: about 5 minutes on a new laptop, most of it installing `uv` and Python 3.13. In our
   18:55 dry run on a laptop that had them, the clone, install and data check took 3 seconds.
-- Fictional test cases: `python -m unittest discover tests` ends with `OK`. In the app, the Alex replay page
-  runs Alex's weeks one clock jump at a time, and the Monday digest shows "Counts match GET /org/activation".
+- Fictional test cases: `python -m unittest discover -s tests -t .` ends with `OK`. In the app, the Proof page
+  (`/proof`, Run all checks) passes 11 of 11 on a private copy for $0. The Alex replay page runs Alex's weeks
+  one clock jump at a time, and the Monday digest shows "Counts match GET /org/activation".
 - **How to pause it:** `touch PAUSED` at the repo root (or `QWELL_PAUSE=1`). Every Claude call refuses before
   anything leaves the machine. Nothing is ever sent by the agent: drafts wait in `state/drafts.json` until a
   person approves them, and approval only records them in the mock outbox. Resume with `rm PAUSED`; a draft
@@ -115,7 +149,7 @@ are **estimates** built on those measurements.
 - Example monthly volume: 40 signups, 20 emails from volunteers, 4 Monday digests, 60 gift notices.
 - Model or models used, and why: **Claude Haiku 5.5**. `app/main.py` sets `QWELL_MODEL=claude-haiku-5-5` unless
   the environment overrides it (decision D14).
-  In the side-by-side test it found every planted fact Opus 5.5 found: Alex's 40 minutes and then 15 minutes a
+  In the side-by-side test it found every planted fact Opus 5.5 found. That means Alex's 40 minutes and then 15 minutes a
   week (AX-01, AX-08, AX-19), the fundraising pause that keeps program updates (AX-14), nothing from the survey
   mention (AX-15), SU-0023's pause until January, SU-0024's "no extra donation emails", SU-0031's access need,
   SU-0042's remote-only, SU-0047's Spanish. All its task reasons passed the number-and-quote check, and its
@@ -159,6 +193,8 @@ are **estimates** built on those measurements.
 
 - Proposed owner at QWELL: the General Operations Lead.
 - Backup: the Executive Director (reads the digest every week, so sees at once if it stops).
+- Named backup on our team: TODO (human): one person who agrees to be on call in January. Suggested wording:
+  "Backup: <name> (GitHub <handle>), who can restart, pause or export the desk."
 - Who on our team can answer questions in January: GitHub handles anshrg, ochase10, Joohyun-Lee, Lim-Stanley, colby512.
 - What the owner does each week: Monday morning, process new signups, approve or edit the drafts, hand the
   digest to Clayton (page or Markdown file), and glance at `python shared/llm.py report` for cost.
@@ -173,7 +209,15 @@ are **estimates** built on those measurements.
   `gifts.csv`: the gift ledger with a total. Never exported: `member_ref`, survey answers, or the words of a
   crisis message. The Monday digest also downloads as Markdown.
 - The command or button: `python -m app.outbox.export` (writes `state/exports/*.csv`), or the Export page's
-  buttons (TODO: T36 fixes them); the Gifts page's Export CSV; Monday digest, Download Markdown.
+  download buttons; the Gifts page's Export CSV; Monday digest, Download Markdown.
+- Exports for the tools QWELL already uses (file mode: no accounts, no network, nothing is ever sent):
+  - Gmail drafts: `python -m app.integrations.gmail_drafts --apply` writes each approved message as an `.eml`
+    draft in `state/integrations/gmail_drafts/`. It never sends, and a paused appeal makes no draft.
+  - Google Sheets: `python -m app.integrations.sheets_gifts --apply` writes the gift ledger to
+    `state/integrations/sheets/gifts.csv`, upserted by `gift_ref`, with a TOTAL row and no contact fields.
+  - Attio: the Export page's `attio_people.csv` preset matches Attio's People CSV import, with
+    do-not-contact people's contact fields blanked.
+  - Run either command without `--apply` to preview what it would write.
 - How to load it into another tool: open the CSVs in any spreadsheet, or use a CSV import in Mailchimp or Attio.
 - Anything that lives only inside a paid or third-party service: nothing. Records live in `state/*.json` and
   the mock API.
@@ -221,5 +265,7 @@ are **estimates** built on those measurements.
 
 - Repo URL: https://github.com/anshrg/claudeimpactlabATX-astro
 - MIT License in the repo's root: yes (`LICENSE`).
-- Commit or tag to judge: the `judged` tag (TODO 7:50: `git tag judged && git push --tags`).
-- Screenshots or a short video: TODO (the 2-minute recording link, also in the submission form).
+- Commit or tag to judge: the `judged` tag. TODO (human), at 7:50: `git tag judged && git push --tags`.
+- Screenshots or a short video: TODO (human): paste the 2-minute recording link (the same one as on the
+  submission form) after checking it opens logged-out. Suggested wording: "2-minute recording: <link>
+  (Alex's weeks, the Monday digest, a crisis hand-off and the Proof page, all on synthetic data)."
