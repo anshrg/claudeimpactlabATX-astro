@@ -22,7 +22,7 @@ import json
 import re
 import statistics
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import asdict
 
 from app import contract
@@ -47,6 +47,18 @@ CRISIS_RESOURCES = ("988 Suicide & Crisis Lifeline (call or text 988); The Trevo
 
 # Leadership roles first, the ops lead's routine work last.
 ROLE_ORDER = {"CEO": 0, "CRO": 1, "CTO": 2, "CMO": 3, "CFO": 4, "ops_lead": 5}
+
+# How a group of inbox hand-offs is described: (one, several).
+KIND_WORDS = {
+    "business": ("business or partner request", "business or partner requests"),
+    "complaint": ("complaint", "complaints"),
+    "large_gift": ("larger gift", "larger gifts"),
+    "own_data": ("request about their own data", "requests about their own data"),
+    "scam": ("likely scam", "likely scams"),
+    "unsure": ("other message", "other messages"),
+    "language": ("message in another language", "messages in another language"),
+    "accessibility": ("access need", "access needs"),
+}
 
 HANDOFF_ACTION = {
     "crisis": "a person replies now with the crisis resources; the agent never answers it",
@@ -173,23 +185,57 @@ def build(as_of=None, handoffs=None, drafts=None, save=False):
                             f"request {o['stuck_for_days']} days ago. Nothing goes to them until they're ready.")
 
     # --- needs you: hand-offs first (crisis on top), then the quiet stalls the data shows
-    needs, actions = [], []
-    handled = set()
+    needs, actions, urgent_actions = [], [], []
     stuck = {o["person_ref"]: o for o in onb}
-    for h in sorted(handoffs, key=lambda h: (not h.get("urgent"), ROLE_ORDER.get(h.get("owner_role"), 9))):
+
+    def who(h):
+        """A signup or volunteer by first name and ref; a message by its id. Never an email address."""
         ref = h.get("person_ref", "")
-        h = dict(h)
+        if ref and "@" not in ref:
+            return _label(ref, signups)
+        return f"Message {h['source_id']}" if h.get("source_id") else "A message"
+
+    def a_person_we_know(h):
+        ref = h.get("person_ref", "")
+        return bool(ref) and "@" not in ref and (ref in signups or ref in stuck or bool(re.match(r"(SU|V|P)-?[A-Z0-9]", ref)))
+
+    # Urgent hand-offs and hand-offs about people in the pipeline, one line each (crisis on top).
+    one_by_one = [h for h in handoffs if h.get("urgent") or a_person_we_know(h)]
+    for h in sorted(one_by_one, key=lambda h: (not h.get("urgent"), ROLE_ORDER.get(h.get("owner_role"), 9))):
+        h, label = dict(h), who(h)
+        ref = h.get("person_ref", "")
         o = stuck.get(ref)
-        text = f"{_label(ref, signups)}: {h['summary'].rstrip('. ')}."
+        text = f"{label}: {h['summary'].rstrip('. ')}."
         if o and o["stuck_at"] and h.get("kind") != "crisis":
             text += f" Where they are: {o['stuck_note'][0].lower() + o['stuck_note'][1:]}."
-        if h.get("kind") == "crisis":
+        if h.get("kind") == "crisis" and "988" not in text:
             text += f" Resources: {CRISIS_RESOURCES}."
         h["summary"] = text
+        if "@" in ref:  # keep contact details out of the digest
+            h["person_ref"] = h.get("source_id", "")
         needs.append(h)
-        handled.add(ref)
-        actions.append({"owner_role": h.get("owner_role", "ops_lead"),
-                        "action": f"{_label(ref, signups)}: {HANDOFF_ACTION.get(h.get('kind'), 'read it and decide')}"})
+        (urgent_actions if h.get("urgent") else actions).append(
+            {"owner_role": h.get("owner_role", "ops_lead"),
+             "action": f"{label}: {HANDOFF_ACTION.get(h.get('kind'), 'read it and decide')}"})
+
+    # Everything else (the shared inbox: press, partners, bills ...): one line per owner role, so the
+    # digest stays short. Message ids only, so whoever owns it can find it.
+    by_role = defaultdict(list)
+    for h in handoffs:
+        if not (h.get("urgent") or a_person_we_know(h)):
+            by_role[h.get("owner_role", "ops_lead")].append(h)
+    for role in sorted(by_role, key=lambda r: ROLE_ORDER.get(r, 9)):
+        hs = by_role[role]
+        kinds = Counter(h.get("kind", "unsure") for h in hs)
+        what = ", ".join(f"{n} {KIND_WORDS.get(k, (k, k))[n != 1]}" for k, n in kinds.most_common())
+        ids = [h.get("source_id") or "?" for h in hs]
+        n = len(hs)
+        shown = ", ".join(ids[:8]) + (f" and {len(ids) - 8} more" if len(ids) > 8 else "")
+        needs.append(_item("inbox", role, f"{n} inbox message{'s' if n != 1 else ''} handed to a person here: {what} ({shown}).", ids))
+        act = f"answer the {n} inbox message{'s' if n != 1 else ''} handed to you ({what})"
+        if kinds.get("scam"):
+            act += "; don't reply to or click anything in a likely scam"
+        actions.append({"owner_role": role, "action": act})
 
     # The approval queue: what the desk already drafted, waiting for the ops lead.
     if pending or held:
@@ -270,7 +316,7 @@ def build(as_of=None, handoffs=None, drafts=None, save=False):
             needs.append(_item("stall", STEP_OWNER[step], f"{say(rows)}: {_labels(refs, signups, limit=10)}.{note}", refs))
             actions.append({"owner_role": STEP_OWNER[step], "action": do(rows) + (f" ({ready} of them have a drafted message waiting)" if ready else "")})
 
-    actions.sort(key=lambda a: ROLE_ORDER.get(a["owner_role"], 9))
+    actions = urgent_actions + sorted(actions, key=lambda a: ROLE_ORDER.get(a["owner_role"], 9))  # urgent first
 
     d = Digest(as_of=as_of, counts=counts, progress=progress, needs_you=needs, next_actions=actions,
                minutes_saved_estimate=_measures_line(as_of, people, onb))
