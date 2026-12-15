@@ -71,15 +71,34 @@ def _hidden(query):
                    for k in ("purpose", "q", "show") if query.get(k))
 
 
+def _translation(d):
+    """What actually goes out when the person reads another language (T30). Same cached text that
+    queue.approve() records; the first render of a new draft calls Claude once (~5s)."""
+    m = queue.outgoing(d)
+    lang = m.get("lang", "en")
+    if lang == "en":
+        return ""
+    name = queue.language_name(lang)
+    if not m.get("translated"):
+        return (f"<p class='tag warn'>Goes out in {_e(name)}, but there's no translation yet: "
+                f"{_e(m.get('note'))}. Approve will hold it rather than send English.</p>")
+    subj = f"<p><b>{_e(m.get('subject'))}</b></p>" if d.channel != "sms" and m.get("subject") else ""
+    return (f"<div style='border-left:3px solid #E6E0D9;padding-left:10px'>"
+            f"<p><b>Goes out in {_e(name)}</b> <span class=fiction>translated from the English above; "
+            f"this exact text is what Approve records. Edit the English and save to re-translate.</span></p>"
+            f"{subj}<p class=quote style='white-space:pre-wrap'>{_e(m.get('body'))}</p></div>")
+
+
 def _editor(d, drafts, query, reason=""):
     note = f"<p class='tag warn'>{_e(d.note)}</p>" if d.note else ""
     ps = queue.parts(d, drafts)
     combo = ""
     if ps:
         items = "".join(f"<li>{_e(p.draft_id)} <span class=tag>{_e(p.purpose)}</span> {_e(p.why)}</li>" for p in ps)
-        combo = (f"<p><b>One message for {len(ps)} drafts</b> to the same person today. Recorded as "
-                 f"<span class=tag>{_e(d.purpose)}</span>, the strictest purpose in it, so every opt-out holds; "
-                 f"consent for each part is checked again when you approve.</p><ul>{items}</ul>")
+        combo = (f"<p><b>One message for {len(ps)} drafts</b> to the same person today, all "
+                 f"<span class=tag>{_e(d.purpose)}</span> (only same-purpose drafts are combined, so "
+                 f"each part keeps its own consent); consent for each part is checked again when you "
+                 f"approve.</p><ul>{items}</ul>")
     placeholder = " placeholder='add a fake address, e.g. name@example.org'" if not d.to else ""
     subject = (f"<input name=subject value=\"{_e(d.subject)}\" style='width:100%'>"
                if d.channel != "sms" else "")
@@ -91,6 +110,7 @@ def _editor(d, drafts, query, reason=""):
 <p class=quote>Why: {_e(d.why)}</p>{combo}{note}
 {subject}
 <textarea name=body rows=8 style='width:100%'>{_e(d.body)}</textarea>
+{_translation(d)}
 <p><button class=btn name=action value=approve>Approve</button>
 <button class="btn ghost" name=action value=save>Save edits</button>
 <button class="btn ghost" name=action value=reject>Reject</button></p></form>"""

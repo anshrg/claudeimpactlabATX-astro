@@ -5,16 +5,19 @@ outbox (status recorded_not_sent). The flow:
 
     queue_draft(d)  consent check (C's may_contact) -> suppressed | pending
                     same related_id + purpose already queued for this person -> returns that draft
-                    same person (person_ref or address) + same scenario day + same channel ->
-                        one combined draft; the originals become its parts (status "merged")
+                    same person (person_ref or address) + same scenario day + same channel
+                    + same purpose (never direct_reply) -> one combined draft; the originals
+                    become its parts (status "merged")
     approve(id)     consent re-checked now for every part; a part that no longer passes is dropped
-                    and the draft comes back for review; otherwise POST /outbox ->
+                    and the draft comes back for review; the text goes out in the person's
+                    language (app.core.language.outgoing); otherwise POST /outbox ->
                     approved (OB-xxxx) | suppressed (409, reason kept)
     reject(id), edit(id, ...), pending(), history(), parts(d)
 
-A combined message is recorded under the strictest purpose it contains (STRICTNESS), so the
-outbox's own refusal check runs against its most sensitive part. Its opt-out line names each
-purpose in it.
+Only drafts with the same purpose are combined (T27), so a combined message carries exactly the
+consent of each of its parts: a pause confirmation (direct_reply) never rides on volunteer_asks
+consent, and a program update never goes out under someone else's purpose. Volunteer+donors still
+get one message a day per purpose, not two copies.
 
     python -m app.outbox.queue            # list the queue
 """
@@ -154,7 +157,7 @@ def _compose(ps):
 def _combined_fields(ps):
     lead = ps[0]
     subject, body = _compose(ps)
-    ps_sorted = sorted({p.purpose for p in ps}, key=STRICTNESS.index)
+    ps_sorted = sorted({p.purpose for p in ps}, key=STRICTNESS.index)  # one purpose since T27
     return dict(purpose=ps_sorted[0], subject=subject, body=body,
                 related_id=next((p.related_id for p in ps if p.related_id), lead.related_id),
                 why=" | ".join(f"{p.draft_id}: {p.why}" for p in ps),
@@ -193,10 +196,13 @@ def queue_draft(d: Draft) -> Draft:
     if str(why).startswith("warning"):
         d.note = why
 
-    # One person, one message a day.
-    target = next((x for x in drafts if x.draft_id != d.draft_id and x.status in OPEN
-                   and x.channel == d.channel and _same_person(x, d)
-                   and (x.created_at or "")[:10] == (d.created_at or "")[:10]), None)
+    # One person, one message a day per purpose. Different purposes never merge: each has its own
+    # consent (a pause confirmation must not ride on volunteer_asks). A direct_reply answers one
+    # specific message, so it always stays on its own.
+    target = None if d.purpose == "direct_reply" else next(
+        (x for x in drafts if x.draft_id != d.draft_id and x.status in OPEN
+         and x.purpose == d.purpose and x.channel == d.channel and _same_person(x, d)
+         and (x.created_at or "")[:10] == (d.created_at or "")[:10]), None)
     if not target:
         return _save(d)
 
@@ -265,9 +271,12 @@ def approve(draft_id: str, subject: str | None = None, body: str | None = None,
     if d.purpose == "direct_reply" and not d.related_id:
         d.note = "a direct reply needs the message it answers (related_id); not recorded"
         return _save(d)
-    payload = {"to": d.to.strip(), "channel": d.channel, "purpose": d.purpose, "body": d.body}
+    m = localized(d)
+    if m is None:
+        return _save(d)  # held: d.note says why
+    payload = {"to": d.to.strip(), "channel": d.channel, "purpose": d.purpose, "body": m["body"]}
     if d.channel != "sms":
-        payload["subject"] = d.subject
+        payload["subject"] = m["subject"]
     if d.related_id:
         payload["related_id"] = d.related_id
     try:
@@ -278,7 +287,8 @@ def approve(draft_id: str, subject: str | None = None, body: str | None = None,
     if code == 201:
         d.status, d.outbox_id = "approved", res.get("id", "")
         warn = "; ".join(map(str, res.get("warnings") or []))
-        d.note = f"recorded {res.get('at', '')}, not sent" + (f"; {warn}" if warn else "")
+        d.note = f"recorded {res.get('at', '')}, not sent" + (f"; {warn}" if warn else "") + \
+            (f"; {m['note']}" if m.get("note") else "")
     elif code == 409:
         d.status = "suppressed"
         d.outbox_id = res.get("id", "")  # SX-xxxx: the outbox's own suppression record
@@ -286,6 +296,52 @@ def approve(draft_id: str, subject: str | None = None, body: str | None = None,
     else:
         d.note = f"outbox {code}: {res.get('error')} {res.get('detail') or res.get('fields') or ''}".strip()
     return _save(d)
+
+
+def _english(d, note=""):
+    return {"lang": "en", "subject": d.subject, "body": d.body, "english_subject": d.subject,
+            "english_body": d.body, "translated": False, "note": note}
+
+
+def outgoing(d: Draft) -> dict:
+    """What the person would get, in their language (B's app.core.language.outgoing). The draft stays
+    English; the translation is cached by its exact English text, so the Approvals preview and the
+    outbox record are the same words. Never raises: on error, returns lang "?" and the reason."""
+    try:
+        from app.core.language import outgoing as _out
+        return _out(d)
+    except Exception as e:
+        try:
+            from app.core.language import language_for
+            lang = language_for(d.person_ref)
+        except Exception:
+            lang = "en"
+        if lang == "en":
+            return _english(d)
+        r = _english(d, f"couldn't prepare the message in this person's language ({e})")
+        r["lang"] = lang
+        return r
+
+
+def language_name(lang):
+    try:
+        from app.core.language import NAMES
+        return NAMES.get(lang, lang)
+    except Exception:
+        return lang
+
+
+def localized(d: Draft):
+    """The subject/body to record, or None (the draft stays pending with a note) when the person
+    reads another language and no translation could be made: never send them untranslated English."""
+    m = outgoing(d)
+    if m.get("lang", "en") == "en" or m.get("translated"):
+        return m
+    name = language_name(m.get("lang"))
+    why = re.sub(r";? *this goes in English unless a person translates it", "", m.get("note") or "no translation")
+    d.note = (f"Waiting for the {name} version; not sent in English. ({why}. Approve again when Claude "
+              f"is reachable and not PAUSED, or have a person write it in {name}.)")
+    return None
 
 
 def _apply_edits(d, subject=None, body=None, to=None):
@@ -327,6 +383,13 @@ def needs_attention(d: Draft, drafts=None) -> str:
         return "no consent on record"
     if parts(d, drafts):
         return "one message for several drafts"
+    try:
+        from app.core.language import language_for
+        lang = language_for(d.person_ref)
+    except Exception:
+        lang = "en"
+    if lang != "en":  # a person reads the translation before it goes; never bulk-approved
+        return f"goes out in {language_name(lang)}"
     if d.purpose == "fundraising_appeals":
         return "fundraising appeal"
     return ""
