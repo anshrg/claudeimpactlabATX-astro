@@ -27,7 +27,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [claimed] T18 | Stanley | Monday digest build(as_of): counts == /org/activation, stalls, hand-offs, next actions | D
 - [claimed] T19 | Stanley | Digest page + Markdown export; numbers verified with unverified_numbers() | D
 - [claimed] T20 | anshrg | Alex replay page: clock jump buttons, what changed in memory, new plan, drafts created | A
-- [open] T21 | - | Process signups end to end: all signups at the clock -> facts, offers, drafts, hand-offs | A + B
+- [claimed] T21 | anshrg | Process signups end to end: all signups at the clock -> facts, offers, drafts, hand-offs | A + B
 - [open] T22 | - | Portable export: people/offers/drafts/hand-offs to CSV (SUBMISSION section 7) | E
 
 ## Briefs
