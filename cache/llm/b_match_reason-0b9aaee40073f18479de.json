@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Nov 23 that you have \"Research and fact-checking.\" to offer, and this task asks you to check five meetup venues' listings for step-free access details from home in about 30 minutes.",
+ "usage": {
+  "ts": "2026-12-14T19:27:34",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 262,
+  "output_tokens": 63,
+  "cost_usd": 5.8e-05,
+  "seconds": 0.83,
+  "stop_reason": "end_turn"
+ }
+}

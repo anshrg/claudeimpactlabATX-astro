@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"skills\", \"value\": [\"vietnamese\", \"spanish\"], \"quote\": \"I speak Vietnamese and some Spanish.\"},\n  {\"key\": \"interest\", \"value\": \"research and data\", \"quote\": \"The research side. I like data.\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T19:27:28",
+  "who": "anshrg",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 548,
+  "output_tokens": 523,
+  "cost_usd": 0.000316,
+  "seconds": 2.66,
+  "stop_reason": "end_turn"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Sep 24 \"I speak Vietnamese and some Spanish,\" so translating our January meetup flyer into Spanish from home, in about 30 minutes, is a good fit for you.",
+ "usage": {
+  "ts": "2026-12-14T19:27:31",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 258,
+  "output_tokens": 65,
+  "cost_usd": 5.8e-05,
+  "seconds": 0.62,
+  "stop_reason": "end_turn"
+ }
+}

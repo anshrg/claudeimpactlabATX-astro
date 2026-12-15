@@ -1,0 +1,14 @@
+{
+ "text": "```json\n[\n  {\"key\": \"skills\", \"value\": [\"research\", \"fact-checking\"], \"quote\": \"Research and fact-checking.\"},\n  {\"key\": \"interest\", \"value\": \"events\", \"quote\": \"Anything with events.\"}\n]\n```",
+ "usage": {
+  "ts": "2026-12-14T19:27:26",
+  "who": "anshrg",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 527,
+  "output_tokens": 245,
+  "cost_usd": 0.000175,
+  "seconds": 1.32,
+  "stop_reason": "end_turn"
+ }
+}

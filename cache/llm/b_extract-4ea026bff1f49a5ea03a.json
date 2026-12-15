@@ -1,0 +1,14 @@
+{
+ "text": "[\n  {\"key\": \"skills\", \"value\": [\"social media\"], \"quote\": \"Social media\"},\n  {\"key\": \"interest\", \"value\": \"data work on the research side\", \"quote\": \"I like data.\"}\n]",
+ "usage": {
+  "ts": "2026-12-14T19:27:28",
+  "who": "anshrg",
+  "tag": "b_extract",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 539,
+  "output_tokens": 445,
+  "cost_usd": 0.000276,
+  "seconds": 2.42,
+  "stop_reason": "end_turn"
+ }
+}

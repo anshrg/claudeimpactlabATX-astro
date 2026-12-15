@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Sep 18 that you enjoy \"Research and fact-checking,\" so checking five Round Rock directory entries from home for about 20 minutes is a good fit.",
+ "usage": {
+  "ts": "2026-12-14T19:27:29",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 245,
+  "output_tokens": 57,
+  "cost_usd": 5.3e-05,
+  "seconds": 0.61,
+  "stop_reason": "end_turn"
+ }
+}

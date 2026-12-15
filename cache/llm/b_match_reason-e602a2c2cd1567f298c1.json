@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Oct 13 \"I'm good at explaining things,\" and this task asks you to test the new quest wording on your phone and flag anything confusing, which is a great fit from home in about 20 minutes.",
+ "usage": {
+  "ts": "2026-12-14T19:27:32",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 256,
+  "output_tokens": 67,
+  "cost_usd": 5.9e-05,
+  "seconds": 0.6,
+  "stop_reason": "end_turn"
+ }
+}

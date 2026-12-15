@@ -1,0 +1,14 @@
+{
+ "text": "You told us on Nov 11 \"Social media,\" and this task asks you to try the new quest wording on your phone and note anything confusing, from home in about 20 minutes.",
+ "usage": {
+  "ts": "2026-12-14T19:27:33",
+  "who": "anshrg",
+  "tag": "b_match_reason",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 245,
+  "output_tokens": 54,
+  "cost_usd": 5.1e-05,
+  "seconds": 0.6,
+  "stop_reason": "end_turn"
+ }
+}

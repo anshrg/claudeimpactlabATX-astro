@@ -1,0 +1,14 @@
+{
+ "text": "{\"label\": \"other\"}",
+ "usage": {
+  "ts": "2026-12-14T19:27:25",
+  "who": "anshrg",
+  "tag": "b_privacy_judge",
+  "model": "claude-haiku-5-5",
+  "input_tokens": 170,
+  "output_tokens": 10,
+  "cost_usd": 2.2e-05,
+  "seconds": 0.59,
+  "stop_reason": "end_turn"
+ }
+}
