@@ -57,6 +57,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [open] T48 | - | SUBMISSION.md: clear stale TODOs | for D: team name; line 17 (crisis/scam inbox now in app via Hand-offs > Screen the inbox); line 59 test count 49; line 90 T26 done; line 116 model = Haiku 5.5 per D14; recording link; judged tag at 7:50
 - [open] T49 | - | README run steps for the volunteer desk | for A: add mock + python -m app.main --reset + http://127.0.0.1:8800 + touch PAUSED + llm.py report to README.md
 - [open] T50 | - | DEMO.md: show Hand-offs > Screen the inbox (crisis card, CRO/CEO routing) | for D: add a beat to the recording/live script; crisis card shows 988/Trevor/Trans Lifeline, no draft
+- [open] T51 | - | SU-0047 never goes out in English: approve() refuses an untranslated non-English draft + planted test | for E (+C for the test): after T34, SU-0047 gets an English draft that T30 translates at approval. Guard: in app/outbox/queue.approve(), if app.core.language.outgoing(d)['lang'] != 'en' and translation failed (PAUSED, offline, cache miss, Claude refused), do NOT POST /outbox; keep status pending with note 'Waiting for the Spanish version; not sent in English'. Approvals page shows that note. Test (C, tests/test_planted.py): approve SU-0047's draft against the private mock, assert the outbox body is Spanish (not equal to the English draft) or that nothing was recorded when paused. Done when: test passes with and without QWELL_PAUSE=1.
 
 ## Briefs
 
