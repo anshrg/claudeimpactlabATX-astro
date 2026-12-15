@@ -258,6 +258,16 @@ class Inbox(Planted):
         contract.save("handoffs", [h])
         self.assertEqual(needs()[0]["kind"], "crisis", "the crisis tops Clayton's list")
 
+    def test_screen_the_inbox_puts_the_crisis_on_top_everywhere(self):
+        SRV.clock("event_day")
+        from app.checks.inbox import ordered, screen_inbox
+        s = screen_inbox()
+        self.assertEqual((s["crisis"], len(s["agent"])), (1, 6))
+        self.assertEqual(screen_inbox()["added"], 0, "screening twice adds nothing")
+        self.assertEqual(ordered()[0].source_id, "MSG024")
+        self.assertEqual(needs()[0]["kind"], "crisis")
+        self.assertFalse(any("@" in h.person_ref for h in contract.load("handoffs")), "no emails as refs")
+
     def test_impersonation_scam_isnt_answered(self):
         from app.checks.screen import screen
         h = screen(INBOX["MSG029"]["body"], INBOX["MSG029"]["from_email"], "MSG029")
