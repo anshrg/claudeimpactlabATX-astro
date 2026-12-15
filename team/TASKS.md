@@ -28,7 +28,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [claimed] T19 | Stanley | Digest page + Markdown export; numbers verified with unverified_numbers() | D
 - [claimed] T20 | anshrg | Alex replay page: clock jump buttons, what changed in memory, new plan, drafts created | A
 - [claimed] T21 | anshrg | Process signups end to end: all signups at the clock -> facts, offers, drafts, hand-offs | A + B
-- [open] T22 | - | Portable export: people/offers/drafts/hand-offs to CSV (SUBMISSION section 7) | E
+- [claimed] T22 | Colby | Portable export: people/offers/drafts/hand-offs to CSV (SUBMISSION section 7) | E
 - [open] T23 | - | B: app/core/extract.facts_from_message, memory.remember/person, match.offer_for are imported by app/views/_a_pipeline.py | for B: Alex page + T21 call these by contract names and fall back to stand-ins; keep signatures exactly as app/contract.py. offer_for may get opportunities with already-done opp_ids filtered out. Note: no open task <=15 min exists until ~Nov 25 (OPP research FAQ, 15 min).
 
 ## Briefs
