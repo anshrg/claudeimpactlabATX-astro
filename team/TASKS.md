@@ -44,6 +44,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [open] T35 | - | screen(): language hand-off no longer needs a Spanish-speaking reviewer | for C: team decision (ochase10, B): app/core/language.py translates outgoing messages at approval, so the English-speaking coordinator handles SU-0047. Either drop the language Handoff or keep it as non-urgent info ('replies go out in Spanish; coordinator approves the English') with owner ops_lead. Inbound Spanish quotes stay verbatim in facts.
 - [open] T36 | - | Export page shows a literal {items}: no CSV download buttons | for E: app/views/export.py line 28, the last string in render()'s return is missing its f prefix: '<code>state/exports/</code>.</p><table>{items}</table></div>' -> add f. Found in D's fresh-clone dry run at 19:00. SUBMISSION.md section 7 points at these buttons.
 - [open] T37 | - | Import platform gift export into ledger; DEMO-AX-1201 flagged duplicate, one thank-you via approval queue | E: app/gifts/, app/views/gifts.py
+- [open] T38 | - | Large/unusual gifts raise a large_gift Handoff to a person (CFO/CEO), not just a thank-you | E: app/gifts/
 
 ## Briefs
 
