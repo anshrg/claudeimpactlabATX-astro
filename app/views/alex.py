@@ -309,6 +309,10 @@ def render(query):
     newest = set(log["jumps"][latest]["drafts"])
     order = [d for i, j in rows for d in j["drafts"]]
     drafts = {d.draft_id: d for d in contract.load("drafts")}
+    extra = [d for d in drafts if drafts[d].person_ref == pipe.ALEX and d not in order]  # e.g. E's merged drafts
+    order = sorted(extra, reverse=True) + order
+    newest |= {d for d in extra if any(m in newest for m in drafts[d].note.replace(",", " ").split())} | \
+        {d for d in extra if any(drafts[x].note.endswith(d) for x in newest if x in drafts)}
     dr = ""
     for did in order:
         d = drafts.get(did)
