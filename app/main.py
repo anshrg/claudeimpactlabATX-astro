@@ -277,7 +277,7 @@ def shell(active, body):
             f"<style>{CSS}</style>{THEME_JS}"
             f'<header><a class=home href="/home"><img class=logo src="/static/qwell-logo.png" alt=""><span class=brand>QWELL<small>volunteer desk</small></span></a>'
             f"{nav}<button class=theme type=button onclick='qwellTheme()' title='Light or dark'>◐ Theme</button>{paused}</header>"
-            f"{tour_strip(active)}<main>{guide(active)}{body}"
+            f"{tour_strip(active)}<main>{body}"  # T98 (D): pink guide() bar removed, too cluttered
             f'<footer class=page><p class="fiction">All people and numbers are fictional (QWELL Impact Lab pack). '
             f"Nothing is sent: messages go to the mock outbox after a person approves them.</p></footer></main>{JS}")
 
