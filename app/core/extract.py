@@ -14,6 +14,7 @@ import json
 import re
 import sys
 
+from app.core import privacy
 from app.contract import PURPOSES, Fact
 
 KEYS = ("availability_minutes_per_week", "skills", "language", "remote_only", "accessibility",
@@ -25,7 +26,6 @@ SKIP_KINDS = {"gift", "receipt_sent", "task_offered", "thank_you", "appeal_sent"
               "survey_mention"}
 SKIP_SENDERS = {"platform", "qwell"}
 SKIP_CHANNELS = {"platform"}
-RESEARCH = re.compile(r"\b(survey|surveys|research|questionnaire|study)\b", re.I)
 PII = re.compile(r"^\s*(Name|Email|Phone|ZIP|Pronouns|Donor|Address)\s*:.*$", re.I | re.M)
 PAUSE_WORDS = re.compile(r"\b(pause|stop|unsubscribe|opt out|no more|don'?t send|not to send|wait|hold off|"
                          r"take me off|remove me)\b", re.I)
@@ -103,7 +103,7 @@ def _skip(message):
         return True
     if (message.get("from_email") or "").startswith("no-reply"):
         return True
-    return bool(RESEARCH.search(message.get("body") or ""))
+    return privacy.screen(message.get("body") or "")[0]  # survey/research participation stays out
 
 
 def _rule_availability(body):
@@ -243,7 +243,7 @@ def _claude(person_ref, message, body):
         if not isinstance(r, dict):
             continue
         key, quote = r.get("key"), str(r.get("quote") or "").strip()
-        if key not in KEYS or not quote or _norm(quote) not in _norm(body) or RESEARCH.search(quote):
+        if key not in KEYS or not quote or _norm(quote) not in _norm(body) or privacy.participation(quote):
             continue
         val = _coerce(key, r.get("value"), quote, body, at)
         if val is not None:
