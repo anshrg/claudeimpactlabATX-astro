@@ -49,6 +49,12 @@ def parts():
     return [(who, f"{name}()", _real(mod, name) is not None) for who, mod, name in PARTS]
 
 
+def paused():
+    """T26: the PAUSED file (or QWELL_PAUSE=1) stops every agent action, not only Claude calls."""
+    from shared.llm import is_paused
+    return is_paused()
+
+
 def now():
     return mock.get("/clock")["now"]
 
@@ -340,6 +346,8 @@ def _signup_message(s):
 
 def process_signups(workers=8):
     """Facts, hand-offs, offers and drafts for every signup visible at the clock. Returns a summary."""
+    if paused():
+        return {"paused": "PAUSED is on: nothing read, drafted or sent"}
     signups = [s for s in mock.get("/org/signups") if s["signup_id"] != "SU-ALEX"]  # Alex runs on the replay page
     # Who needs us: no reply yet (new), replied but no task yet (contacted), and paused (to show the check).
     # Placed people are on the roster and withdrawn people asked us to stop: no draft for them.
@@ -369,8 +377,8 @@ def process_signups(workers=8):
             handoffs.append(h)
             contract.save("handoffs", handoffs)
             summary["handoffs"] += 1
-            if h.kind in ("crisis", "business", "scam", "complaint", "own_data"):
-                continue  # a person takes it from here; no automatic draft
+            if h.kind != "accessibility":
+                continue  # T29: crisis, business, language, unsure ... a person takes it; no automatic draft
         p = person(sid)
         if not p.email:
             p = seed
