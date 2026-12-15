@@ -121,8 +121,9 @@ def post(form):
         if action == "approve":
             r = ledger.approve(idx)
             d = thanks.queue_thank_you(r, form.get("thank_to", ""))
+            into = (d.note.split() or [d.draft_id])[-1]  # an empty note must not break the message
             where = {"pending": f"waiting on the Approvals page as {d.draft_id}",
-                     "merged": f"folded into {d.note.split()[-1]} on the Approvals page (one message to this person today)",
+                     "merged": f"folded into {into} on the Approvals page (one message to this person today)",
                      "suppressed": f"not queued: {d.note}"}.get(d.status, f"{d.draft_id}: {d.status}")
             _flash.update(msg=f"Approved {r.gift_ref}. It's in the CSV export, and its thank-you is {where}.",
                           kind="ok" if d.status != "suppressed" else "warn")
