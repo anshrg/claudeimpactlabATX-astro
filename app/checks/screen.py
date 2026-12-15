@@ -16,7 +16,7 @@ Rules first (keywords and structure, in priority order; the first match decides)
   unsure        -> press (CEO: final say on public statements), privacy questions (CTO),
                    "take me off your lists" (ops_lead records the opt-out), partner reward-code questions and
                    sign-in trouble (CTO), bills (CFO), grant deadlines (CRO), meetup hosting (CEO), website (CMO)
-  language      -> ops_lead: someone who writes their language replies (SU-0047)
+  language      -> ops_lead, a note: replies are translated at approval (SU-0047; T35, B's language.py)
   accessibility -> ops_lead: confirm a step-free site, a seated task or remote work first (SU-0031)
 
 Claude is asked only when a message has softer distress signals ("struggling", "alone",
@@ -152,7 +152,7 @@ def screen(text, person_ref="", source_id=""):
     def hand(kind, owner, summary, m, urgent=False):
         lang = language(text)
         if lang and kind != "language":
-            summary += " (written in Spanish: a Spanish speaker replies)" if lang == "es" else " (not in English)"
+            summary += " (written in Spanish; replies go out in Spanish)" if lang == "es" else " (not in English)"
         return Handoff(person_ref, kind, owner, summary, source_id, _quote(text, m) if m else "", urgent)
 
     for rx, kind, owner, summary in (
@@ -202,9 +202,12 @@ def screen(text, person_ref="", source_id=""):
     if lang:
         words = "Spanish" if lang == "es" else "a language other than English"
         own = [ln for ln in FIELD.sub("", LABELS.sub("", text)).splitlines() if ln.strip()]
+        # T35 (team decision, B): app/core/language.py translates replies at approval, so this is a
+        # non-urgent note for the coordinator, not a hand-off to a separate reviewer.
         return Handoff(person_ref, "language", "ops_lead",
-                       f"Wrote in {words}: someone who writes {words if lang == 'es' else 'it'} replies, "
-                       f"and the agreement goes out in it too", source_id, own[0].strip() if own else "", False)
+                       f"Wrote in {words}: you approve the English draft and the reply goes out in "
+                       f"{words if lang == 'es' else 'their language'}; send the volunteer agreement in it too",
+                       source_id, own[0].strip() if own else "", False)
 
     m = ACCESS.search(text)
     if m:
