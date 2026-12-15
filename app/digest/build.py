@@ -422,8 +422,13 @@ def to_markdown(d, summary=""):
     for i, n in enumerate(d.needs_you, 1):
         flag = "**URGENT** " if n.get("urgent") else ""
         out.append(f"{i}. {flag}[{n['owner_role']}] {n['summary']}")
-    out += ["", "## Next actions", ""]
-    out += [f"- {a['owner_role']}: {a['action']}" for a in d.next_actions]
+    out += ["", "## Next actions, by who does them", ""]
+    names = {"ops_lead": "Operations lead", "CEO": "CEO (Clayton)"}
+    by_role = {}
+    for a in d.next_actions:
+        by_role.setdefault(a["owner_role"], []).append(re.sub(r"\b1 people\b", "1 person", a["action"]))
+    for role, acts in by_role.items():
+        out += [f"**{names.get(role, role)}**"] + [f"{i}. {x[:1].upper() + x[1:]}" for i, x in enumerate(acts, 1)] + [""]
     if d.minutes_saved_estimate:
         out += ["", "## Time and effort", "", d.minutes_saved_estimate]
     out += ["", "_Built by the QWELL volunteer desk from the pack's synthetic data. Nothing was sent; "

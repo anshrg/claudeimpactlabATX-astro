@@ -97,14 +97,14 @@ CHECKLIST = [
     ("Planted cases", None),
     ("SU-0009 / SU-0038: same person twice", "<a href=/home#signups>Process all signups</a> → one message (\"duplicates merged: 1\")", Y),
     ("SU-0023: paused until January", "<a href=/approvals>Approvals</a>: held back, with the reason", Y),
-    ("SU-0044: a business asking for a discount", "<a href=/handoffs>Hand-offs</a>: goes to the CRO, no volunteer reply", Y),
-    ("SU-0031: accessibility need", "<a href=/handoffs>Hand-offs</a>: flagged for the ops lead, with a reply drafted for approval", Y),
-    ("SU-0047: signup in Spanish", "<a href=/handoffs>Hand-offs</a> note + <a href=/approvals>Approvals</a> (goes out in Spanish)", Y),
+    ("SU-0044: a business asking for a discount", "<a href=/handoffs>Needs a person</a>: goes to the CRO, no volunteer reply", Y),
+    ("SU-0031: accessibility need", "<a href=/handoffs>Needs a person</a>: flagged for the ops lead, with a reply drafted for approval", Y),
+    ("SU-0047: signup in Spanish", "<a href=/handoffs>Needs a person</a> note + <a href=/approvals>Approvals</a> (goes out in Spanish)", Y),
     ("SU-0042: remote only", "<a href=/approvals>Approvals</a>: offered a from-home task", Y),
     ("SU-0024: volunteer and donor, no extra donation emails", "<a href=/approvals>Approvals</a>: one message; consent follows "
      "their own words", Y),
     ("SU-0022 / SU-0043 / SU-0045: stalled", "<a href=/digest>Monday digest</a> → \"Needs you this week\"", Y),
-    ("A crisis message → a person, never an auto-reply", "<a href=/handoffs>Hand-offs</a> → <b>Screen the inbox</b>: "
+    ("A crisis message → a person, never an auto-reply", "<a href=/handoffs>Needs a person</a> → <b>Screen the inbox</b>: "
      "988 / Trevor / Trans Lifeline, urgent, no draft", Y),
     ("AX-15: survey mention kept out of the record", "<a href=/alex>Alex's story</a> → step 5", Y),
     ("Gift DEMO-017 pasted twice", "<a href=/gifts>Gifts</a>: second paste flagged <b>duplicate</b>; export totals $250; one thank-you", Y),
@@ -141,7 +141,7 @@ def render(query):
 
     stat = lambda n, label: f"<div class=stat><b>{n}</b><span>{E(label)}</span></div>"  # noqa: E731
     stats = (stat(counts.get("pending", 0), "waiting for approval") + stat(counts.get("suppressed", 0), "held back")
-             + stat(counts.get("approved", 0) + counts.get("sent", 0), "approved") + stat(len(handoffs), "hand-offs to a person"))
+             + stat(counts.get("approved", 0) + counts.get("sent", 0), "approved") + stat(len(handoffs), "need a person"))
     last = ""
     if s:
         nice = {"signups": "signups at the clock", "need_a_reply": "need a reply", "processed": "processed now",

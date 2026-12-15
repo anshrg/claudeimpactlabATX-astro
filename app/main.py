@@ -25,6 +25,9 @@ os.environ.setdefault("QWELL_MODEL", "claude-haiku-5-5")
 ROOT_DIR = __import__('pathlib').Path(__file__).resolve().parent.parent
 PORT = 8800
 CSS = """
+.alertpill{background:#C8302A;color:#fff!important;border-radius:999px;padding:6px 14px;font-weight:800;opacity:1!important;margin-left:auto}
+.alertpill.ok{background:var(--surface);color:var(--muted)!important}
+.alertpill+.theme{margin-left:8px}
 /* single "do this now" bar + the one button to press (pulses) */
 .donow{display:flex;gap:14px;align-items:center;background:var(--card);border:3px solid var(--pink);border-radius:16px;
  padding:12px 20px;margin:0 0 18px;box-shadow:0 6px 20px #E44B7E22}
@@ -151,7 +154,7 @@ document.addEventListener('submit',function(e){var f=e.target,b=f.querySelector(
 # The judge's tour: same order on every page, so a tired judge can just press "Next stop".
 TOUR = [("alex", "/alex", "Alex's story"), ("home", "/home#signups", "Every signup"),
         ("approvals", "/approvals", "Approvals"), ("digest", "/digest", "Monday digest"),
-        ("gifts", "/gifts", "Gift notice (minimum demo)"), ("handoffs", "/handoffs", "Hand-offs & guardrails")]
+        ("gifts", "/gifts", "Gift notice (minimum demo)"), ("handoffs", "/handoffs", "Needs a person")]
 
 # chip classes: x2 = day-one impact (double weight), tech, feas, rai
 GUIDE = {
@@ -227,7 +230,7 @@ def do_now(active):
             return ("Stop 2 of 6", "Process all signups", "Click <b>Process all signups</b> (takes a few seconds).",
                     "It runs every signup through the same steps as Alex.")
         return ("Stop 2 of 6", NEXT, "Click <b>Next stop: Approvals →</b> (top right).",
-                "Read the summary line: drafts made, duplicates merged, hand-offs to a person.")
+                "Read the summary line: drafts made, duplicates merged, items that need a person.")
     if active == "alex":
         if not alex_done:
             return ("Stop 1 of 6", "Next:", "Click the pink <b>Next →</b> button, five times in all.",
@@ -269,7 +272,15 @@ def guide(active):
 def shell(active, body):
     nav = "".join(
         f'<a class="{"on" if n == active else ""}" href="/{n}">{html.escape(getattr(m, "TITLE", n))}</a>'
-        for n, m in discover())
+        for n, m in discover() if n != "handoffs")
+    try:
+        open_h = [h for h in contract.load("handoffs") if getattr(h, "status", "") == "open"]
+        urgent = sum(1 for h in open_h if getattr(h, "urgent", False) is True)
+        alert = (f'<a class=alertpill href="/handoffs">⚠ {len(open_h)} need a person'
+                 + (f' · {urgent} urgent' if urgent else '') + '</a>') if open_h else \
+                '<a class="alertpill ok" href="/handoffs">✓ Nothing needs a person</a>'
+    except Exception:
+        alert = '<a class="alertpill ok" href="/handoffs">Needs a person</a>'
     paused = '<span class="paused">Agents paused</span>' if _paused() else ""
     return ("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
             "<title>QWELL volunteer desk</title>"
@@ -277,7 +288,7 @@ def shell(active, body):
             "<link href='https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap' rel=stylesheet>"
             f"<style>{CSS}</style>{THEME_JS}"
             f'<header><a class=home href="/home"><img class=logo src="/static/qwell-logo.png" alt=""><span class=brand>QWELL<small>volunteer desk</small></span></a>'
-            f"{nav}<button class=theme type=button onclick='qwellTheme()' title='Light or dark'>◐ Theme</button>{paused}</header>"
+            f"{nav}{alert}<button class=theme type=button onclick='qwellTheme()' title='Light or dark'>◐ Theme</button>{paused}</header>"
             f"{tour_strip(active)}<main>{body}"  # T98 (D): pink guide() bar removed, too cluttered
             f'<footer class=page><p class="fiction">All people and numbers are fictional (QWELL Impact Lab pack). '
             f"Nothing is sent: messages go to the mock outbox after a person approves them.</p></footer></main>{JS}")

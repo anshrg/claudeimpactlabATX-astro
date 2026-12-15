@@ -14,6 +14,7 @@ summary is written from the counts.
 from __future__ import annotations
 
 import html
+import re
 
 from app.digest.build import build, default_as_of, measures, plain_summary, summarize, to_markdown
 from shared.mock import get
@@ -69,9 +70,22 @@ def render(query):
     by_role = {}
     for a in d.next_actions:
         by_role.setdefault(a["owner_role"], []).append(a["action"])
-    actions = "".join(
-        f"<tr><td style='white-space:nowrap'><b>{E(ROLE_NAMES.get(r, r))}</b></td>"
-        f"<td>{'<br>'.join(E(x) for x in acts)}</td></tr>" for r, acts in by_role.items())
+
+    def _say(x):  # plain, scannable: verb first, numbers bold, "1 people" -> "1 person"
+        x = re.sub(r"\bthe 1 people\b", "the 1 person", x)
+        x = re.sub(r"\b1 people\b", "1 person", x)
+        x = E(x[:1].upper() + x[1:])
+        return re.sub(r"(?<![-\w])(\d+)\b", r"<b>\1</b>", x)  # not the digits inside SU-0009
+
+    blocks = []
+    for r, acts in by_role.items():
+        top, rest = acts[:3], acts[3:]
+        more = (f"<details><summary>{len(rest)} more</summary><ul class=acts>"
+                + "".join(f"<li>{_say(x)}</li>" for x in rest) + "</ul></details>") if rest else ""
+        blocks.append(f"<div class=role><h4>{E(ROLE_NAMES.get(r, r))} <span class=muted>· {len(acts)} "
+                      f"{'action' if len(acts) == 1 else 'actions'}</span></h4><ol class=acts>"
+                      + "".join(f"<li>{_say(x)}</li>" for x in top) + f"</ol>{more}</div>")
+    actions = "".join(blocks) or "<p>Nothing to do this week.</p>"
 
     m = measures(as_of)
     touches = (f"<tr><td>Times a lead stepped in by hand</td><td>{m['lead_touches']} across {m['lead_touch_people']} people</td>"
@@ -113,7 +127,7 @@ person to approve it. We'll measure the real minutes in the January pilot.</p>""
 <p>{_counts_check(d)} <span class=fiction>In the pipeline: {sum(c.values())}. Active = a contribution
 in the last 45 days.</span></p>
 <div class=card><h3>Needs you this week</h3><ol>{''.join(needs) or '<li>Nothing needs a person this week.</li>'}</ol></div>
-<div class=card><h3>Next actions by owner</h3><table>{actions}</table></div>
+<div class=card><h3>Next actions, by who does them</h3><p class=muted style='margin:0 0 8px'>Most urgent first. Top 3 per person; the rest are folded.</p>{actions}</div><style>.role{{margin:10px 0 14px}}.role h4{{margin:0 0 4px}}.acts{{margin:0;padding-left:22px}}.acts li{{margin:3px 0;line-height:1.45}}.muted{{color:var(--muted);font-weight:500}}</style>
 <div class=card><h3>Last week</h3><ul>{progress}</ul></div>
 <div class=card><h3>Time and effort</h3>{effort}</div>
 """

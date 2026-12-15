@@ -542,7 +542,7 @@ def render(query):
             f"<div class=row><div><h3 class=muted style='margin-top:6px'>What Alex said</h3>{lq}{nf}</div>"
             f"<div><h3 class=muted style='margin-top:6px'>What changed in the plan</h3>{ch}{dsum}</div></div></div>")
 
-    hand = "".join(f"<div class=handoff>Hand-off to {E(h['owner_role'])}: {E(h['summary'])}</div>"
+    hand = "".join(f"<div class=handoff>Needs a person ({E(h['owner_role'])}): {E(h['summary'])}</div>"
                    for i, j in rows for h in j["handoffs"])
 
     # ---- panel 1: what Alex said

@@ -10,7 +10,7 @@ from app import contract
 from app.checks.inbox import messages, ordered, screen_inbox, set_status
 from app.checks.screen import RESOURCES
 
-TITLE = "Hand-offs"
+TITLE = "Needs a person"
 ORDER = 45
 E = html.escape
 ROLE_NAMES = {"ops_lead": "General Operations Lead", "CEO": "Executive Director (CEO)", "CRO": "Chief Revenue Officer",
@@ -90,7 +90,7 @@ def render(query):
     rest = [h for h in items if h not in crisis]
     flash = f"<div class='card ok'>{E(_LAST['msg'])}</div>" if _LAST["msg"] else ""
     _LAST["msg"] = ""
-    head = (f"<div class='card'><h1 style='margin:0 0 6px'>Hand-offs: what needs a person</h1>"
+    head = (f"<div class='card'><h1 style='margin:0 0 6px'>Needs a person</h1>"
             f"<p class='muted' style='margin:0 0 12px'>The agent flags these and stops. A crisis, a business, "
             f"money, a complaint, someone's own data or anything unclear goes to the person who owns it "
             f"(roles from QWELL's team list). Rules decide; Claude only double-checks softer distress words.</p>"
