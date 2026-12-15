@@ -126,8 +126,8 @@ person to approve it. We'll measure the real minutes in the January pilot.</p>""
 <div style="display:flex;gap:12px;flex-wrap:wrap">{tiles}</div>
 <p>{_counts_check(d)} <span class=fiction>In the pipeline: {sum(c.values())}. Active = a contribution
 in the last 45 days.</span></p>
-<div class=card><h3>Needs you this week</h3><ol>{''.join(needs) or '<li>Nothing needs a person this week.</li>'}</ol></div>
-<div class=card><h3>Next actions, by who does them</h3><p class=muted style='margin:0 0 8px'>Most urgent first. Top 3 per person; the rest are folded.</p>{actions}</div><style>.role{{margin:10px 0 14px}}.role h4{{margin:0 0 4px}}.acts{{margin:0;padding-left:22px}}.acts li{{margin:3px 0;line-height:1.45}}.muted{{color:var(--muted);font-weight:500}}</style>
+<div class=card><h3>Needs you this week</h3><ol class=needs>{''.join(needs) or '<li>Nothing needs a person this week.</li>'}</ol></div>
+<div class=card><h3>Next actions, by who does them</h3><p class=muted style='margin:0 0 8px'>Most urgent first. Top 3 per person; the rest are folded.</p>{actions}</div><style>.role{{margin:10px 0 14px}}.role h4{{margin:0 0 4px}}.acts{{margin:0;padding-left:22px}}.acts li{{margin:3px 0;line-height:1.45}}.muted{{color:var(--muted);font-weight:500}}.needs{{padding-left:24px;margin:6px 0 0}}.needs>li{{margin:0 0 14px;line-height:1.55;padding:8px 10px}}.needs>li:last-child{{margin-bottom:0}}</style>
 <div class=card><h3>Last week</h3><ul>{progress}</ul></div>
 <div class=card><h3>Time and effort</h3>{effort}</div>
 """
