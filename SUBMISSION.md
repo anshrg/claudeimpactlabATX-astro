@@ -14,7 +14,9 @@ from the pack's synthetic data or from our own measured runs, and estimates are 
   flagged as a duplicate) and most of the full brief: Alex's replay on the scenario clock, a first task
   with a reason in the person's own words, memory of what changes, consent per purpose, an approval queue
   in front of the mock outbox, Clayton's Monday digest and a portable CSV export.
-  TODO at feature freeze (7:25): list what didn't land (T14 plan change on the page, T15 hand-offs, T17 tests).
+  Not in the app yet at 19:00 (TODO: final list at the 7:25 feature freeze): the inbox's crisis message and scams
+  (`screen()` routes them and its tests pass, but nothing shows the inbox yet, T33), and retiring an old offer
+  after a plan change (T41).
 - The QWELL user named in the brief: the General Operations Lead. Executive Director Clayton Gibson reads the digest.
 
 **Summary.** Volunteer signups at QWELL can wait weeks for a reply, because the General Operations Lead
@@ -49,10 +51,12 @@ Gibson gets one Monday digest, with counts that match the data, showing exactly 
   AX-15 (no facts from the survey mention), SU-0009/SU-0038 (one person, one message), SU-0023 (paused until
   January: suppressed), SU-0024 (asked for no extra donation emails: the person's words beat `donors.csv`),
   SU-0022/SU-0043/SU-0045 and the unanswered September and October signups (digest stalls), the duplicate
-  gift notice. TODO (T15, in progress): SU-0044 to the CRO, SU-0047 Spanish, SU-0031 accessibility,
-  SU-0042 remote only, the crisis message in the inbox.
+  gift notice, SU-0044 (a business: handed to the CRO, no volunteer reply drafted), SU-0047 (wrote in Spanish:
+  handed to a Spanish-speaking reviewer, no English auto-reply), SU-0031 (access need: handed to the ops lead
+  before any offer), SU-0042 (remote only: offered a 20-minute task from home). The inbox's crisis message
+  and scam are handled by `screen()` in tests (`tests/test_screen.py`) but don't show in the app yet (T33).
 - Scorer output: Track 1 has no scorer. Instead the digest re-asks `GET /org/activation` for the same date and
-  shows "Counts match" on the page, and `python -m unittest discover tests` passes (14 tests at 18:40; TODO
+  shows "Counts match" on the page, and `python -m unittest discover tests` passes (29 tests at 19:00; TODO
   update after T17).
 - What is simulated: sending (the mock outbox records and never delivers), time (the mock's scenario clock),
   and every data feed (the pack's synthetic files served by the mock API).
@@ -75,7 +79,8 @@ Gibson gets one Monday digest, with counts that match the data, showing exactly 
   (no reply more than 7 days, agreement unsigned 12 days or more, and so on); message footers and merge rules in
   `app/outbox/queue.py`. A volunteer may change the model, the cache mode and the thresholds. Consent rules
   (`app/checks/consent.py`, decisions D09 and D11 in `team/DECISIONS.md`) change only with QWELL's agreement.
-- How long setup takes: about 10 minutes. TODO: time it in the 7:25 fresh-clone test (T08).
+- How long setup takes: about 5 minutes on a new laptop, most of it installing `uv` and Python 3.13. In our
+  19:00 dry run on a laptop that had them, the clone, install and data check took 3 seconds.
 - Fictional test cases: `python -m unittest discover tests` ends with `OK`. In the app, the Alex replay page
   runs Alex's weeks one clock jump at a time, and the Monday digest shows "Counts match GET /org/activation".
 - **How to pause it:** `touch PAUSED` at the repo root (or `QWELL_PAUSE=1`). Every Claude call refuses before
