@@ -25,7 +25,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [done] T16 | Joohyun | may_contact(): per-purpose consent via /contact-preferences + DNC; SU-0023 pause | app/checks/consent.py may_contact()+check(); 14 tests in tests/test_consent.py (python -m unittest tests.test_consent); D09
 - [open] T17 | - | Planted-case tests: one test per case in tests/, runnable with one command | C
 - [done] T18 | Stanley | Monday digest build(as_of): counts == /org/activation, stalls, hand-offs, next actions | app/digest/build.py: build(as_of)/to_markdown/summarize; counts = /org/activation; planted stalls, hand-offs, approval queue, next actions by owner; D12
-- [claimed] T19 | Stanley | Digest page + Markdown export; numbers verified with unverified_numbers() | D
+- [done] T19 | Stanley | Digest page + Markdown export; numbers verified with unverified_numbers() | app/views/digest.py: /digest page, counts check vs API, Download Markdown, measures with unverified estimates, optional checked Claude summary
 - [done] T20 | anshrg | Alex replay page: clock jump buttons, what changed in memory, new plan, drafts created | app/views/alex.py (/alex): jumps, 4 panels, approve/reset; live on B/C/E code with stand-ins in _a_pipeline.py
 - [done] T21 | anshrg | Process signups end to end: all signups at the clock -> facts, offers, drafts, hand-offs | Home 'Process all signups' / python -m app.views._a_pipeline signups: 58 people, dupes merged, paused suppressed
 - [done] T22 | Colby | Portable export: people/offers/drafts/hand-offs to CSV (SUBMISSION section 7) | app/outbox/export.py (python -m app.outbox.export -> state/exports/*.csv) + Export page app/views/export.py
