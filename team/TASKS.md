@@ -21,7 +21,7 @@ The letter in the note is who the task is meant for (owners table in team/TEAM.m
 - [done] T12 | ochase10 | Extract facts from messages (Claude): availability, skills, language, remote, pause | app/core/extract.py: rules first, then Claude; quotes verified; survey/platform -> []
 - [done] T13 | ochase10 | Memory + first-task matching with a stated reason (Alex: 40 min, editing) | app/core/memory.py + match.py: offer_for (pure) + record() -> /org/assignments
 - [claimed] T14 | ochase10 | Plan change on AX-08 (15 min/week) + follow-up at the agreed date + next step | B
-- [open] T15 | - | screen(): crisis / business / own-data / complaint / scam / Spanish / unsure -> Handoff | C
+- [claimed] T15 | Joohyun | screen(): crisis / business / own-data / complaint / scam / Spanish / unsure -> Handoff | C
 - [done] T16 | Joohyun | may_contact(): per-purpose consent via /contact-preferences + DNC; SU-0023 pause | app/checks/consent.py may_contact()+check(); 14 tests in tests/test_consent.py (python -m unittest tests.test_consent); D09
 - [open] T17 | - | Planted-case tests: one test per case in tests/, runnable with one command | C
 - [claimed] T18 | Stanley | Monday digest build(as_of): counts == /org/activation, stalls, hand-offs, next actions | D
