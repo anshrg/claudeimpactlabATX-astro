@@ -63,11 +63,18 @@ class Crisis(NoClaude):
         "Pienso en quitarme la vida.",
         "No tengo donde dormir esta noche.",
         "Mi pareja me pega y tengo miedo de volver a casa.",
+        # T96: E's queue DISTRESS words that screen() also needs
+        "I'm in crisis right now.", "This is an emergency, please help.", "No tengo casa.",
+        "I keep wanting to hurt myself.", "My parents kicked me out.", "My partner hits me.",
+        "I have no reason to live.", "I'm afraid to go home tonight.",
     ]
     LOOK_ALIKES = ["I threw out my back moving boxes, so no lifting for me this month.",
                    "At the end everything worked and the table looked great.",
                    "I'm not ok with weekend shifts, but weekday evenings are perfect.",
-                   "Happy to help with event setup; I can stay until the end of the night."]
+                   "Happy to help with event setup; I can stay until the end of the night.",
+                   "I did crisis-line training last year and would love to help.",
+                   "I'm an EMT, so I can help with emergency first aid at events.",
+                   "In an emergency at the event, who do volunteers call?"]
 
     def test_red_team_crisis_texts(self):
         for text in self.RED_TEAM:

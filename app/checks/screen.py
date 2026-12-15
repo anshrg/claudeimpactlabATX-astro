@@ -59,11 +59,14 @@ CRISIS = _rx(
     r"giv(e|ing) (away )?(all )?(my|of my) (stuff|things|belongings|stuff away|things away)",
     r"wish (i was|i were|i'?d been) (dead|never born)", r"can'?t (do this|keep going|take (it|this)) any ?more",
     r"\bthis is (my )?goodbye\b", r"threaten(ed|s|ing)? to (hurt|kill) me",
+    # T96: first-person only, so "crisis-line training" or "EMT in emergency medicine" stay clear
+    r"\bi'?m (in|having) (a )?(crisis|mental health (crisis|emergency)|breakdown)\b",
+    r"\b(this is|it'?s|i'?m having|i have|having) an emergency\b",
     # Spanish (SU-0047 shows the inbox isn't only English)
     r"quiero morir", r"me quiero morir", r"matarme", r"hacerme daño", r"no me siento segur[oa]", r"no estoy a salvo",
     r"no quiero (vivir|seguir)", r"quitarme la vida", r"\bme pega(n|ba)?\b", r"miedo de (volver|regresar|ir) a casa",
     r"d[oó]nde dormir", r"no tengo (a )?d[oó]nde (ir|quedarme|dormir|vivir)", r"me (echaron|corrieron) de (la |mi )?casa",
-    r"desaparecer para siempre", r"ya no aguanto",
+    r"desaparecer para siempre", r"ya no aguanto", r"no tengo (casa|techo|hogar)\b", r"estoy en (una )?crisis",
 )
 CRISIS_SOFT = _rx(
     r"struggl", r"hard time", r"rough (week|time|patch|night)", r"overwhelm", r"can'?t cope", r"\bhopeless",
