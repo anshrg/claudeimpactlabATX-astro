@@ -14,7 +14,7 @@ from the pack's synthetic data or from our own measured runs, and estimates are 
   flagged as a duplicate) and most of the full brief: Alex's replay on the scenario clock, a first task
   with a reason in the person's own words, memory of what changes, consent per purpose, an approval queue
   in front of the mock outbox, Clayton's Monday digest and a portable CSV export.
-  Not in the app yet at 19:00 (TODO: final list at the 7:25 feature freeze): the inbox's crisis message and scams
+  Not in the app yet at 18:55 (TODO: final list at the 7:25 feature freeze): the inbox's crisis message and scams
   (`screen()` routes them and its tests pass, but nothing shows the inbox yet, T33), and retiring an old offer
   after a plan change (T41).
 - The QWELL user named in the brief: the General Operations Lead. Executive Director Clayton Gibson reads the digest.
@@ -56,7 +56,7 @@ Gibson gets one Monday digest, with counts that match the data, showing exactly 
   before any offer), SU-0042 (remote only: offered a 20-minute task from home). The inbox's crisis message
   and scam are handled by `screen()` in tests (`tests/test_screen.py`) but don't show in the app yet (T33).
 - Scorer output: Track 1 has no scorer. Instead the digest re-asks `GET /org/activation` for the same date and
-  shows "Counts match" on the page, and `python -m unittest discover tests` passes (29 tests at 19:00; TODO
+  shows "Counts match" on the page, and `python -m unittest discover tests` passes (29 tests at 18:55; TODO
   update after T17).
 - What is simulated: sending (the mock outbox records and never delivers), time (the mock's scenario clock),
   and every data feed (the pack's synthetic files served by the mock API).
@@ -80,7 +80,7 @@ Gibson gets one Monday digest, with counts that match the data, showing exactly 
   `app/outbox/queue.py`. A volunteer may change the model, the cache mode and the thresholds. Consent rules
   (`app/checks/consent.py`, decisions D09 and D11 in `team/DECISIONS.md`) change only with QWELL's agreement.
 - How long setup takes: about 5 minutes on a new laptop, most of it installing `uv` and Python 3.13. In our
-  19:00 dry run on a laptop that had them, the clone, install and data check took 3 seconds.
+  18:55 dry run on a laptop that had them, the clone, install and data check took 3 seconds.
 - Fictional test cases: `python -m unittest discover tests` ends with `OK`. In the app, the Alex replay page
   runs Alex's weeks one clock jump at a time, and the Monday digest shows "Counts match GET /org/activation".
 - **How to pause it:** `touch PAUSED` at the repo root (or `QWELL_PAUSE=1`). Every Claude call refuses before
