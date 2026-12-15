@@ -19,14 +19,10 @@ CSS = """<style>
 .ix h2{font-size:26px;font-weight:800;margin:34px 0 12px}
 .ix .flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch}
 .ix .box{background:var(--card,#fff);border-radius:20px;padding:20px;border:1px solid var(--line)}
-.ix .box .n{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;
- align-items:center;justify-content:center;font-weight:800;margin-bottom:8px}
+.ix .box .n{display:inline-flex;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--on-ink);
+ align-items:center;justify-content:center;font-weight:800;font-size:18px;margin-bottom:8px}
 .ix .box h3{margin:0 0 6px;font-size:19px}.ix .box p{margin:0;font-size:15px;color:var(--muted);line-height:1.45}
 .ix .arrow{align-self:center;font-size:30px;color:var(--pink);font-weight:800}
-.ix .alex{display:flex;gap:18px;align-items:center;background:var(--surface);border-radius:20px;padding:18px 22px;margin-top:26px}
-.ix .alex .av{flex:none;width:58px;height:58px;border-radius:50%;background:var(--lav);display:flex;align-items:center;
- justify-content:center;font-size:24px;font-weight:800;color:#24212B}
-.ix .alex p{margin:0;font-size:17px;line-height:1.5}
 .ix .go{display:inline-block;margin:30px 0 8px;font-size:24px;padding:20px 40px}
 .ix .safe{font-size:15px;font-weight:700;color:var(--muted)}
 @media (max-width:820px){.ix .stats,.ix .flow{grid-template-columns:1fr}.ix .arrow{display:none}.ix h1{font-size:34px}}
@@ -69,10 +65,6 @@ they said, after checking what they agreed to hear about.</p></div>
 <div class=box><div class=n>3</div><h3>A person approves</h3><p>Nothing is sent without a click. Clayton gets one short
 Monday digest of what needs him.</p></div>
 </div>
-
-<div class=alex><div class=av>A</div><p><b>Meet Alex</b> (fictional, they/them). Signs up offering <b>40 minutes a week</b>.
-Three weeks later: a new job, <b>15 minutes</b>. Then: <b>"please pause the fundraising emails."</b>
-Watch the desk remember each one and change what it does.</p></div>
 
 <a class="btn go" href=/alex>▶ See it work: Alex's story</a>
 <div class=safe>About 60 seconds · one button to press on each page · nothing is ever really sent</div>
