@@ -5,6 +5,11 @@
 > Clayton about the things that need him. Standard library + `anthropic` only; all data synthetic;
 > nothing is ever sent (approved messages go to the mock outbox).
 >
+> **Run it, pause it, afford it:** one command; `touch PAUSED` stops every Claude call; about $0.02 a month
+> at 40 signups on Haiku 5.5 ([SUBMISSION](SUBMISSION.md) §4); a person approves every message and takes
+> every hand-off (§5). **Proof:** the `/proof` page runs 12 live checks against the pack (12 of 12 pass,
+> $0; or `python -m app.outbox.proof`). **Live:** https://qwell-volunteer-desk.onrender.com
+>
 > ```bash
 > python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
 > export ANTHROPIC_API_KEY=...          # or: ant auth login   (never commit it)
@@ -16,6 +21,7 @@
 > - **Cost:** `python shared/llm.py report` (model: Haiku 5.5 by default, `QWELL_MODEL` to change).
 > - **Offline demo:** `export QWELL_LLM_CACHE=fallback` replays cached Claude answers if the network drops.
 > - **Batch from the terminal:** `python -m app.views._a_pipeline signups`; tests: `python -m unittest discover tests`.
+> - **Privacy sweep:** `python -m app.core.privacy_sweep` (also runs after *Process all signups* and on Home).
 > - **Export:** Export page, or `python -m app.outbox.export` (CSV for a spreadsheet / Mailchimp / Attio).
 
 **Monday, December 14, 2026 · 5 to 9 pm · Station Austin · with QWELL Community Foundation**
